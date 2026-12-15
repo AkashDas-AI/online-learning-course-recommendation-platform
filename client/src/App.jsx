@@ -1,9 +1,11 @@
+import { AuthProvider } from './context/AuthContext';
+import { AppRouter } from './routes/AppRouter';
+
 function App() {
   return (
-    <main>
-      <h1>Online Learning &amp; Course Recommendation Platform</h1>
-      <p>Phase 1 Vite setup verified.</p>
-    </main>
+    <AuthProvider>
+      <AppRouter />
+    </AuthProvider>
   );
 }
 
