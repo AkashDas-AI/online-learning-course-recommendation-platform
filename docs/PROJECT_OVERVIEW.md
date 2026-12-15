@@ -1,6 +1,6 @@
 # Project Overview — Online Learning & Course Recommendation Platform
 
-> **Status:** Phase 2 — Frontend Creation (Completed, Pending Review)  
+> **Status:** Phase 3 — Backend Setup (Task 1 Completed, Task 2 Pending)  
 > **Last Updated:** 2026-12-16
 > **Author:** Akash Das
 
@@ -34,8 +34,8 @@ This document serves as the central entry point for the technical documentation 
 | Phase | Scope / Focus | Status |
 | :--- | :--- | :--- |
 | Phase 1 | Setup Environment (Project folders, environment configuration, dependencies) | Completed |
-| Phase 2 | Frontend Creation (React pages, components, styling, navigation) | Completed (Pending Review) |
-| Phase 3 | Backend Setup (Express server, routes, controllers, middleware) | Not Started |
+| Phase 2 | Frontend Creation (React pages, components, styling, navigation) | Completed |
+| Phase 3 | Backend Setup (Express server, routes, controllers, middleware) | In Progress (Task 1 Done) |
 | Phase 4 | MongoDB Connection (Database configuration and Mongoose models) | Not Started |
 | Phase 5 | Authentication (Registration, login, JWT, authorization) | Not Started |
 | Phase 6 | Course Module (Course CRUD, browsing, searching) | Not Started |

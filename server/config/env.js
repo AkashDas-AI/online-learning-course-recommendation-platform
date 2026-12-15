@@ -1,0 +1,67 @@
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const VALID_NODE_ENVS = new Set(['development', 'production', 'test']);
+
+const parseNodeEnv = (rawValue) => {
+  const value = (rawValue || 'development').trim().toLowerCase();
+  if (!VALID_NODE_ENVS.has(value)) {
+    throw new Error(
+      `Invalid NODE_ENV "${rawValue}". Expected one of: development, production, test.`
+    );
+  }
+  return value;
+};
+
+const parsePort = (rawValue) => {
+  if (rawValue === undefined || rawValue === '') {
+    return 5000;
+  }
+  const parsed = Number(rawValue);
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) {
+    throw new Error(
+      `Invalid PORT "${rawValue}". Expected an integer between 1 and 65535.`
+    );
+  }
+  return parsed;
+};
+
+const parseClientOrigins = (rawValue, nodeEnv) => {
+  const defaultOrigins = nodeEnv === 'production' ? [] : ['http://localhost:5173'];
+  const origins = rawValue
+    ? rawValue
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean)
+    : defaultOrigins;
+
+  if (origins.includes('*')) {
+    throw new Error(
+      'Invalid CLIENT_URL: wildcard "*" cannot be combined with credentialed CORS requests.'
+    );
+  }
+
+  if (nodeEnv === 'production' && origins.length === 0) {
+    throw new Error(
+      'CLIENT_URL must be explicitly configured in production.'
+    );
+  }
+
+  return Object.freeze(origins);
+};
+
+const nodeEnv = parseNodeEnv(process.env.NODE_ENV);
+const port = parsePort(process.env.PORT);
+const clientOrigins = parseClientOrigins(process.env.CLIENT_URL, nodeEnv);
+
+export const env = Object.freeze({
+  nodeEnv,
+  port,
+  clientOrigins,
+  isProduction: nodeEnv === 'production',
+  isDevelopment: nodeEnv === 'development',
+  isTest: nodeEnv === 'test',
+});
+
+export default env;

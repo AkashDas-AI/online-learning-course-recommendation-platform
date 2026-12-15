@@ -1,6 +1,6 @@
 # System Architecture
 
-> **Status:** Phase 2 Frontend Foundation Implemented (Backend & Database Pending)  
+> **Status:** Phase 3 Task 1 Backend Foundation Implemented (Routes, Middleware & Database Pending)  
 > **Last Updated:** 2026-12-16
 
 ---
@@ -19,7 +19,13 @@ The project follows a decoupled MERN stack architecture where the React + Vite f
 - **API Base Path:** Configured via `VITE_API_BASE_URL` (defaults to `http://localhost:5000/api`) in `client/src/services/apiClient.js`.
 - **Credential Handling:** `withCredentials: true` enabled on the centralized Axios client for future HTTP-only cookie authentication (Phase 5).
 - **Error Normalization:** Axios response interceptor normalizes HTTP/network errors into `{ status, message, data }`.
-- **Current State:** Backend server is not yet implemented (Phase 3); frontend pages currently render from frontend-only mock data in `client/src/constants/mockData.js`.
+- **Current State:** Express application bootstrap (`server/app.js`, `server/server.js`), environment validation (`server/config/env.js`), and CORS (`server/config/cors.js`) are implemented. Routes, security/error middleware, health-check endpoints, and MongoDB connection remain planned for Phase 3 Task 2 and Phase 4+; frontend pages still render from `client/src/constants/mockData.js`.
+
+### Backend Bootstrap & Startup Lifecycle (Phase 3 Task 1)
+- `server/config/env.js`: Loads `.env` via `dotenv`, validates `NODE_ENV`, `PORT` (integer `1..65535`), and `CLIENT_URL` (rejecting `*` and requiring explicit origins in `production`), and exports a frozen `env` object.
+- `server/config/cors.js`: Configures `cors` with `credentials: true` and origin allowlisting from `env.clientOrigins`.
+- `server/app.js`: Initializes and exports the Express `app` with CORS and JSON/URL-encoded body parsers (`10kb` limit), leaving clear extension points for Task 2 middleware, routes, and error handlers.
+- `server/server.js`: Wraps `app` in `http.createServer`, binds to `env.port`, handles startup `error` events (`EADDRINUSE`, `EACCES`), and implements graceful `SIGINT`/`SIGTERM` shutdown with a 10s force-exit timeout. Does not depend on MongoDB.
 
 ---
 

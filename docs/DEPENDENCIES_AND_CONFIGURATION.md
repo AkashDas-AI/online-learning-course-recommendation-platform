@@ -79,7 +79,10 @@
 | :--- | :--- | :--- | :--- |
 | `VITE_API_BASE_URL` | Client | Backend API base URL | `http://localhost:5000/api` |
 
-### Backend Environment Template (`server/.env.example`)
+### Backend Environment Configuration (`server/config/env.js` & `server/.env.example`)
+- `server/config/env.js` loads `.env` via `dotenv`, validates `NODE_ENV` (`development` | `production` | `test`, default `development`), validates `PORT` (integer `1–65535`, default `5000`), and parses comma-separated `CLIENT_URL` origins (default `http://localhost:5173` in development/test; required and non-wildcard in production).
+- `server/config/cors.js` configures `cors` using `env.clientOrigins` with `credentials: true` to support future HTTP-only cookie auth.
+
 | Variable | Scope | Description | Default / Example |
 | :--- | :--- | :--- | :--- |
 | `NODE_ENV` | Server | Runtime environment | `development` |

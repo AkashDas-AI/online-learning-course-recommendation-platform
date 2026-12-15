@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-16] — Phase 3 Task 1: Backend Foundation
+- **Phase:** Phase 3 — Backend Setup (Task 1)
+- **Summary:** Implemented centralized environment validation (`server/config/env.js`), credentialed CORS configuration (`server/config/cors.js`), modular Express application (`server/app.js`), and HTTP server bootstrap with startup error handling and `SIGINT`/`SIGTERM` graceful shutdown (`server/server.js`). Updated `server/.env.example` and removed `server/config/.gitkeep`.
+- **Validation:** Passed `node --check` on all 4 JS files, verified ES module exports (`env`, `corsOptions`, `app`), and verified error throws on invalid `PORT` and wildcard `CLIENT_URL=*`.
+
 ### [2026-12-16] — Phase 2: Visual Refinement & Closure Preparation
 - **Phase:** Phase 2 — Frontend Creation
 - **Summary:** Project owner confirmed all Phase 2 functional checks passed. Applied visual refinement across layouts, reusable components, and all 11 pages using centralized warm-neutral (`canvas: #F6F5F0`, `surface: #FFFFFF`) and muted accent (`brand` indigo, `tealMuted`, `sage`) Tailwind tokens without altering routes, mock data, or component behavior.
