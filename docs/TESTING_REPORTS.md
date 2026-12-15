@@ -20,6 +20,10 @@
 | 2026-12-16 | Phase 1 | Vite Binary | `node client/node_modules/vite/bin/vite.js --version` | Passed | `vite/6.4.6 win32-x64 node-v22.23.2` |
 | 2026-12-16 | Phase 1 | Native `bcrypt` Binding | `node -e "import('./server/node_modules/bcrypt/bcrypt.js')..."` | Passed | `bcrypt ok` (`bcrypt_lib.node` loaded) |
 | 2026-12-16 | Phase 1 | Git Ignore Rules | `git check-ignore -v client/.env.example server/.env.example client/node_modules server/node_modules` | Passed | `.env.example` tracked; `node_modules` ignored |
+| 2026-12-16 | Phase 1 | Env Template Tracking | `git ls-files client/.env.example server/.env.example` | Passed | Both templates confirmed tracked in Git index |
+| 2026-12-16 | Phase 1 | Real `.env` Exclusion | `git check-ignore -v client/.env server/.env .env` | Passed | Matched `.gitignore:5:.env` |
+| 2026-12-16 | Phase 1 | Vite Production Build | `npm run build:client` | Passed | Built `dist/index.html` and JS bundle in 646ms (`client/dist` ignored by `.gitignore`) |
+| 2026-12-16 | Phase 1 | Test Runner CLIs | `node ./node_modules/vitest/vitest.mjs --version` & `node ./node_modules/jest/bin/jest.js --version` | Passed | `vitest/2.1.9`, Jest `29.7.0` |
 
 ---
 

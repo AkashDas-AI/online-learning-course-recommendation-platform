@@ -10,7 +10,7 @@
 
 | ID | Area | Description | Severity | Workaround / Next Step |
 | :--- | :--- | :--- | :--- | :--- |
-| ISSUE-001 | Windows Shell / Workspace Path | Workspace folder name contains `&` (`Online Learning & Course Recommendation Platform`), which causes `cmd.exe /d /s /c` shims used by `npx` or `npm rebuild` to split the path at `&`. | Low | Invoke scripts directly via PowerShell/Node or keep `npm --prefix` / local `node` invocations; avoid unquoted `cmd.exe` shim paths. |
+| ISSUE-001 | Windows Shell / Workspace Path | Workspace folder name contains `&` (`Online Learning & Course Recommendation Platform`), causing `cmd.exe /d /s /c` and `node_modules/.bin/*.cmd` shims (`npx`, `npm rebuild`, default `.bin` scripts) to split the path at `&`. | Low (Mitigated) | Package scripts in `client/package.json` and `server/package.json` now invoke `node ./node_modules/...` directly; for ad-hoc CLI tools, invoke `node` directly from PowerShell rather than `.cmd` shims. |
 
 ---
 

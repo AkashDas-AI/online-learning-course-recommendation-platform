@@ -59,7 +59,10 @@ ONLINE-LEARNING-COURSE-RECOMMENDATION-PLATFORM/
 │   │   ├── tests/
 │   │   └── utils/
 │   ├── .env.example
-│   └── package.json
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│   (plus src/main.jsx and src/App.jsx)
 ├── server/                         # Node.js + Express backend
 │   ├── config/
 │   ├── controllers/
@@ -72,7 +75,10 @@ ONLINE-LEARNING-COURSE-RECOMMENDATION-PLATFORM/
 │   ├── utils/
 │   ├── validators/
 │   ├── .env.example
-│   └── package.json
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│   (plus src/main.jsx and src/App.jsx)
 ├── docs/                           # Technical documentation (12 .md files)
 ├── .editorconfig
 ├── .gitattributes
