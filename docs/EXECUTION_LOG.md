@@ -1,11 +1,27 @@
 # Execution Log
 
 > **Status:** Active  
-> **Last Updated:** 2026-12-15
+> **Last Updated:** 2026-12-16
 
 ---
 
 ## Log Entries
+
+### [2026-12-16] — Git Repository Inspection & Initial Commit
+- **Phase:** Pre-Phase 1
+- **Summary:** Inspected existing local Git repository (`main` branch, no prior commits, no remote configured). Committed the 12 initial documentation files as root commit `4d3aff0` (`docs(project): initialize technical documentation structure`).
+
+### [2026-12-16] — Phase 1: Project Structure & Environment Setup
+- **Phase:** Phase 1 — Setup Environment
+- **Summary:** Created root configuration files, `client/` and `server/` modular folder structures with `.gitkeep` placeholders, package manifests, environment variable templates, and installed/verified frontend and backend dependencies.
+- **Files Created:**
+  - Root: `.gitignore`, `.editorconfig`, `.gitattributes`, `LICENSE`, `README.md`, `package.json`
+  - Frontend (`client/`): `package.json`, `.env.example`, and 16 directory paths under `public/` and `src/`
+  - Backend (`server/`): `package.json`, `.env.example`, and 10 directory paths under `server/`
+- **Dependencies Installed:**
+  - Frontend: `react@18.3.1`, `react-dom@18.3.1`, `react-router-dom@6.30.6`, `axios@1.22.0`, `vite@6.4.6`, `@vitejs/plugin-react@4.7.0`, `tailwindcss@3.4.19`, `postcss@8.5.35`, `autoprefixer@10.7.1`, `vitest@2.1.9`
+  - Backend: `express@4.22.3`, `mongoose@8.24.15`, `bcrypt@5.1.1`, `jsonwebtoken@9.0.3`, `express-validator@7.3.2`, `helmet@8.3.1`, `cors@2.8.6`, `express-rate-limit@7.5.1`, `cookie-parser@1.4.7`, `dotenv@16.6.1`, `nodemon@3.1.14`, `jest@29.7.0`, `supertest@7.3.2`
+- **Notes:** Approved npm 12 install scripts for `esbuild` and `bcrypt`; verified `vite/6.4.6` binary and `bcrypt_lib.node` native binding load cleanly.
 
 ### [2026-12-15] — Documentation Initialization
 - **Phase:** Pre-Implementation

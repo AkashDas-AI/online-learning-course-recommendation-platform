@@ -1,15 +1,15 @@
 # System Architecture
 
-> **Status:** Pending Implementation  
-> **Last Updated:** 2026-12-15
+> **Status:** Phase 1 Directory Structure Established (Application Code Pending)  
+> **Last Updated:** 2026-12-16
 
 ---
 
 ## 1. High-Level Architecture
-*To be populated once the technology stack and project structure are initialized.*
+The project follows a decoupled MERN stack architecture where the React + Vite frontend (`client/`) communicates with the Node.js + Express backend (`server/`) exclusively via RESTful HTTP APIs. The frontend never connects directly to MongoDB.
 
 ```text
-[ Client / Frontend ]  <--->  [ Backend API Server ]  <--->  [ Database ]
+[ React + Vite Client (client/) ]  <-- REST API (Axios) -->  [ Express API Server (server/) ]  <-- Mongoose ODM -->  [ MongoDB Atlas ]
 ```
 
 ---
@@ -37,4 +37,47 @@
 ---
 
 ## 4. Directory & Layer Structure
-*To be populated as directories and modules are created.*
+
+```text
+ONLINE-LEARNING-COURSE-RECOMMENDATION-PLATFORM/
+├── client/                         # React + Vite frontend
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   ├── common/
+│   │   │   ├── layout/
+│   │   │   ├── courses/
+│   │   │   └── dashboard/
+│   │   ├── constants/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── tests/
+│   │   └── utils/
+│   ├── .env.example
+│   └── package.json
+├── server/                         # Node.js + Express backend
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── scripts/
+│   ├── services/
+│   ├── tests/
+│   ├── utils/
+│   ├── validators/
+│   ├── .env.example
+│   └── package.json
+├── docs/                           # Technical documentation (12 .md files)
+├── .editorconfig
+├── .gitattributes
+├── .gitignore
+├── LICENSE
+├── package.json
+└── README.md
+```

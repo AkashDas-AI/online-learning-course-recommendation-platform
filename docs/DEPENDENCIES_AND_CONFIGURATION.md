@@ -1,37 +1,89 @@
 # Dependencies and Configuration
 
-> **Status:** No dependencies installed yet  
-> **Last Updated:** 2026-12-15
+> **Status:** Phase 1 Dependencies Installed  
+> **Last Updated:** 2026-12-16
 
 ---
 
 ## 1. Runtime & Tooling Versions
-- **Node.js / Python / Other Runtimes:** *TBD*
-- **Package Manager:** *TBD*
+- **Node.js:** `v22.23.2`
+- **npm:** `12.0.2`
+- **Module System:** ES Modules (`"type": "module"`) in both `client/package.json` and `server/package.json`
 
 ---
 
-## 2. Backend Dependencies
-*No backend dependencies installed yet.*
+## 2. Backend Dependencies (`server/package.json`)
 
-| Package | Version | Purpose |
+### Production Dependencies
+| Package | Installed Version | Purpose |
 | :--- | :--- | :--- |
-| — | — | — |
+| `bcrypt` | `5.1.1` | Password hashing |
+| `cookie-parser` | `1.4.7` | HTTP cookie parsing |
+| `cors` | `2.8.6` | Cross-Origin Resource Sharing middleware |
+| `dotenv` | `16.6.1` | Environment variable loading from `.env` |
+| `express` | `4.22.3` | Web framework and REST API routing |
+| `express-rate-limit` | `7.5.1` | API rate limiting |
+| `express-validator` | `7.3.2` | Request validation and sanitization |
+| `helmet` | `8.3.1` | Security HTTP headers |
+| `jsonwebtoken` | `9.0.3` | JWT generation and verification |
+| `mongoose` | `8.24.15` | MongoDB ODM |
+
+### Development Dependencies
+| Package | Installed Version | Purpose |
+| :--- | :--- | :--- |
+| `jest` | `29.7.0` | Backend test runner |
+| `nodemon` | `3.1.14` | Development auto-reload |
+| `supertest` | `7.3.2` | HTTP endpoint integration testing |
 
 ---
 
-## 3. Frontend Dependencies
-*No frontend dependencies installed yet.*
+## 3. Frontend Dependencies (`client/package.json`)
 
-| Package | Version | Purpose |
+### Production Dependencies
+| Package | Installed Version | Purpose |
 | :--- | :--- | :--- |
-| — | — | — |
+| `axios` | `1.22.0` | HTTP client for REST API requests |
+| `react` | `18.3.1` | UI component library (includes Context API) |
+| `react-dom` | `18.3.1` | React DOM renderer |
+| `react-router-dom` | `6.30.6` | Client-side routing |
+
+### Development Dependencies
+| Package | Installed Version | Purpose |
+| :--- | :--- | :--- |
+| `@vitejs/plugin-react` | `4.7.0` | Vite React integration |
+| `autoprefixer` | `10.7.1` | CSS vendor prefixing |
+| `postcss` | `8.5.35` | CSS processing for Tailwind |
+| `tailwindcss` | `3.4.19` | Utility-first CSS framework |
+| `vite` | `6.4.6` | Frontend build tool and dev server |
+| `vitest` | `2.1.9` | Frontend test runner |
 
 ---
 
 ## 4. Environment Variables & Configuration Files
-*All `.env` keys (with descriptions, never raw secrets) and config files (`tsconfig`, `vite.config`, `eslint`, etc.) will be documented here as created.*
 
+### Root Configuration Files
+- `.gitignore`: Excludes `node_modules/`, `.env`, `.env.*` (while keeping `!.env.example` and `!**/.env.example`), `dist/`, `build/`, `.vite/`, `coverage/`, `logs/`, `*.log`, IDE/OS files.
+- `.editorconfig`: UTF-8 encoding, LF line endings, 2-space indentation, final newline insertion.
+- `.gitattributes`: LF normalization for text files, CRLF for `.bat`/`.cmd`, binary handling for media/font assets.
+- `package.json`: Root orchestration scripts (`install:client`, `install:server`, `install:all`, `dev:client`, `dev:server`, `build:client`, `test:client`, `test:server`).
+- `LICENSE`: MIT License (Copyright 2026 Akash Das).
+- `README.md`: Project overview, roadmap, structure, and setup instructions.
+
+### Frontend Environment Template (`client/.env.example`)
 | Variable | Scope | Description | Default / Example |
 | :--- | :--- | :--- | :--- |
-| — | — | — | — |
+| `VITE_API_BASE_URL` | Client | Backend API base URL | `http://localhost:5000/api` |
+
+### Backend Environment Template (`server/.env.example`)
+| Variable | Scope | Description | Default / Example |
+| :--- | :--- | :--- | :--- |
+| `NODE_ENV` | Server | Runtime environment | `development` |
+| `PORT` | Server | HTTP server port | `5000` |
+| `MONGODB_URI` | Server | MongoDB Atlas connection string | `mongodb+srv://<username>:<password>@<cluster>.mongodb.net/<database>?retryWrites=true&w=majority` |
+| `JWT_SECRET` | Server | Secret key for signing JWTs | `replace_with_a_strong_random_secret` |
+| `JWT_EXPIRES_IN` | Server | JWT expiration duration | `7d` |
+| `CLIENT_URL` | Server | Allowed frontend origin for CORS | `http://localhost:5173` |
+| `COOKIE_NAME` | Server | Auth cookie name | `auth_token` |
+| `COOKIE_SECURE` | Server | HTTPS-only cookie flag | `false` |
+| `COOKIE_SAME_SITE` | Server | Cookie SameSite policy | `lax` |
+| `COOKIE_MAX_AGE_MS` | Server | Cookie max-age in milliseconds | `604800000` |

@@ -1,7 +1,8 @@
 # Project Overview — Online Learning & Course Recommendation Platform
 
-> **Status:** Documentation Initialized (Pre-Implementation)  
-> **Last Updated:** 2026-12-15
+> **Status:** Phase 1 — Setup Environment (Completed, Pending Review)  
+> **Last Updated:** 2026-12-16
+> **Author:** Akash Das
 
 ---
 
@@ -32,18 +33,18 @@ This document serves as the central entry point for the technical documentation 
 
 | Phase | Scope / Focus | Status |
 | :--- | :--- | :--- |
-| Phase 1 | *Pending definition* | Not Started |
-| Phase 2 | *Pending definition* | Not Started |
-| Phase 3 | *Pending definition* | Not Started |
-| Phase 4 | *Pending definition* | Not Started |
-| Phase 5 | *Pending definition* | Not Started |
-| Phase 6 | *Pending definition* | Not Started |
-| Phase 7 | *Pending definition* | Not Started |
-| Phase 8 | *Pending definition* | Not Started |
-| Phase 9 | *Pending definition* | Not Started |
-| Phase 10 | *Pending definition* | Not Started |
-| Phase 11 | *Pending definition* | Not Started |
-| Phase 12 | *Pending definition* | Not Started |
+| Phase 1 | Setup Environment (Project folders, environment configuration, dependencies) | Completed (Pending Review) |
+| Phase 2 | Frontend Creation (React pages, components, styling, navigation) | Not Started |
+| Phase 3 | Backend Setup (Express server, routes, controllers, middleware) | Not Started |
+| Phase 4 | MongoDB Connection (Database configuration and Mongoose models) | Not Started |
+| Phase 5 | Authentication (Registration, login, JWT, authorization) | Not Started |
+| Phase 6 | Course Module (Course CRUD, browsing, searching) | Not Started |
+| Phase 7 | Enrollment Module (Student enrollment and course management) | Not Started |
+| Phase 8 | Recommendation Logic (Personalized weighted course scoring) | Not Started |
+| Phase 9 | Progress Tracking (Lesson completion and progress calculation) | Not Started |
+| Phase 10 | Dashboard and UI Polish (Student dashboard and responsive interface) | Not Started |
+| Phase 11 | Testing (API, frontend, integration testing) | Not Started |
+| Phase 12 | GitHub Upload (Documentation, repository, final presentation) | Not Started |
 
 ---
 

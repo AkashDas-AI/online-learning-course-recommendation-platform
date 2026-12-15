@@ -1,7 +1,7 @@
 # Debugging and Known Issues
 
 > **Status:** Active  
-> **Last Updated:** 2026-12-15
+> **Last Updated:** 2026-12-16
 
 ---
 
@@ -10,9 +10,13 @@
 
 | ID | Area | Description | Severity | Workaround / Next Step |
 | :--- | :--- | :--- | :--- | :--- |
-| — | — | — | — | — |
+| ISSUE-001 | Windows Shell / Workspace Path | Workspace folder name contains `&` (`Online Learning & Course Recommendation Platform`), which causes `cmd.exe /d /s /c` shims used by `npx` or `npm rebuild` to split the path at `&`. | Low | Invoke scripts directly via PowerShell/Node or keep `npm --prefix` / local `node` invocations; avoid unquoted `cmd.exe` shim paths. |
 
 ---
 
 ## 2. Resolved Issues & Debugging Log
-*Root-cause analyses, error traces, and fixes applied during development will be logged here.*
+
+### [2026-12-16] — npm 12 Blocked Install Scripts for `esbuild` and `bcrypt`
+- **Symptom:** Initial `npm install` completed with warnings that install scripts for `esbuild@0.25.12`, `esbuild@0.21.5`, and `bcrypt@5.1.1` were blocked by npm 12 `allowScripts` policy; importing `bcrypt` failed with `Cannot find module .../bcrypt_lib.node`.
+- **Root Cause:** npm 12 blocks lifecycle install scripts unless explicitly approved in `package.json` (`allowScripts`), and `npm --prefix server rebuild bcrypt` failed under `cmd.exe` because `&` in the workspace folder path split the command string.
+- **Resolution:** Approved `esbuild` in `client/package.json` and `bcrypt` in `server/package.json` via `npm install-scripts approve`, rebuilt `esbuild` in `client/`, and executed `node-pre-gyp install --fallback-to-build` directly via Node inside `server/node_modules/bcrypt`. Verified both `vite/6.4.6` and `bcrypt` load cleanly.
