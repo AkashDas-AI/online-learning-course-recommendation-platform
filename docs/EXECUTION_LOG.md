@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-16] — Phase 3 Task 2: Security Middleware, Error Handling & Health API
+- **Phase:** Phase 3 — Backend Setup (Task 2)
+- **Summary:** Implemented Helmet security headers (`server/middleware/security.js`), configurable `express-rate-limit` (`server/middleware/rateLimiter.js`), `ApiError` utility (`server/utils/ApiError.js`), `notFoundHandler` (`server/middleware/notFound.js`), centralized `errorHandler` (`server/middleware/errorHandler.js`), `GET /api/health` controller/route (`server/controllers/healthController.js`, `server/routes/healthRoutes.js`, `server/routes/index.js`), and wired the ordered middleware pipeline in `server/app.js`. Added Jest + Supertest suite (`server/jest.config.js`, `server/tests/setupEnv.js`, `server/tests/apiFoundation.test.js`).
+- **Validation:** `node --check` passed on all backend JS files; `npm run test:server` passed (`1` suite, `7/7` tests passed).
+
 ### [2026-12-16] — Phase 3 Task 1: Backend Foundation
 - **Phase:** Phase 3 — Backend Setup (Task 1)
 - **Summary:** Implemented centralized environment validation (`server/config/env.js`), credentialed CORS configuration (`server/config/cors.js`), modular Express application (`server/app.js`), and HTTP server bootstrap with startup error handling and `SIGINT`/`SIGTERM` graceful shutdown (`server/server.js`). Updated `server/.env.example` and removed `server/config/.gitkeep`.

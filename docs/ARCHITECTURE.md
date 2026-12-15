@@ -1,6 +1,6 @@
 # System Architecture
 
-> **Status:** Phase 3 Task 1 Backend Foundation Implemented (Routes, Middleware & Database Pending)  
+> **Status:** Phase 3 Backend Middleware & API Foundation Implemented (Database Pending Phase 4)  
 > **Last Updated:** 2026-12-16
 
 ---
@@ -24,7 +24,18 @@ The project follows a decoupled MERN stack architecture where the React + Vite f
 ### Backend Bootstrap & Startup Lifecycle (Phase 3 Task 1)
 - `server/config/env.js`: Loads `.env` via `dotenv`, validates `NODE_ENV`, `PORT` (integer `1..65535`), and `CLIENT_URL` (rejecting `*` and requiring explicit origins in `production`), and exports a frozen `env` object.
 - `server/config/cors.js`: Configures `cors` with `credentials: true` and origin allowlisting from `env.clientOrigins`.
-- `server/app.js`: Initializes and exports the Express `app` with CORS and JSON/URL-encoded body parsers (`10kb` limit), leaving clear extension points for Task 2 middleware, routes, and error handlers.
+### Middleware Architecture & Pipeline Ordering (`server/app.js`)
+1. `helmetMiddleware` — HTTP security headers first.
+2. `corsMiddleware` — Origin allowlist and credential support (`withCredentials: true` on `client/src/services/apiClient.js`).
+3. `express.json({ limit: '10kb' })` & `express.urlencoded({ extended: true, limit: '10kb' })` — Bounded request body parsing.
+4. `cookieParser()` — Cookie parsing foundation.
+5. `apiRateLimiter` — General `/api` rate limiting (`RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX_REQUESTS`).
+6. `apiRouter` (`/api`) — Centralized API router (`GET /api/health`).
+7. `notFoundHandler` — Standardized `404 ROUTE_NOT_FOUND` JSON response.
+8. `errorHandler` — Centralized error handler (malformed JSON, CORS rejections, `ApiError`, unexpected `500` errors with `res.headersSent` delegation).
+
+### Frontend / Backend API Compatibility
+`client/src/services/apiClient.js` targets `VITE_API_BASE_URL` (`http://localhost:5000/api`) with `withCredentials: true` and extracts `error.response?.data?.message`, matching the backend `/api` prefix, credentialed CORS policy, and `{ success: false, message, error: { code } }` error contract.
 - `server/server.js`: Wraps `app` in `http.createServer`, binds to `env.port`, handles startup `error` events (`EADDRINUSE`, `EACCES`), and implements graceful `SIGINT`/`SIGTERM` shutdown with a 10s force-exit timeout. Does not depend on MongoDB.
 
 ---

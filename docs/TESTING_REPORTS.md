@@ -28,6 +28,8 @@
 | 2026-12-16 | Phase 2 | Manual Functional Verification (Project Owner) | Manual browser walkthrough | Passed | Project owner confirmed all implemented Phase 2 routes, filters, and UI interactions work correctly |
 | 2026-12-16 | Phase 2 | Post-Refinement Vite + Tailwind Build | `npm run build:client` | Passed | 72 modules transformed; `dist/assets/index-CyqseWRS.css` (`26.93 kB`) & `index-CCIOWkXd.js` (`230.88 kB`) built in `2.25s` |
 | 2026-12-16 | Phase 2 | Visual Refinement UI Check | Manual visual inspection by Project Owner | Pending | New warm-neutral palette, card contrast, and muted accents require manual visual check |
+| 2026-12-16 | Phase 3 | Backend JS Syntax Checks | `node --check` on all `server/` modules | Passed | All 10 backend modules valid |
+| 2026-12-16 | Phase 3 | Backend API Foundation Suite | `npm run test:server` (Jest + Supertest) | Passed | 1 suite, 7/7 tests passed (`GET /api/health`, Helmet headers, CORS allow/reject, 404, malformed JSON 400, rate-limit 429) in 0.732s (run outside sandbox due to localhost socket binding) |
 
 ---
 

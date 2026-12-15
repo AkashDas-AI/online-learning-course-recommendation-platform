@@ -80,7 +80,8 @@
 | `VITE_API_BASE_URL` | Client | Backend API base URL | `http://localhost:5000/api` |
 
 ### Backend Environment Configuration (`server/config/env.js` & `server/.env.example`)
-- `server/config/env.js` loads `.env` via `dotenv`, validates `NODE_ENV` (`development` | `production` | `test`, default `development`), validates `PORT` (integer `1–65535`, default `5000`), and parses comma-separated `CLIENT_URL` origins (default `http://localhost:5173` in development/test; required and non-wildcard in production).
+- `server/config/env.js` loads `.env` via `dotenv`, validates `NODE_ENV` (`development` | `production` | `test`, default `development`), validates `PORT` (integer `1–65535`, default `5000`), parses comma-separated `CLIENT_URL` origins (default `http://localhost:5173` in development/test; required and non-wildcard in production), and validates `RATE_LIMIT_WINDOW_MS` (default `900000`) and `RATE_LIMIT_MAX_REQUESTS` (default `100` in production, `200` in development/test).
+- `server/jest.config.js` & `server/tests/setupEnv.js`: Configures Jest for Node ESM tests and sets `NODE_ENV=test` prior to importing `server/app.js`.
 - `server/config/cors.js` configures `cors` using `env.clientOrigins` with `credentials: true` to support future HTTP-only cookie auth.
 
 | Variable | Scope | Description | Default / Example |
@@ -95,3 +96,5 @@
 | `COOKIE_SECURE` | Server | HTTPS-only cookie flag | `false` |
 | `COOKIE_SAME_SITE` | Server | Cookie SameSite policy | `lax` |
 | `COOKIE_MAX_AGE_MS` | Server | Cookie max-age in milliseconds | `604800000` |
+| `RATE_LIMIT_WINDOW_MS` | Server | Rate-limit window duration in ms | `900000` |
+| `RATE_LIMIT_MAX_REQUESTS` | Server | Max requests per window per IP | `200` (dev/test), `100` (prod) |

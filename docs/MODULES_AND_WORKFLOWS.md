@@ -1,16 +1,24 @@
 # Modules and Workflows
 
-> **Status:** Phase 2 Frontend Modules Implemented (Backend Modules Pending Phase 3+)  
+> **Status:** Phase 2 Frontend & Phase 3 Backend Foundation Implemented (Domain Modules Pending Phase 4+)  
 > **Last Updated:** 2026-12-16
 
 ---
 
-## 1. Backend Modules
-*Backend Express server, routes, controllers, services, and Mongoose models will be implemented in Phases 3–9.*
+## 1. Backend Modules (`server/`)
 
-| Module | Responsibility | Status |
-| :--- | :--- | :--- |
-| *None implemented yet* | — | Pending Phase 3+ |
+| Module | Path | Responsibility | Status |
+| :--- | :--- | :--- | :--- |
+| `env` | `config/env.js` | Loads `.env` and validates `NODE_ENV`, `PORT`, `CLIENT_URL`, and rate-limit settings | Implemented |
+| `corsMiddleware` | `config/cors.js` | Credentialed CORS allowlist from `env.clientOrigins` | Implemented |
+| `helmetMiddleware` | `middleware/security.js` | Helmet HTTP security headers and CSP configuration | Implemented |
+| `apiRateLimiter` | `middleware/rateLimiter.js` | General `/api` rate limiter using `express-rate-limit` | Implemented |
+| `notFoundHandler` | `middleware/notFound.js` | Standardized 404 JSON response for unmatched routes | Implemented |
+| `errorHandler` | `middleware/errorHandler.js` | Centralized error formatter (JSON syntax, CORS, `ApiError`, `500`) | Implemented |
+| `ApiError` | `utils/ApiError.js` | Operational error class with `statusCode` and `code` | Implemented |
+| `healthController` | `controllers/healthController.js` | `GET /api/health` operational status & dynamic ISO timestamp | Implemented |
+| `apiRouter` / `healthRoutes` | `routes/index.js`, `routes/healthRoutes.js` | Centralized `/api` route mounting | Implemented |
+| Domain Modules | `models/`, `services/`, `controllers/`, `routes/` | Database, Auth, Courses, Enrollments, Recommendations, Progress | Pending Phase 4–9 |
 
 ---
 
