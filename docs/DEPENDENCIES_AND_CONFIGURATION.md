@@ -70,9 +70,9 @@
 - `README.md`: Project overview, roadmap, structure, and setup instructions.
 
 ### Frontend Styling & Build Configuration
-- `client/tailwind.config.js`: Tailwind CSS v3 configuration scanning `./index.html` and `./src/**/*.{js,jsx,ts,tsx}` with custom `brand` indigo palette and `Inter` font stack.
+- `client/tailwind.config.js`: Tailwind CSS v3 configuration scanning `./index.html` and `./src/**/*.{js,jsx,ts,tsx}` with centralized design tokens: warm-neutral `canvas` (`#F6F5F0`), crisp `surface` (`#FFFFFF`), `surfaceMuted` (`#EFECE4`), `ink` (`#1E242B`), muted indigo `brand`, `tealMuted`, `sage` accents, and `shadow-card` / `shadow-card-hover`.
 - `client/postcss.config.js`: PostCSS pipeline with `tailwindcss` and `autoprefixer`.
-- `client/src/index.css`: Tailwind directives (`@tailwind base/components/utilities`), base typography/focus-visible resets, and `.container-app` / `.card-surface` utility classes.
+- `client/src/index.css`: Tailwind directives (`@tailwind base/components/utilities`), `bg-canvas text-ink` base styling, focus-visible resets, and `.container-app` / `.card-surface` utility classes.
 
 ### Frontend Environment Template (`client/.env.example`)
 | Variable | Scope | Description | Default / Example |
