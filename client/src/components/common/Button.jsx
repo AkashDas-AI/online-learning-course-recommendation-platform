@@ -2,13 +2,13 @@ const VARIANT_CLASSES = {
   primary:
     'bg-brand-600 text-white hover:bg-brand-700 shadow-sm disabled:bg-brand-300',
   secondary:
-    'bg-slate-900 text-white hover:bg-slate-800 shadow-sm disabled:bg-slate-400',
+    'bg-ink text-white hover:bg-slate-800 shadow-sm disabled:bg-slate-400',
   outline:
-    'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:text-slate-400',
+    'border border-stone-300 bg-surface text-slate-700 hover:bg-surfaceMuted/60 disabled:text-slate-400',
   ghost:
-    'bg-transparent text-slate-700 hover:bg-slate-100 disabled:text-slate-400',
+    'bg-transparent text-slate-700 hover:bg-surfaceMuted/80 disabled:text-slate-400',
   danger:
-    'bg-rose-600 text-white hover:bg-rose-700 shadow-sm disabled:bg-rose-300',
+    'bg-rose-700 text-white hover:bg-rose-800 shadow-sm disabled:bg-rose-300',
 };
 
 const SIZE_CLASSES = {

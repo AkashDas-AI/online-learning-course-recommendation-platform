@@ -13,7 +13,7 @@ export function RecommendationCard({ course, recommendation }) {
       <div>
         <div className="flex items-center justify-between gap-2">
           <Badge variant="primary">{course.category}</Badge>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-sage-50 px-2.5 py-0.5 text-xs font-semibold text-sage-700 border border-sage-100">
             <SparklesIcon className="h-3.5 w-3.5" />
             Score: {score}/100
           </span>
@@ -25,7 +25,7 @@ export function RecommendationCard({ course, recommendation }) {
         <p className="mt-1 text-xs text-slate-600">{reason}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-50 p-3 text-xs">
+      <div className="grid grid-cols-2 gap-2 rounded-xl bg-surfaceMuted/70 p-3 text-xs">
         <div className="flex justify-between">
           <span className="text-slate-500">Interest (40%)</span>
           <span className="font-semibold text-slate-800">{breakdown.interest}%</span>

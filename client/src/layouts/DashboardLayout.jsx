@@ -7,7 +7,7 @@ export function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-canvas">
       <Navbar
         showSidebarToggle
         onToggleSidebar={() => setSidebarOpen((prev) => !prev)}

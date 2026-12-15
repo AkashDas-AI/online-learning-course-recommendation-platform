@@ -16,7 +16,7 @@ export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-surface/95 backdrop-blur">
       <div className="container-app flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {showSidebarToggle && (
@@ -54,7 +54,7 @@ export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
                 `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-brand-50 text-brand-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    : 'text-slate-600 hover:bg-surfaceMuted/70 hover:text-ink'
                 }`
               }
             >
@@ -88,7 +88,7 @@ export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div className="border-t border-stone-200/80 bg-surface px-4 py-3 md:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             {NAV_LINKS.map((item) => (
               <NavLink

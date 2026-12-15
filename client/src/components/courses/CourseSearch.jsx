@@ -15,7 +15,7 @@ export function CourseSearch({ value, onChange, placeholder = 'Search courses, t
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+        className="w-full rounded-xl border border-stone-300 bg-surface py-2.5 pl-10 pr-9 text-sm text-ink placeholder-slate-400 shadow-card focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
       />
       {value && (
         <button

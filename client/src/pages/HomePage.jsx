@@ -39,7 +39,7 @@ export function HomePage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="border-b border-slate-200 bg-gradient-to-b from-white to-slate-50 py-14 sm:py-20">
+      <section className="border-b border-stone-200/80 bg-surface/60 py-14 sm:py-20">
         <div className="container-app grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <Badge variant="primary">Phase 2 Frontend Preview &bull; Mock Catalog</Badge>
@@ -67,7 +67,7 @@ export function HomePage() {
           </div>
 
           <div className="lg:col-span-5">
-            <Card className="bg-slate-900 text-white" padding="p-6">
+            <Card className="border-brand-800 bg-brand-900 text-white" padding="p-6">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-brand-300">
                   Recommendation Formula
@@ -143,9 +143,9 @@ export function HomePage() {
       </section>
 
       {/* Categories Overview */}
-      <section className="border-t border-slate-200 bg-white py-12">
+      <section className="border-t border-stone-200/80 bg-surface py-12">
         <div className="container-app">
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="text-xl font-bold text-ink">
             Browse by Category
           </h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -153,7 +153,7 @@ export function HomePage() {
               <Link
                 key={cat.id}
                 to={`${ROUTES.COURSES}?category=${cat.id}`}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+                className="rounded-2xl border border-stone-200/80 bg-canvas p-4 transition-colors hover:border-brand-300 hover:bg-brand-50/50"
               >
                 <p className="text-sm font-semibold text-slate-900">{cat.name}</p>
                 <p className="mt-1 text-xs text-slate-500">

@@ -16,7 +16,7 @@ export function CourseFilters({
   hasActiveFilters,
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200/80 bg-surface p-4 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
           Level:
@@ -29,7 +29,7 @@ export function CourseFilters({
             className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
               selectedLevel === level
                 ? 'bg-brand-600 text-white'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                : 'bg-surfaceMuted text-slate-700 hover:bg-stone-200/80'
             }`}
           >
             {level}
@@ -46,7 +46,7 @@ export function CourseFilters({
             id="course-sort"
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none"
+            className="rounded-lg border border-stone-300 bg-surface px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none"
           >
             {SORT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>

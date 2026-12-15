@@ -36,8 +36,8 @@ export function AdminDashboardPage() {
       </div>
 
       <Card padding="p-0" className="overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <h2 className="text-base font-semibold text-slate-900">
+        <div className="flex items-center justify-between border-b border-stone-200/80 px-5 py-4">
+          <h2 className="text-base font-semibold text-ink">
             Course Catalog Management (Mock Table)
           </h2>
           <span className="text-xs text-slate-500">
@@ -46,8 +46,8 @@ export function AdminDashboardPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-stone-200/80 text-left text-sm">
+            <thead className="bg-surfaceMuted/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-5 py-3">Title</th>
                 <th className="px-5 py-3">Category</th>
@@ -56,9 +56,9 @@ export function AdminDashboardPage() {
                 <th className="px-5 py-3">Rating</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-stone-100 bg-surface">
               {MOCK_COURSES.map((course) => (
-                <tr key={course.id} className="hover:bg-slate-50/70">
+                <tr key={course.id} className="hover:bg-canvas/70">
                   <td className="px-5 py-3.5 font-medium text-slate-900">
                     {course.title}
                   </td>

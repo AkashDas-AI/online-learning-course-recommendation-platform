@@ -5,16 +5,25 @@ import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { BookOpenIcon, ClockIcon, StarIcon } from '../common/Icons';
 
+const CATEGORY_BAND_STYLES = {
+  'web-dev': 'bg-brand-700',
+  'data-science': 'bg-tealMuted-700',
+  'cloud-devops': 'bg-slate-700',
+  'ui-ux': 'bg-sage-700',
+};
+
 export function CourseCard({ course, score }) {
+  const bandClass = CATEGORY_BAND_STYLES[course.categorySlug] || 'bg-brand-700';
+
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
-      <div className={`relative h-32 bg-gradient-to-br ${course.accent || 'from-brand-600 to-indigo-500'} p-4 text-white`}>
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200/80 bg-surface shadow-card transition-shadow hover:shadow-card-hover">
+      <div className={`relative h-32 ${bandClass} p-4 text-white`}>
         <div className="flex items-start justify-between gap-2">
-          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-medium backdrop-blur-sm">
+          <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium backdrop-blur-sm">
             {course.category}
           </span>
           {typeof score === 'number' && (
-            <span className="rounded-full bg-emerald-400/90 px-2.5 py-0.5 text-xs font-semibold text-slate-950">
+            <span className="rounded-full bg-sage-100 px-2.5 py-0.5 text-xs font-semibold text-sage-700">
               {score}% Match
             </span>
           )}

@@ -40,7 +40,7 @@ export function ProgressCard({ course, enrollment }) {
           <span className="text-slate-900">{percent}%</span>
         </div>
         <div
-          className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
+          className="h-2 w-full overflow-hidden rounded-full bg-surfaceMuted"
           role="progressbar"
           aria-valuenow={percent}
           aria-valuemin={0}
@@ -48,7 +48,7 @@ export function ProgressCard({ course, enrollment }) {
         >
           <div
             className={`h-full rounded-full transition-all ${
-              isCompleted ? 'bg-emerald-500' : 'bg-brand-600'
+              isCompleted ? 'bg-sage-600' : 'bg-brand-600'
             }`}
             style={{ width: `${percent}%` }}
           />

@@ -1,9 +1,9 @@
 const BADGE_VARIANTS = {
-  neutral: 'bg-slate-100 text-slate-700 border-slate-200',
-  primary: 'bg-brand-50 text-brand-700 border-brand-200',
-  success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  warning: 'bg-amber-50 text-amber-800 border-amber-200',
-  info: 'bg-sky-50 text-sky-700 border-sky-200',
+  neutral: 'bg-surfaceMuted text-slate-700 border-stone-200/80',
+  primary: 'bg-brand-50 text-brand-700 border-brand-200/80',
+  success: 'bg-sage-50 text-sage-700 border-sage-100',
+  warning: 'bg-amber-50/90 text-amber-800 border-amber-200/80',
+  info: 'bg-tealMuted-50 text-tealMuted-700 border-tealMuted-100',
 };
 
 export function Badge({ children, variant = 'neutral', className = '' }) {

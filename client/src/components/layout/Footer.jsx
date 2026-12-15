@@ -4,7 +4,7 @@ import { AcademicCapIcon } from '../common/Icons';
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white">
+    <footer className="border-t border-stone-200/80 bg-surface">
       <div className="container-app py-10">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
@@ -70,7 +70,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-stone-200/60 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
           <p>&copy; 2026 Online Learning &amp; Course Recommendation Platform. Created by Akash Das.</p>
           <p>Phase 2 Frontend UI (Mock Data Preview)</p>
         </div>

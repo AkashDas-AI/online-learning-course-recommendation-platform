@@ -9,6 +9,13 @@ import { EmptyState } from '../components/common/EmptyState';
 import { CheckCircleIcon, ClockIcon, StarIcon } from '../components/common/Icons';
 import { Modal } from '../components/common/Modal';
 
+const CATEGORY_BAND_STYLES = {
+  'web-dev': 'bg-brand-700',
+  'data-science': 'bg-tealMuted-700',
+  'cloud-devops': 'bg-slate-700',
+  'ui-ux': 'bg-sage-700',
+};
+
 export function CourseDetailsPage() {
   const { id } = useParams();
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
@@ -44,7 +51,7 @@ export function CourseDetailsPage() {
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <div className={`rounded-2xl bg-gradient-to-br ${course.accent} p-6 text-white sm:p-8`}>
+          <div className={`rounded-2xl ${CATEGORY_BAND_STYLES[course.categorySlug] || 'bg-brand-700'} p-6 text-white sm:p-8 shadow-card`}>
             <Badge variant="neutral" className="bg-white/20 text-white border-white/20">
               {course.category} &bull; {course.level}
             </Badge>
@@ -71,7 +78,7 @@ export function CourseDetailsPage() {
             <h2 className="text-lg font-semibold text-slate-900">
               Course Syllabus (Mock Preview)
             </h2>
-            <ul className="mt-4 divide-y divide-slate-100">
+            <ul className="mt-4 divide-y divide-stone-100">
               {course.syllabus.map((lesson, idx) => (
                 <li
                   key={lesson.id}
@@ -104,11 +111,11 @@ export function CourseDetailsPage() {
 
             <div className="mt-5 space-y-2 text-xs text-slate-600">
               <div className="flex items-center gap-2">
-                <CheckCircleIcon className="h-4 w-4 text-emerald-600" />
+                <CheckCircleIcon className="h-4 w-4 text-sage-600" />
                 <span>Skill Level: {course.level}</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircleIcon className="h-4 w-4 text-emerald-600" />
+                <CheckCircleIcon className="h-4 w-4 text-sage-600" />
                 <span>Estimated Duration: {course.durationHours} hours</span>
               </div>
             </div>

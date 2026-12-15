@@ -50,7 +50,7 @@ export function ProgressPage() {
             {overallPercent === 100 ? 'All Complete' : 'In Progress'}
           </Badge>
         </div>
-        <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-100">
+        <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-surfaceMuted">
           <div
             className="h-full rounded-full bg-brand-600 transition-all"
             style={{ width: `${overallPercent}%` }}
@@ -68,7 +68,7 @@ export function ProgressPage() {
                     {course.title}
                   </h2>
                   {percent === 100 && (
-                    <CheckCircleIcon className="h-5 w-5 text-emerald-600" />
+                    <CheckCircleIcon className="h-5 w-5 text-sage-600" />
                   )}
                 </div>
                 <p className="mt-1 text-xs text-slate-500">
@@ -80,10 +80,10 @@ export function ProgressPage() {
                   <span className="text-slate-600">Completion</span>
                   <span className="text-slate-900">{percent}%</span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-surfaceMuted">
                   <div
                     className={`h-full rounded-full ${
-                      percent === 100 ? 'bg-emerald-500' : 'bg-brand-600'
+                      percent === 100 ? 'bg-sage-600' : 'bg-brand-600'
                     }`}
                     style={{ width: `${percent}%` }}
                   />

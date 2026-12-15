@@ -51,7 +51,7 @@ export function MyCoursesPage() {
         </Link>
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-stone-200/80 pb-3">
         {FILTER_TABS.map((tab) => (
           <button
             key={tab.id}
@@ -60,7 +60,7 @@ export function MyCoursesPage() {
             className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
               activeTab === tab.id
                 ? 'bg-brand-600 text-white'
-                : 'bg-white text-slate-600 hover:bg-slate-100'
+                : 'bg-surface text-slate-600 hover:bg-surfaceMuted'
             }`}
           >
             {tab.label}

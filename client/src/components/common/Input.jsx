@@ -27,12 +27,12 @@ export function Input({
         )}
         <input
           id={inputId}
-          className={`w-full rounded-lg border bg-white py-2 text-sm text-slate-900 placeholder-slate-400 shadow-sm transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-slate-100 ${
+          className={`w-full rounded-xl border bg-surface py-2 text-sm text-ink placeholder-slate-400 shadow-sm transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-surfaceMuted ${
             Icon ? 'pl-9 pr-3' : 'px-3'
           } ${
             error
               ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
-              : 'border-slate-300'
+              : 'border-stone-300'
           } ${className}`}
           aria-invalid={Boolean(error)}
           aria-describedby={

@@ -21,7 +21,7 @@ export function RecommendationsPage() {
         </p>
       </div>
 
-      <Card className="bg-slate-900 text-white">
+      <Card className="border-brand-800 bg-brand-900 text-white">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-brand-300">

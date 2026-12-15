@@ -17,13 +17,13 @@ export function CourseCategoryDisplay({
             className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
               isActive
                 ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                : 'border-stone-200/80 bg-surface text-slate-700 hover:border-stone-300 hover:bg-surfaceMuted/60'
             }`}
           >
             <span>{category.name}</span>
             <span
               className={`rounded-full px-1.5 py-0.5 text-[11px] ${
-                isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+                isActive ? 'bg-white/20 text-white' : 'bg-surfaceMuted text-slate-600'
               }`}
             >
               {category.count}
