@@ -69,6 +69,11 @@
 - `LICENSE`: MIT License (Copyright 2026 Akash Das).
 - `README.md`: Project overview, roadmap, structure, and setup instructions.
 
+### Frontend Styling & Build Configuration
+- `client/tailwind.config.js`: Tailwind CSS v3 configuration scanning `./index.html` and `./src/**/*.{js,jsx,ts,tsx}` with custom `brand` indigo palette and `Inter` font stack.
+- `client/postcss.config.js`: PostCSS pipeline with `tailwindcss` and `autoprefixer`.
+- `client/src/index.css`: Tailwind directives (`@tailwind base/components/utilities`), base typography/focus-visible resets, and `.container-app` / `.card-surface` utility classes.
+
 ### Frontend Environment Template (`client/.env.example`)
 | Variable | Scope | Description | Default / Example |
 | :--- | :--- | :--- | :--- |

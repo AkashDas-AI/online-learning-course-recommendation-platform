@@ -8,9 +8,8 @@
 ## 1. Active Known Issues
 *No known issues recorded yet.*
 
-| ID | Area | Description | Severity | Workaround / Next Step |
-| :--- | :--- | :--- | :--- | :--- |
 | ISSUE-001 | Windows Shell / Workspace Path | Workspace folder name contains `&` (`Online Learning & Course Recommendation Platform`), causing `cmd.exe /d /s /c` and `node_modules/.bin/*.cmd` shims (`npx`, `npm rebuild`, default `.bin` scripts) to split the path at `&`. | Low (Mitigated) | Package scripts in `client/package.json` and `server/package.json` now invoke `node ./node_modules/...` directly; for ad-hoc CLI tools, invoke `node` directly from PowerShell rather than `.cmd` shims. |
+| LIMIT-001 | Phase 2 Frontend Placeholders | All course catalog, enrollment, recommendation, and progress views use static frontend mock data (`client/src/constants/mockData.js`); `ProtectedRoutePlaceholder`, `LoginPage`, and `RegisterPage` do not enforce real auth. | Expected (Phase 2 Scope) | Will be replaced by live Express/MongoDB APIs across Phases 3–9. |
 
 ---
 

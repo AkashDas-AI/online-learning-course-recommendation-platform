@@ -1,27 +1,53 @@
 # Modules and Workflows
 
-> **Status:** Pending Implementation  
-> **Last Updated:** 2026-12-15
+> **Status:** Phase 2 Frontend Modules Implemented (Backend Modules Pending Phase 3+)  
+> **Last Updated:** 2026-12-16
 
 ---
 
 ## 1. Backend Modules
-*Each backend module, its responsibility, exported interfaces, and internal workflow will be documented here as implemented.*
+*Backend Express server, routes, controllers, services, and Mongoose models will be implemented in Phases 3–9.*
 
 | Module | Responsibility | Status |
 | :--- | :--- | :--- |
-| *None implemented yet* | — | — |
+| *None implemented yet* | — | Pending Phase 3+ |
 
 ---
 
-## 2. Frontend Modules & Components
-*Each frontend page, feature module, state store, and reusable component will be documented here as implemented.*
+## 2. Frontend Modules & Components (`client/src/`)
 
-| Module / Component | Responsibility | Status |
+### Routing & Layouts
+| Module | Path | Responsibility |
 | :--- | :--- | :--- |
-| *None implemented yet* | — | — |
+| `AppRouter` | `src/routes/AppRouter.jsx` | Centralized React Router DOM route map for public, auth, student, admin, and 404 routes |
+| `ProtectedRoutePlaceholder` | `src/routes/ProtectedRoutePlaceholder.jsx` | Placeholder route wrapper to be replaced with JWT/role guards in Phase 5 |
+| `MainLayout` | `src/layouts/MainLayout.jsx` | Public shell with `Navbar`, `<Outlet />`, and `Footer` |
+| `AuthLayout` | `src/layouts/AuthLayout.jsx` | Centered card layout for `LoginPage` and `RegisterPage` |
+| `DashboardLayout` | `src/layouts/DashboardLayout.jsx` | Authenticated workspace shell with `Navbar`, responsive `Sidebar`, and `<Outlet />` |
 
----
+### Pages (`src/pages/`)
+| Page | Route | Data Source | Status |
+| :--- | :--- | :--- | :--- |
+| `HomePage` | `/` | Frontend mock data | Implemented (UI Preview) |
+| `CoursesPage` | `/courses` | Frontend mock data (client-side search/filter/sort) | Implemented (UI Preview) |
+| `CourseDetailsPage` | `/courses/:id` | Frontend mock data + enrollment modal placeholder | Implemented (UI Preview) |
+| `LoginPage` | `/login` | Local form state placeholder | Implemented (Auth Pending Phase 5) |
+| `RegisterPage` | `/register` | Local form state placeholder | Implemented (Auth Pending Phase 5) |
+| `DashboardPage` | `/dashboard` | Frontend mock data | Implemented (UI Preview) |
+| `RecommendationsPage` | `/recommendations` | Frontend mock data | Implemented (UI Preview) |
+| `MyCoursesPage` | `/my-courses` | Frontend mock data | Implemented (UI Preview) |
+| `ProgressPage` | `/progress` | Frontend mock data | Implemented (UI Preview) |
+| `AdminDashboardPage` | `/admin` | Frontend mock data | Implemented (UI Preview) |
+| `NotFoundPage` | `*` | Static 404 view | Implemented |
 
-## 3. End-to-End Feature Workflows
-*Detailed interaction flows (e.g., user registration, course browsing, enrollment, lesson completion, personalized recommendations) will be documented here.*
+### Reusable Components (`src/components/`)
+- **Common (`common/`):** `Icons`, `Button`, `Input`, `Card`, `Badge`, `Loader`, `EmptyState`, `ErrorState`, `Modal`
+- **Layout (`layout/`):** `Navbar`, `Footer`, `Sidebar`
+- **Courses (`courses/`):** `CourseCard`, `CourseGrid`, `CourseSearch`, `CourseFilters`, `CourseCategoryDisplay`
+- **Dashboard (`dashboard/`):** `StatisticsCard`, `ProgressCard`, `RecommendationCard`, `RecentLearningActivity`
+
+### Services, Context, Hooks & Utilities
+- `src/services/apiClient.js`: Centralized Axios instance with `VITE_API_BASE_URL`, `withCredentials: true`, and normalized error interceptor.
+- `src/context/AuthContext.jsx` & `src/hooks/useAuth.js`: Context API foundation with non-authenticated placeholder state (`isAuthImplemented: false`) ready for Phase 5.
+- `src/utils/formatters.js`: `calculateProgressPercent`, `formatDurationHours`, `getInitials`.
+- `src/constants/routes.js` & `src/constants/mockData.js`: Route constants and clearly marked frontend-only mock data.

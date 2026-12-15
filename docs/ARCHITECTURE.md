@@ -1,6 +1,6 @@
 # System Architecture
 
-> **Status:** Phase 1 Directory Structure Established (Application Code Pending)  
+> **Status:** Phase 2 Frontend Foundation Implemented (Backend & Database Pending)  
 > **Last Updated:** 2026-12-16
 
 ---
@@ -15,12 +15,11 @@ The project follows a decoupled MERN stack architecture where the React + Vite f
 ---
 
 ## 2. Frontend & Backend Connection
-*Details on how the client communicates with the server (base URL, proxy/CORS setup, HTTP client, request/response interceptors, error handling) will be documented here.*
-
-- **Transport Protocol:** *TBD*
-- **API Base Path:** *TBD*
-- **CORS Policy:** *TBD*
-- **Client Networking Layer:** *TBD*
+- **Transport Protocol:** HTTP / REST (`application/json`)
+- **API Base Path:** Configured via `VITE_API_BASE_URL` (defaults to `http://localhost:5000/api`) in `client/src/services/apiClient.js`.
+- **Credential Handling:** `withCredentials: true` enabled on the centralized Axios client for future HTTP-only cookie authentication (Phase 5).
+- **Error Normalization:** Axios response interceptor normalizes HTTP/network errors into `{ status, message, data }`.
+- **Current State:** Backend server is not yet implemented (Phase 3); frontend pages currently render from frontend-only mock data in `client/src/constants/mockData.js`.
 
 ---
 
