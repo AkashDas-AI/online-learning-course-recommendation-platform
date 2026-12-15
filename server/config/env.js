@@ -51,14 +51,39 @@ const parseClientOrigins = (rawValue, nodeEnv) => {
   return Object.freeze(origins);
 };
 
+const parsePositiveInt = (rawValue, defaultValue, fieldName) => {
+  if (rawValue === undefined || rawValue === '') {
+    return defaultValue;
+  }
+  const parsed = Number(rawValue);
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    throw new Error(
+      `Invalid ${fieldName} "${rawValue}". Expected a positive integer.`
+    );
+  }
+  return parsed;
+};
+
 const nodeEnv = parseNodeEnv(process.env.NODE_ENV);
 const port = parsePort(process.env.PORT);
 const clientOrigins = parseClientOrigins(process.env.CLIENT_URL, nodeEnv);
+const rateLimitWindowMs = parsePositiveInt(
+  process.env.RATE_LIMIT_WINDOW_MS,
+  15 * 60 * 1000,
+  'RATE_LIMIT_WINDOW_MS'
+);
+const rateLimitMax = parsePositiveInt(
+  process.env.RATE_LIMIT_MAX_REQUESTS,
+  nodeEnv === 'production' ? 100 : 200,
+  'RATE_LIMIT_MAX_REQUESTS'
+);
 
 export const env = Object.freeze({
   nodeEnv,
   port,
   clientOrigins,
+  rateLimitWindowMs,
+  rateLimitMax,
   isProduction: nodeEnv === 'production',
   isDevelopment: nodeEnv === 'development',
   isTest: nodeEnv === 'test',
