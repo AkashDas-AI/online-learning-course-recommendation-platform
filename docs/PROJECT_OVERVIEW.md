@@ -1,0 +1,53 @@
+# Project Overview — Online Learning & Course Recommendation Platform
+
+> **Status:** Documentation Initialized (Pre-Implementation)  
+> **Last Updated:** 2026-12-15
+
+---
+
+## 1. Purpose
+This document serves as the central entry point for the technical documentation of the **Online Learning & Course Recommendation Platform**. All project documentation is maintained exclusively inside the `docs/` folder and updated continuously across all 12 development phases.
+
+---
+
+## 2. Documentation Index
+
+| Document | Description |
+| :--- | :--- |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | System architecture, frontend-backend connectivity, and client-server-database data flow |
+| [MODULES_AND_WORKFLOWS.md](./MODULES_AND_WORKFLOWS.md) | Breakdown of frontend/backend modules and how each operates |
+| [DATABASE_DESIGN.md](./DATABASE_DESIGN.md) | Database schema, entities, relationships, and indexing strategy |
+| [API_REFERENCE.md](./API_REFERENCE.md) | REST/API endpoints, payloads, responses, and error handling |
+| [AUTHENTICATION_AND_AUTHORIZATION.md](./AUTHENTICATION_AND_AUTHORIZATION.md) | Authentication flows, token/session handling, and role-based access control |
+| [RECOMMENDATION_ALGORITHM.md](./RECOMMENDATION_ALGORITHM.md) | Personalized course scoring logic, features, weights, and ranking pipeline |
+| [ENROLLMENT_AND_PROGRESS.md](./ENROLLMENT_AND_PROGRESS.md) | Course enrollment lifecycle and lesson/course progress tracking |
+| [DEPENDENCIES_AND_CONFIGURATION.md](./DEPENDENCIES_AND_CONFIGURATION.md) | Installed packages, environment variables, and runtime configuration |
+| [EXECUTION_LOG.md](./EXECUTION_LOG.md) | Chronological record of development actions, changes, and phase milestones |
+| [TESTING_REPORTS.md](./TESTING_REPORTS.md) | Verification results, test suites, and validation reports |
+| [DEBUGGING_AND_KNOWN_ISSUES.md](./DEBUGGING_AND_KNOWN_ISSUES.md) | Debugging notes, root-cause analyses, and known issues tracker |
+
+---
+
+## 3. Development Phases Tracker
+
+| Phase | Scope / Focus | Status |
+| :--- | :--- | :--- |
+| Phase 1 | *Pending definition* | Not Started |
+| Phase 2 | *Pending definition* | Not Started |
+| Phase 3 | *Pending definition* | Not Started |
+| Phase 4 | *Pending definition* | Not Started |
+| Phase 5 | *Pending definition* | Not Started |
+| Phase 6 | *Pending definition* | Not Started |
+| Phase 7 | *Pending definition* | Not Started |
+| Phase 8 | *Pending definition* | Not Started |
+| Phase 9 | *Pending definition* | Not Started |
+| Phase 10 | *Pending definition* | Not Started |
+| Phase 11 | *Pending definition* | Not Started |
+| Phase 12 | *Pending definition* | Not Started |
+
+---
+
+## 4. Documentation Maintenance Rules
+- Every newly implemented module, API endpoint, database model, UI component, or configuration change must be reflected in the relevant `docs/` files immediately.
+- Execution logs, test reports, and debugging entries are appended as work progresses.
+- No application source code or dependencies are documented as active until actually implemented and verified.
