@@ -1,30 +1,41 @@
 # Database Design
 
-> **Status:** Pending Implementation  
-> **Last Updated:** 2026-12-15
+> **Status:** Phase 4 Task 1 Connection Foundation Implemented (Schemas & Models Pending Task 2)  
+> **Last Updated:** 2026-12-16
 
 ---
 
-## 1. Database Engine & ODM/ORM
-- **Database System:** *TBD*
-- **ORM / ODM / Driver:** *TBD*
-- **Connection Strategy:** *TBD*
+## 1. Database Engine & ODM
+- **Database System:** MongoDB Atlas (via `MONGODB_URI`)
+- **ODM:** Mongoose (`8.24.15`)
+- **Configuration Module:** `server/config/database.js`
+- **Connection Strategy:**
+  - Uses Mongoose 8 native driver defaults (no deprecated `useNewUrlParser` / `useUnifiedTopology` flags).
+  - Configures `serverSelectionTimeoutMS` (`5000` ms default via `MONGODB_SERVER_SELECTION_TIMEOUT_MS`) and `socketTimeoutMS` (`45000` ms default via `MONGODB_SOCKET_TIMEOUT_MS`).
+  - Deduplicates concurrent `connectDatabase()` calls and skips `mongoose.connect()` when `readyState === 1`.
+  - Registers lifecycle event listeners once (`connected`, `error`, `disconnected`, `reconnected`) without logging `MONGODB_URI` or credentials.
+  - Integrates with `server/server.js`: `connectDatabase()` must succeed before `server.listen()` begins; `disconnectDatabase()` runs safely during `SIGINT`/`SIGTERM` shutdown and is a no-op if already disconnected (`readyState === 0`).
 
 ---
 
 ## 2. Entity-Relationship Overview
-*ER diagram and relationship summary (Users, Courses, Modules/Lessons, Enrollments, Progress, Reviews/Ratings, User Preferences/Interactions) will be added here.*
+*ER diagram and relationship summary for `Users`, `Courses`, `Enrollments`, `Progress`, `Reviews`, and `Categories` will be documented in Phase 4 Task 2 when Mongoose models are implemented.*
 
 ---
 
 ## 3. Schemas / Models
-*Detailed field definitions, types, constraints, defaults, and indexes for each table/collection will be documented below as models are created.*
+*No Mongoose application models have been created yet (scheduled for Phase 4 Task 2).*
 
-| Model / Table | Purpose | Status |
+| Model / Collection | Purpose | Status |
 | :--- | :--- | :--- |
-| *None created yet* | — | — |
+| `Users` | Learner/instructor/admin accounts & preferences | Pending Phase 4 Task 2 |
+| `Courses` | Course catalog, syllabus, tags, level | Pending Phase 4 Task 2 |
+| `Enrollments` | Student course enrollments & status | Pending Phase 4 Task 2 |
+| `Progress` | Unique lesson completion records | Pending Phase 4 Task 2 |
+| `Reviews` | Course ratings & learner feedback | Pending Phase 4 Task 2 |
+| `Categories` | Course category taxonomy | Pending Phase 4 Task 2 |
 
 ---
 
 ## 4. Indexing & Query Optimization
-*Indexes, unique constraints, and query performance notes will be documented here.*
+*Indexes and unique constraints will be documented alongside the Mongoose schemas in Phase 4 Task 2.*

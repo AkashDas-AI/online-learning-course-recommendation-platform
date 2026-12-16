@@ -32,6 +32,9 @@
 | 2026-12-16 | Phase 3 | Backend API Foundation Suite (Antigravity Automated) | `npm run test:server` (Jest + Supertest) | Passed | 1 suite, 7/7 tests passed (`GET /api/health`, Helmet + `CORP: same-origin` headers, CORS allow/reject, 404, malformed JSON 400, rate-limit 429) in 0.732s (run outside sandbox due to localhost socket binding) |
 | 2026-12-16 | Phase 3 | Manual API & Header Verification (Project Owner via PowerShell) | PowerShell `Invoke-WebRequest` / HTTP checks | Passed | `GET /api/health` (200); Malformed JSON (400 `INVALID_JSON`); Allowed origin `http://localhost:5173` (200 + `Access-Control-Allow-Origin` & `Access-Control-Allow-Credentials: true`); Disallowed origin `http://untrusted-example.com` (403 `CORS_ORIGIN_DENIED`); `GET /api/unknown` & `GET /unknown` (404 `ROUTE_NOT_FOUND`); Helmet & rate-limit headers observed |
 
+| 2026-12-16 | Phase 4 | Database & Startup Lifecycle Suite (Antigravity Automated) | `npm run test:server` (Jest + Supertest) | Passed | 2 suites (`apiFoundation.test.js`, `database.test.js`), 15/15 tests passed in 1.594s (mocked Mongoose client; no live Atlas required) |
+| 2026-12-16 | Phase 4 | Env URI Validation Checks | `node -e "import('./server/config/env.js')..."` | Passed | Confirmed malformed `MONGODB_URI` rejected without credential leakage and `test` mode allows unset `MONGODB_URI` |
+
 ### Checks Not Performed (Deferred to Later Phases)
 - Postman collection / screenshot verification (not used for Phase 3 functional testing)
 - MongoDB Atlas connectivity & schema validation (Phase 4)

@@ -10,7 +10,7 @@
 
 | ISSUE-001 | Windows Shell / Workspace Path | Workspace folder name contains `&` (`Online Learning & Course Recommendation Platform`), causing `cmd.exe /d /s /c` and `node_modules/.bin/*.cmd` shims (`npx`, `npm rebuild`, default `.bin` scripts) to split the path at `&`. | Low (Mitigated) | Package scripts in `client/package.json` and `server/package.json` now invoke `node ./node_modules/...` directly; for ad-hoc CLI tools, invoke `node` directly from PowerShell rather than `.cmd` shims. |
 | LIMIT-001 | Phase 2 Frontend Placeholders | All course catalog, enrollment, recommendation, and progress views use static frontend mock data (`client/src/constants/mockData.js`); `ProtectedRoutePlaceholder`, `LoginPage`, and `RegisterPage` do not enforce real auth. | Expected (Phase 2 Scope) | Will be replaced by live Express/MongoDB APIs across Phases 3–9. |
-| LIMIT-002 | Phase 3 Backend Scope | `GET /api/health` confirms Express API process availability only; MongoDB connection (Phase 4) and auth/domain routes (Phases 5–9) are not yet implemented. | Expected (Phase 3 Scope) | Database health and domain routes will be added in Phases 4–9. |
+| LIMIT-002 | Phase 3/4 Backend Scope | `GET /api/health` confirms Express API process availability only; MongoDB Atlas live connection requires a local `.env` with `MONGODB_URI` (tested via mocked Mongoose in Jest; Mongoose models pending Phase 4 Task 2; auth/domain routes pending Phases 5–9). | Expected (Phase 4 Task 1 Scope) | Models will be added in Phase 4 Task 2; live Atlas verification is performed by the project owner. |
 
 ---
 

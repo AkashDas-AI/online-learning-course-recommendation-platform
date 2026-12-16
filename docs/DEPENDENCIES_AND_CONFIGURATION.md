@@ -80,7 +80,7 @@
 | `VITE_API_BASE_URL` | Client | Backend API base URL | `http://localhost:5000/api` |
 
 ### Backend Environment Configuration (`server/config/env.js` & `server/.env.example`)
-- `server/config/env.js` loads `.env` via `dotenv`, validates `NODE_ENV` (`development` | `production` | `test`, default `development`), validates `PORT` (integer `1–65535`, default `5000`), parses comma-separated `CLIENT_URL` origins (default `http://localhost:5173` in development/test; required and non-wildcard in production), and validates `RATE_LIMIT_WINDOW_MS` (default `900000`) and `RATE_LIMIT_MAX_REQUESTS` (default `100` in production, `200` in development/test).
+- `server/config/env.js` loads `.env` via `dotenv`, validates `NODE_ENV` (`development` | `production` | `test`, default `development`), validates `PORT` (integer `1–65535`, default `5000`), parses comma-separated `CLIENT_URL` origins (default `http://localhost:5173` in development/test; required and non-wildcard in production), validates `RATE_LIMIT_WINDOW_MS` (default `900000`) and `RATE_LIMIT_MAX_REQUESTS` (default `100` in production, `200` in development/test), validates `MONGODB_URI` (required in development/production, optional `null` in test, must use `mongodb://` or `mongodb+srv://`), and validates `MONGODB_SERVER_SELECTION_TIMEOUT_MS` (`5000`) and `MONGODB_SOCKET_TIMEOUT_MS` (`45000`).
 - `server/jest.config.js` & `server/tests/setupEnv.js`: Configures Jest for Node ESM tests and sets `NODE_ENV=test` prior to importing `server/app.js`.
 - `server/config/cors.js` configures `cors` using `env.clientOrigins` with `credentials: true` to support future HTTP-only cookie auth.
 
@@ -89,6 +89,8 @@
 | `NODE_ENV` | Server | Runtime environment | `development` |
 | `PORT` | Server | HTTP server port | `5000` |
 | `MONGODB_URI` | Server | MongoDB Atlas connection string | `mongodb+srv://<username>:<password>@<cluster>.mongodb.net/<database>?retryWrites=true&w=majority` |
+| `MONGODB_SERVER_SELECTION_TIMEOUT_MS` | Server | Mongoose server selection timeout in ms | `5000` |
+| `MONGODB_SOCKET_TIMEOUT_MS` | Server | Mongoose socket timeout in ms | `45000` |
 | `JWT_SECRET` | Server | Secret key for signing JWTs | `replace_with_a_strong_random_secret` |
 | `JWT_EXPIRES_IN` | Server | JWT expiration duration | `7d` |
 | `CLIENT_URL` | Server | Allowed frontend origin for CORS | `http://localhost:5173` |

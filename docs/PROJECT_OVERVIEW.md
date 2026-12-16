@@ -1,6 +1,6 @@
 # Project Overview — Online Learning & Course Recommendation Platform
 
-> **Status:** Phase 3 — Backend Setup (Closure Complete, Pending Architect Approval)  
+> **Status:** Phase 4 — MongoDB Connection (Task 1 Completed, Task 2 Pending)  
 > **Last Updated:** 2026-12-16
 > **Author:** Akash Das
 
@@ -35,8 +35,8 @@ This document serves as the central entry point for the technical documentation 
 | :--- | :--- | :--- |
 | Phase 1 | Setup Environment (Project folders, environment configuration, dependencies) | Completed |
 | Phase 2 | Frontend Creation (React pages, components, styling, navigation) | Completed |
-| Phase 3 | Backend Setup (Express server, routes, controllers, middleware) | Closure Complete (Pending Architect Approval) |
-| Phase 4 | MongoDB Connection (Database configuration and Mongoose models) | Not Started |
+| Phase 3 | Backend Setup (Express server, routes, controllers, middleware) | Completed |
+| Phase 4 | MongoDB Connection (Database configuration and Mongoose models) | In Progress (Task 1 Done) |
 | Phase 5 | Authentication (Registration, login, JWT, authorization) | Not Started |
 | Phase 6 | Course Module (Course CRUD, browsing, searching) | Not Started |
 | Phase 7 | Enrollment Module (Student enrollment and course management) | Not Started |

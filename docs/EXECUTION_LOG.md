@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-16] — Phase 4 Task 1: MongoDB Database Connection Foundation
+- **Phase:** Phase 4 — MongoDB Connection (Task 1)
+- **Summary:** Integrated `MONGODB_URI` and MongoDB timeout validation into `server/config/env.js` and `server/.env.example`, created `server/config/database.js` (`connectDatabase`, `disconnectDatabase`, `getDatabaseState` using Mongoose 8), and updated `server/server.js` (`startServer`, `createShutdownHandler`) so MongoDB connects before HTTP listening starts and disconnects cleanly on `SIGINT`/`SIGTERM`. Added automated Jest unit tests in `server/tests/database.test.js`.
+- **Validation:** `node --check` passed on `env.js`, `database.js`, and `server.js`; `npm run test:server` passed (`2` suites, `15/15` tests passed).
+
 ### [2026-12-16] — Phase 3: Mandatory Closure Review & CORP Security Refinement
 - **Phase:** Phase 3 — Backend Setup (Closure)
 - **Summary:** Completed final code consistency review for Phase 3. Removed the unnecessary global `crossOriginResourcePolicy: 'cross-origin'` override in `server/middleware/security.js` so Helmet enforces its default `same-origin` policy, and added an explicit `cross-origin-resource-policy: same-origin` assertion in `server/tests/apiFoundation.test.js`. Recorded user-provided PowerShell manual verification results in `TESTING_REPORTS.md`.

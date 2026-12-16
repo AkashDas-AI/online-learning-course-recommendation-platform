@@ -1,6 +1,6 @@
 # System Architecture
 
-> **Status:** Phase 3 Backend Middleware & API Foundation Implemented (Database Pending Phase 4)  
+> **Status:** Phase 4 Task 1 Database Connection Foundation Implemented (Models Pending Task 2)  
 > **Last Updated:** 2026-12-16
 
 ---
@@ -19,10 +19,11 @@ The project follows a decoupled MERN stack architecture where the React + Vite f
 - **API Base Path:** Configured via `VITE_API_BASE_URL` (defaults to `http://localhost:5000/api`) in `client/src/services/apiClient.js`.
 - **Credential Handling:** `withCredentials: true` enabled on the centralized Axios client for future HTTP-only cookie authentication (Phase 5).
 - **Error Normalization:** Axios response interceptor normalizes HTTP/network errors into `{ status, message, data }`.
-- **Current State:** Express application bootstrap (`server/app.js`, `server/server.js`), environment validation (`server/config/env.js`), and CORS (`server/config/cors.js`) are implemented. Routes, security/error middleware, health-check endpoints, and MongoDB connection remain planned for Phase 3 Task 2 and Phase 4+; frontend pages still render from `client/src/constants/mockData.js`.
+- **Current State:** Express application (`server/app.js`), middleware pipeline, `GET /api/health`, environment validation (`server/config/env.js`), and MongoDB connection lifecycle (`server/config/database.js`, `server/server.js`) are implemented. Mongoose application models, auth, and domain routes remain planned for Phase 4 Task 2 and Phases 5–9; frontend pages still render from `client/src/constants/mockData.js`.
 
-### Backend Bootstrap & Startup Lifecycle (Phase 3 Task 1)
-- `server/config/env.js`: Loads `.env` via `dotenv`, validates `NODE_ENV`, `PORT` (integer `1..65535`), and `CLIENT_URL` (rejecting `*` and requiring explicit origins in `production`), and exports a frozen `env` object.
+### Backend Bootstrap & Startup Lifecycle
+- `server/config/env.js`: Loads `.env` via `dotenv`, validates `NODE_ENV`, `PORT` (`1..65535`), `CLIENT_URL`, rate-limit values, `MONGODB_URI` (required in `development`/`production`, optional `null` in `test`; must use `mongodb://` or `mongodb+srv://`), and MongoDB timeout settings.
+- `server/config/database.js`: Exports `connectDatabase`, `disconnectDatabase`, and `getDatabaseState` using Mongoose 8, deduplicating concurrent connections and never logging credentials.
 - `server/config/cors.js`: Configures `cors` with `credentials: true` and origin allowlisting from `env.clientOrigins`.
 ### Middleware Architecture & Pipeline Ordering (`server/app.js`)
 1. `helmetMiddleware` — HTTP security headers first.
@@ -36,7 +37,8 @@ The project follows a decoupled MERN stack architecture where the React + Vite f
 
 ### Frontend / Backend API Compatibility
 `client/src/services/apiClient.js` targets `VITE_API_BASE_URL` (`http://localhost:5000/api`) with `withCredentials: true` and extracts `error.response?.data?.message`, matching the backend `/api` prefix, credentialed CORS policy, and `{ success: false, message, error: { code } }` error contract.
-- `server/server.js`: Wraps `app` in `http.createServer`, binds to `env.port`, handles startup `error` events (`EADDRINUSE`, `EACCES`), and implements graceful `SIGINT`/`SIGTERM` shutdown with a 10s force-exit timeout. Does not depend on MongoDB.
+- `server/server.js`: Exports `startServer` and `createShutdownHandler`. Connects to MongoDB via `connectDatabase()` *before* `server.listen()`. If database connection fails, HTTP listening does not start and the process exits with code `1`. On `SIGINT`/`SIGTERM`, closes the HTTP server first and then safely disconnects MongoDB with a 10s force-exit timer.
+- `server/app.js`: Remains decoupled from database startup so Supertest suites can import `app` without requiring a live MongoDB connection.
 
 ---
 
