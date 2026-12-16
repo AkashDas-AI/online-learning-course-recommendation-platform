@@ -64,6 +64,25 @@ const parsePositiveInt = (rawValue, defaultValue, fieldName) => {
   return parsed;
 };
 
+const parseMongoUri = (rawValue, nodeEnv) => {
+  const value = rawValue ? rawValue.trim() : '';
+
+  if (!value) {
+    if (nodeEnv === 'test') {
+      return null;
+    }
+    throw new Error(`MONGODB_URI is required in ${nodeEnv} mode.`);
+  }
+
+  if (!value.startsWith('mongodb://') && !value.startsWith('mongodb+srv://')) {
+    throw new Error(
+      'Invalid MONGODB_URI format. Expected a mongodb:// or mongodb+srv:// connection string.'
+    );
+  }
+
+  return value;
+};
+
 const nodeEnv = parseNodeEnv(process.env.NODE_ENV);
 const port = parsePort(process.env.PORT);
 const clientOrigins = parseClientOrigins(process.env.CLIENT_URL, nodeEnv);
@@ -77,6 +96,17 @@ const rateLimitMax = parsePositiveInt(
   nodeEnv === 'production' ? 100 : 200,
   'RATE_LIMIT_MAX_REQUESTS'
 );
+const mongodbUri = parseMongoUri(process.env.MONGODB_URI, nodeEnv);
+const mongoServerSelectionTimeoutMs = parsePositiveInt(
+  process.env.MONGODB_SERVER_SELECTION_TIMEOUT_MS,
+  5000,
+  'MONGODB_SERVER_SELECTION_TIMEOUT_MS'
+);
+const mongoSocketTimeoutMs = parsePositiveInt(
+  process.env.MONGODB_SOCKET_TIMEOUT_MS,
+  45000,
+  'MONGODB_SOCKET_TIMEOUT_MS'
+);
 
 export const env = Object.freeze({
   nodeEnv,
@@ -84,6 +114,9 @@ export const env = Object.freeze({
   clientOrigins,
   rateLimitWindowMs,
   rateLimitMax,
+  mongodbUri,
+  mongoServerSelectionTimeoutMs,
+  mongoSocketTimeoutMs,
   isProduction: nodeEnv === 'production',
   isDevelopment: nodeEnv === 'development',
   isTest: nodeEnv === 'test',

@@ -1,48 +1,103 @@
 import http from 'node:http';
+import { pathToFileURL } from 'node:url';
 import env from './config/env.js';
+import { connectDatabase, disconnectDatabase } from './config/database.js';
 import app from './app.js';
 
-const server = http.createServer(app);
+export const createShutdownHandler = ({
+  server,
+  disconnectDb = disconnectDatabase,
+  onExit = (code) => process.exit(code),
+  timeoutMs = 10000,
+} = {}) => {
+  let isShuttingDown = false;
 
-let isShuttingDown = false;
+  return async (signal) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
 
-const shutdown = (signal) => {
-  if (isShuttingDown) return;
-  isShuttingDown = true;
+    console.log(`Received ${signal}. Closing HTTP server and database connection...`);
 
-  console.log(`Received ${signal}. Closing HTTP server gracefully...`);
+    const forceExitTimer = setTimeout(() => {
+      console.error('Graceful shutdown timed out. Forcing exit.');
+      onExit(1);
+    }, timeoutMs);
+    forceExitTimer.unref?.();
 
-  const forceExitTimer = setTimeout(() => {
-    console.error('Graceful shutdown timed out. Forcing exit.');
-    process.exit(1);
-  }, 10000);
-  forceExitTimer.unref();
+    let exitCode = 0;
 
-  server.close((error) => {
-    clearTimeout(forceExitTimer);
-    if (error) {
-      console.error('Error while closing HTTP server:', error.message);
-      process.exit(1);
+    try {
+      if (server?.listening) {
+        await new Promise((resolve, reject) => {
+          server.close((error) => {
+            if (error) reject(error);
+            else resolve();
+          });
+        });
+        console.log('HTTP server closed.');
+      }
+
+      await disconnectDb();
+    } catch (error) {
+      console.error('Error during graceful shutdown:', error.message);
+      exitCode = 1;
+    } finally {
+      clearTimeout(forceExitTimer);
+      onExit(exitCode);
     }
-    console.log('HTTP server closed.');
-    process.exit(0);
-  });
+  };
 };
 
-server.on('error', (error) => {
-  if (error.code === 'EADDRINUSE') {
-    console.error(`Port ${env.port} is already in use.`);
-  } else if (error.code === 'EACCES') {
-    console.error(`Insufficient privileges to bind to port ${env.port}.`);
-  } else {
-    console.error('HTTP server startup error:', error.message);
+export const startServer = async ({
+  appInstance = app,
+  connectDb = connectDatabase,
+  disconnectDb = disconnectDatabase,
+  port = env.port,
+  nodeEnv = env.nodeEnv,
+  onExit = (code) => process.exit(code),
+  registerSignals = true,
+} = {}) => {
+  try {
+    await connectDb();
+  } catch (error) {
+    console.error('Database connection failed during startup:', error.message);
+    onExit(1);
+    return null;
   }
-  process.exit(1);
-});
 
-process.on('SIGINT', () => shutdown('SIGINT'));
-process.on('SIGTERM', () => shutdown('SIGTERM'));
+  const server = http.createServer(appInstance);
+  const shutdown = createShutdownHandler({ server, disconnectDb, onExit });
 
-server.listen(env.port, () => {
-  console.log(`Server listening on port ${env.port} in ${env.nodeEnv} mode.`);
-});
+  server.on('error', (error) => {
+    if (error.code === 'EADDRINUSE') {
+      console.error(`Port ${port} is already in use.`);
+    } else if (error.code === 'EACCES') {
+      console.error(`Insufficient privileges to bind to port ${port}.`);
+    } else {
+      console.error('HTTP server startup error:', error.message);
+    }
+    shutdown('SERVER_ERROR');
+  });
+
+  if (registerSignals) {
+    process.once('SIGINT', () => shutdown('SIGINT'));
+    process.once('SIGTERM', () => shutdown('SIGTERM'));
+  }
+
+  await new Promise((resolve) => {
+    server.listen(port, () => {
+      console.log(`Server listening on port ${port} in ${nodeEnv} mode.`);
+      resolve();
+    });
+  });
+
+  return { server, shutdown };
+};
+
+const isDirectExecution =
+  Boolean(process.argv[1]) &&
+  pathToFileURL(process.argv[1]).href === import.meta.url;
+
+if (isDirectExecution) {
+  startServer();
+}
