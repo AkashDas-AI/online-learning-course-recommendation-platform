@@ -29,7 +29,14 @@
 | 2026-12-16 | Phase 2 | Post-Refinement Vite + Tailwind Build | `npm run build:client` | Passed | 72 modules transformed; `dist/assets/index-CyqseWRS.css` (`26.93 kB`) & `index-CCIOWkXd.js` (`230.88 kB`) built in `2.25s` |
 | 2026-12-16 | Phase 2 | Visual Refinement UI Check | Manual visual inspection by Project Owner | Pending | New warm-neutral palette, card contrast, and muted accents require manual visual check |
 | 2026-12-16 | Phase 3 | Backend JS Syntax Checks | `node --check` on all `server/` modules | Passed | All 10 backend modules valid |
-| 2026-12-16 | Phase 3 | Backend API Foundation Suite | `npm run test:server` (Jest + Supertest) | Passed | 1 suite, 7/7 tests passed (`GET /api/health`, Helmet headers, CORS allow/reject, 404, malformed JSON 400, rate-limit 429) in 0.732s (run outside sandbox due to localhost socket binding) |
+| 2026-12-16 | Phase 3 | Backend API Foundation Suite (Antigravity Automated) | `npm run test:server` (Jest + Supertest) | Passed | 1 suite, 7/7 tests passed (`GET /api/health`, Helmet + `CORP: same-origin` headers, CORS allow/reject, 404, malformed JSON 400, rate-limit 429) in 0.732s (run outside sandbox due to localhost socket binding) |
+| 2026-12-16 | Phase 3 | Manual API & Header Verification (Project Owner via PowerShell) | PowerShell `Invoke-WebRequest` / HTTP checks | Passed | `GET /api/health` (200); Malformed JSON (400 `INVALID_JSON`); Allowed origin `http://localhost:5173` (200 + `Access-Control-Allow-Origin` & `Access-Control-Allow-Credentials: true`); Disallowed origin `http://untrusted-example.com` (403 `CORS_ORIGIN_DENIED`); `GET /api/unknown` & `GET /unknown` (404 `ROUTE_NOT_FOUND`); Helmet & rate-limit headers observed |
+
+### Checks Not Performed (Deferred to Later Phases)
+- Postman collection / screenshot verification (not used for Phase 3 functional testing)
+- MongoDB Atlas connectivity & schema validation (Phase 4)
+- Authentication, JWT, and RBAC route verification (Phase 5)
+- External deployment verification (Phase 12)
 
 ---
 
