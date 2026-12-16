@@ -29,6 +29,7 @@ describe('Backend API Foundation', () => {
 
       expect(response.headers['x-content-type-options']).toBe('nosniff');
       expect(response.headers['content-security-policy']).toBeDefined();
+      expect(response.headers['cross-origin-resource-policy']).toBe('same-origin');
       expect(response.headers['ratelimit-limit']).toBeDefined();
       expect(response.headers['ratelimit-remaining']).toBeDefined();
       expect(response.headers['x-ratelimit-limit']).toBeUndefined();

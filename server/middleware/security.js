@@ -10,9 +10,6 @@ export const helmetMiddleware = helmet({
       upgradeInsecureRequests: env.isProduction ? [] : null,
     },
   },
-  crossOriginResourcePolicy: {
-    policy: 'cross-origin',
-  },
 });
 
 export default helmetMiddleware;
