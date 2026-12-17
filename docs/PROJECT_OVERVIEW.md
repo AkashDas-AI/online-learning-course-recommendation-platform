@@ -1,6 +1,6 @@
 # Project Overview — Online Learning & Course Recommendation Platform
 
-> **Status:** Phase 11 In Progress — Task 1 (Backend API & Integration Testing) Complete  
+> **Status:** Phase 11 In Progress — Tasks 1–5 Complete (Pending Architect Review)  
 > **Last Updated:** 2026-12-18
 > **Author:** Akash Das
 
@@ -43,7 +43,7 @@ This document serves as the central entry point for the technical documentation 
 | Phase 8 | Recommendation Logic (Personalized weighted course scoring) | Completed |
 | Phase 9 | Progress Tracking (Lesson completion and progress calculation) | Completed |
 | Phase 10 | Dashboard and UI Polish (Student dashboard and responsive interface) | Completed |
-| Phase 11 | Testing (API, frontend, integration testing) | In Progress (Task 1 Complete) |
+| Phase 11 | Testing (API, frontend, integration testing) | In Progress (Tasks 1–5 Complete) |
 | Phase 12 | GitHub Upload (Documentation, repository, final presentation) | Not Started |
 
 ---

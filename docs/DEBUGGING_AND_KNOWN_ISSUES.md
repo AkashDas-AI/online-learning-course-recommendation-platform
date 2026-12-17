@@ -24,6 +24,9 @@
 
 ## 2. Resolved Issues & Debugging Log
 
+### [2026-12-18] — Phase 11 Task 5 Defect Consolidation Review
+- **Outcome:** Consolidated review of Phase 11 Tasks 1–4 confirmed zero unresolved application defects (`Sidebar.jsx` non-student `Progress` link fix from Task 2 remains the sole Phase 11 code fix). Existing documented constraints `LIMIT-001` through `LIMIT-010` remain accurate, with user-owned browser verification and Phase 12 HTTPS/CORS deployment checks clearly separated from automated suites (`17/17` backend / `152` tests; `15/15` frontend / `89` tests).
+
 ### [2026-12-18] — End-to-End Workflow & Edge-Case Verification (Phase 11 Task 4)
 - **Scope & Outcome:** Verified Guest, Student, Instructor, Admin, Cross-Role/Session, and Data-Integrity workflows across `server/tests/workflowIntegration.test.js` (`3/3`) and `client/src/tests/workflowEdgeCases.test.jsx` (`3/3`), bringing totals to `17/17` backend suites (`152/152` tests) and `15/15` frontend files (`89/89` tests). Zero new defects found; `LIMIT-010` sequential-write recovery and `LIMIT-001`–`LIMIT-009` remain accurately documented.
 

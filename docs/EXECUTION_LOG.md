@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 11 Task 5: Defect Resolution and Final Test Consolidation
+- **Phase:** Phase 11 — Task 5 (Defect Resolution & Final Test Consolidation)
+- **Summary:** Conducted a consolidated defect, regression, and documentation consistency review across Phase 11 Tasks 1–4. Confirmed zero unresolved production defects (the only defect discovered during Phase 11 was the Task 2 `Sidebar.jsx` non-student `Progress` link issue, already fixed and covered by regression tests), preserved `LIMIT-001` through `LIMIT-010`, updated stale Phase 11 status in `docs/PROJECT_OVERVIEW.md`, and re-ran complete automated verification across backend, frontend, and Vite production build. User-owned browser checks and Phase 12 production HTTPS/CORS checks remain explicitly separated from automated results.
+- **Validation:** `npm run test:server` (outside sandbox) passed (`17/17` suites, `152/152` tests in `6.715 s`); `npm run test:client` passed (`15/15` files, `89/89` tests in `29.54s`); `npm run build:client` passed (`142` modules, `32.19 kB` CSS & `371.72 kB` JS in `8.81s`).
+
 ### [2026-12-18] — Phase 11 Task 4: End-to-End Workflow and Edge-Case Testing
 - **Phase:** Phase 11 — Task 4 (End-to-End Workflow & Edge-Case Testing)
 - **Summary:** Mapped all `16` backend and `14` frontend suites against Guest, Student, Instructor, Admin, Cross-Role/Session, and Data-Integrity workflows. Added `server/tests/workflowIntegration.test.js` (`3` tests verifying instructor create/edit/publish/admin-unpublish/`409` dependency/clean-delete + ownership isolation, unpublished-before-enrollment `404` + sequential `100%` completion + idempotency, and post-logout session revocation + DB-authoritative role change) and `client/src/tests/workflowEdgeCases.test.jsx` (`3` tests verifying guest `CoursesPage` -> `CourseDetailsPage` -> `LoginPage` redirect, simulated refresh persistence of completed lessons, and zero-lesson / null category & instructor ref / `404` unpublished-before-enrollment handling). Zero production defects discovered.
