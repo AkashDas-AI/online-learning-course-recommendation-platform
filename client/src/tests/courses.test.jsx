@@ -7,6 +7,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
+import { AuthContext } from '../context/AuthContext';
 import apiClient from '../services/apiClient';
 import {
   buildCourseQueryParams,
@@ -320,6 +321,18 @@ describe('Public Course Catalog Integration', () => {
   });
 
   describe('CourseDetailsPage UI', () => {
+    const GUEST_AUTH = {
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+      error: null,
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+      refreshUser: vi.fn(),
+      clearError: vi.fn(),
+    };
+
     it('renders loading, course details, 404 not-found, general error retry, and avoids stale data across IDs', async () => {
       function CourseSwitcher() {
         const navigate = useNavigate();
@@ -366,12 +379,14 @@ describe('Public Course Catalog Integration', () => {
         .mockRejectedValueOnce({ status: 500, message: 'Internal error.' });
 
       render(
-        <MemoryRouter initialEntries={['/courses/course-1']}>
-          <CourseSwitcher />
-          <Routes>
-            <Route path={ROUTES.COURSE_DETAILS} element={<CourseDetailsPage />} />
-          </Routes>
-        </MemoryRouter>
+        <AuthContext.Provider value={GUEST_AUTH}>
+          <MemoryRouter initialEntries={['/courses/course-1']}>
+            <CourseSwitcher />
+            <Routes>
+              <Route path={ROUTES.COURSE_DETAILS} element={<CourseDetailsPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthContext.Provider>
       );
 
       expect(screen.getByText('Loading course details...')).toBeTruthy();
@@ -391,11 +406,13 @@ describe('Public Course Catalog Integration', () => {
       // 404 Not Found
       cleanup();
       render(
-        <MemoryRouter initialEntries={['/courses/missing']}>
-          <Routes>
-            <Route path={ROUTES.COURSE_DETAILS} element={<CourseDetailsPage />} />
-          </Routes>
-        </MemoryRouter>
+        <AuthContext.Provider value={GUEST_AUTH}>
+          <MemoryRouter initialEntries={['/courses/missing']}>
+            <Routes>
+              <Route path={ROUTES.COURSE_DETAILS} element={<CourseDetailsPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthContext.Provider>
       );
       await waitFor(() => {
         expect(screen.getByText('Course not found')).toBeTruthy();
@@ -404,11 +421,13 @@ describe('Public Course Catalog Integration', () => {
       // 500 Error State
       cleanup();
       render(
-        <MemoryRouter initialEntries={['/courses/broken']}>
-          <Routes>
-            <Route path={ROUTES.COURSE_DETAILS} element={<CourseDetailsPage />} />
-          </Routes>
-        </MemoryRouter>
+        <AuthContext.Provider value={GUEST_AUTH}>
+          <MemoryRouter initialEntries={['/courses/broken']}>
+            <Routes>
+              <Route path={ROUTES.COURSE_DETAILS} element={<CourseDetailsPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthContext.Provider>
       );
       await waitFor(() => {
         expect(screen.getByText('Internal error.')).toBeTruthy();
@@ -437,11 +456,13 @@ describe('Public Course Catalog Integration', () => {
         });
 
       render(
-        <MemoryRouter initialEntries={['/courses/bad-id']}>
-          <Routes>
-            <Route path={ROUTES.COURSE_DETAILS} element={<CourseDetailsPage />} />
-          </Routes>
-        </MemoryRouter>
+        <AuthContext.Provider value={GUEST_AUTH}>
+          <MemoryRouter initialEntries={['/courses/bad-id']}>
+            <Routes>
+              <Route path={ROUTES.COURSE_DETAILS} element={<CourseDetailsPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthContext.Provider>
       );
       await waitFor(() => {
         expect(screen.getByText('Course not found')).toBeTruthy();
@@ -449,11 +470,13 @@ describe('Public Course Catalog Integration', () => {
 
       cleanup();
       render(
-        <MemoryRouter initialEntries={['/courses/course-ok']}>
-          <Routes>
-            <Route path={ROUTES.COURSE_DETAILS} element={<CourseDetailsPage />} />
-          </Routes>
-        </MemoryRouter>
+        <AuthContext.Provider value={GUEST_AUTH}>
+          <MemoryRouter initialEntries={['/courses/course-ok']}>
+            <Routes>
+              <Route path={ROUTES.COURSE_DETAILS} element={<CourseDetailsPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthContext.Provider>
       );
       await waitFor(() => {
         expect(screen.getByText('Temporary error.')).toBeTruthy();
