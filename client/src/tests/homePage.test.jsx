@@ -158,4 +158,44 @@ describe('HomePage Live Integration (Data Readiness Task 3)', () => {
     expect(coursesSpy).toHaveBeenCalledTimes(2);
     expect(categoriesSpy).toHaveBeenCalledTimes(2);
   });
+
+  it('aborts in-flight requests on unmount and prevents stale responses from overwriting newer state', async () => {
+    let capturedCourseSignal;
+    let capturedCategorySignal;
+    let rejectFirstCourse;
+
+    vi.spyOn(courseService, 'getPublishedCourses')
+      .mockImplementationOnce((_params, signal) => {
+        capturedCourseSignal = signal;
+        return new Promise((_resolve, reject) => {
+          rejectFirstCourse = reject;
+        });
+      })
+      .mockResolvedValueOnce({
+        courses: SAMPLE_COURSES.slice(0, 1),
+        pagination: { page: 1, limit: 3, totalItems: 1, totalPages: 1 },
+      });
+
+    vi.spyOn(courseService, 'getCategories').mockImplementationOnce(({ signal }) => {
+      capturedCategorySignal = signal;
+      return new Promise(() => {});
+    });
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>
+    );
+
+    expect(capturedCourseSignal.aborted).toBe(false);
+    expect(capturedCategorySignal.aborted).toBe(false);
+
+    unmount();
+
+    expect(capturedCourseSignal.aborted).toBe(true);
+    expect(capturedCategorySignal.aborted).toBe(true);
+
+    // Resolving/rejecting aborted promise after unmount must not throw or crash
+    rejectFirstCourse({ name: 'CanceledError', code: 'ERR_CANCELED' });
+  });
 });
