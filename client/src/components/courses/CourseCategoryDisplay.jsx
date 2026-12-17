@@ -21,13 +21,15 @@ export function CourseCategoryDisplay({
             }`}
           >
             <span>{category.name}</span>
-            <span
-              className={`rounded-full px-1.5 py-0.5 text-[11px] ${
-                isActive ? 'bg-white/20 text-white' : 'bg-surfaceMuted text-slate-600'
-              }`}
-            >
-              {category.count}
-            </span>
+            {typeof category.count === 'number' && (
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[11px] ${
+                  isActive ? 'bg-white/20 text-white' : 'bg-surfaceMuted text-slate-600'
+                }`}
+              >
+                {category.count}
+              </span>
+            )}
           </button>
         );
       })}

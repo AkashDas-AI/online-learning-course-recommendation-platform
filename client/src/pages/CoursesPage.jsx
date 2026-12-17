@@ -1,99 +1,203 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { MOCK_CATEGORIES, MOCK_COURSES } from '../constants/mockData';
-import { Badge } from '../components/common/Badge';
+import { courseService } from '../services/courseService';
 import { Button } from '../components/common/Button';
+import { Pagination } from '../components/common/Pagination';
 import { CourseCategoryDisplay } from '../components/courses/CourseCategoryDisplay';
 import { CourseFilters } from '../components/courses/CourseFilters';
 import { CourseGrid } from '../components/courses/CourseGrid';
 import { CourseSearch } from '../components/courses/CourseSearch';
 
+const CATALOG_CATEGORIES = [
+  { id: 'all', name: 'All Categories' },
+  { id: 'web-development', name: 'Web Development' },
+  { id: 'data-science', name: 'Data Science & ML' },
+  { id: 'cloud-devops', name: 'Cloud & DevOps' },
+  { id: 'ui-ux', name: 'UI/UX Design' },
+];
+
+const DEFAULT_PAGINATION = {
+  page: 1,
+  limit: 12,
+  totalItems: 0,
+  totalPages: 1,
+  hasNextPage: false,
+  hasPrevPage: false,
+};
+
 export function CoursesPage() {
   const [searchParams] = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedLevel, setSelectedLevel] = useState('All');
-  const [sortBy, setSortBy] = useState('popular');
+  const [sortBy, setSortBy] = useState('newest');
+  const [page, setPage] = useState(1);
 
-  const filteredCourses = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+  const [courses, setCourses] = useState([]);
+  const [pagination, setPagination] = useState(DEFAULT_PAGINATION);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [retryToken, setRetryToken] = useState(0);
 
-    const matched = MOCK_COURSES.filter((course) => {
-      const matchesCategory =
-        selectedCategory === 'all' || course.categorySlug === selectedCategory;
-      const matchesLevel =
-        selectedLevel === 'All' || course.level === selectedLevel;
-      const matchesQuery =
-        !query ||
-        course.title.toLowerCase().includes(query) ||
-        course.instructor.toLowerCase().includes(query) ||
-        course.tags.some((tag) => tag.toLowerCase().includes(query));
+  const requestSeqRef = useRef(0);
 
-      return matchesCategory && matchesLevel && matchesQuery;
-    });
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput);
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
-    return [...matched].sort((a, b) => {
-      if (sortBy === 'rating') return b.rating - a.rating;
-      if (sortBy === 'duration-asc') return a.durationHours - b.durationHours;
-      return b.reviewCount - a.reviewCount;
-    });
-  }, [searchQuery, selectedCategory, selectedLevel, sortBy]);
+  const fetchCourses = useCallback(async (signal) => {
+    const seq = ++requestSeqRef.current;
+    setIsLoading(true);
+    setError(null);
 
-  const hasActiveFilters =
-    Boolean(searchQuery) || selectedCategory !== 'all' || selectedLevel !== 'All';
+    try {
+      const result = await courseService.getPublishedCourses(
+        {
+          search: debouncedSearch,
+          category: selectedCategory,
+          level: selectedLevel,
+          sort: sortBy,
+          page,
+          limit: 12,
+        },
+        signal
+      );
+
+      if (seq === requestSeqRef.current) {
+        setCourses(result.courses);
+        setPagination(result.pagination);
+      }
+    } catch (err) {
+      if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+        return;
+      }
+      if (seq === requestSeqRef.current) {
+        setCourses([]);
+        setError(
+          err?.message || 'Unable to load courses right now. Please try again.'
+        );
+      }
+    } finally {
+      if (seq === requestSeqRef.current) {
+        setIsLoading(false);
+      }
+    }
+  }, [debouncedSearch, selectedCategory, selectedLevel, sortBy, page, retryToken]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchCourses(controller.signal);
+    return () => controller.abort();
+  }, [fetchCourses]);
+
+  const handleCategoryChange = (categoryId) => {
+    setSelectedCategory(categoryId);
+    setPage(1);
+  };
+
+  const handleLevelChange = (level) => {
+    setSelectedLevel(level);
+    setPage(1);
+  };
+
+  const handleSortChange = (sort) => {
+    setSortBy(sort);
+    setPage(1);
+  };
+
+  const handlePageChange = (nextPage) => {
+    if (
+      nextPage < 1 ||
+      (pagination.totalPages && nextPage > pagination.totalPages)
+    ) {
+      return;
+    }
+    setPage(nextPage);
+  };
 
   const handleReset = () => {
-    setSearchQuery('');
+    setSearchInput('');
+    setDebouncedSearch('');
     setSelectedCategory('all');
     setSelectedLevel('All');
-    setSortBy('popular');
+    setSortBy('newest');
+    setPage(1);
   };
+
+  const handleRetry = () => {
+    setRetryToken((prev) => prev + 1);
+  };
+
+  const hasActiveFilters =
+    Boolean(searchInput.trim()) ||
+    selectedCategory !== 'all' ||
+    selectedLevel !== 'All' ||
+    sortBy !== 'newest';
 
   return (
     <div className="container-app py-10">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Badge variant="info">Frontend Mock Catalog</Badge>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">
             Course Catalog
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Explore available courses. Live MongoDB course APIs will be wired in Phase 6.
+            Browse published courses by topic, skill level, and learning goals.
           </p>
         </div>
-        <p className="text-sm font-medium text-slate-500">
-          Showing {filteredCourses.length} of {MOCK_COURSES.length} courses
-        </p>
+        {!isLoading && !error && (
+          <p className="text-sm font-medium text-slate-500">
+            Showing {courses.length} of {pagination.totalItems} courses
+          </p>
+        )}
       </div>
 
       <div className="mt-6 space-y-4">
-        <CourseSearch value={searchQuery} onChange={setSearchQuery} />
+        <CourseSearch value={searchInput} onChange={setSearchInput} />
         <CourseCategoryDisplay
-          categories={MOCK_CATEGORIES}
+          categories={CATALOG_CATEGORIES}
           selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
+          onSelectCategory={handleCategoryChange}
         />
         <CourseFilters
           selectedLevel={selectedLevel}
-          onLevelChange={setSelectedLevel}
+          onLevelChange={handleLevelChange}
           sortBy={sortBy}
-          onSortChange={setSortBy}
+          onSortChange={handleSortChange}
           onReset={handleReset}
           hasActiveFilters={hasActiveFilters}
         />
       </div>
 
-      <div className="mt-8">
+      <div className="mt-8 space-y-6" aria-live="polite">
         <CourseGrid
-          courses={filteredCourses}
+          courses={courses}
+          isLoading={isLoading}
+          error={error}
+          onRetry={handleRetry}
           emptyAction={
-            <Button variant="outline" size="sm" onClick={handleReset}>
-              Clear All Filters
-            </Button>
+            hasActiveFilters ? (
+              <Button variant="outline" size="sm" onClick={handleReset}>
+                Clear All Filters
+              </Button>
+            ) : null
           }
         />
+
+        {!isLoading && !error && (
+          <Pagination
+            pagination={pagination}
+            onPageChange={handlePageChange}
+            disabled={isLoading}
+          />
+        )}
       </div>
     </div>
   );

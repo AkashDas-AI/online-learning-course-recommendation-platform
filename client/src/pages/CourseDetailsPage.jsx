@@ -1,16 +1,19 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { MOCK_COURSES } from '../constants/mockData';
 import { ROUTES } from '../constants/routes';
+import { courseService } from '../services/courseService';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Card } from '../components/common/Card';
 import { EmptyState } from '../components/common/EmptyState';
+import { ErrorState } from '../components/common/ErrorState';
 import { CheckCircleIcon, ClockIcon, StarIcon } from '../components/common/Icons';
+import { Loader } from '../components/common/Loader';
 import { Modal } from '../components/common/Modal';
 
 const CATEGORY_BAND_STYLES = {
   'web-dev': 'bg-brand-700',
+  'web-development': 'bg-brand-700',
   'data-science': 'bg-tealMuted-700',
   'cloud-devops': 'bg-slate-700',
   'ui-ux': 'bg-sage-700',
@@ -18,16 +21,71 @@ const CATEGORY_BAND_STYLES = {
 
 export function CourseDetailsPage() {
   const { id } = useParams();
+  const [course, setCourse] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [error, setError] = useState(null);
+  const [retryToken, setRetryToken] = useState(0);
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
 
-  const course = MOCK_COURSES.find((c) => c.id === id);
+  const requestSeqRef = useRef(0);
 
-  if (!course) {
+  const fetchCourse = useCallback(async (signal) => {
+    const seq = ++requestSeqRef.current;
+    setCourse(null);
+    setIsLoading(true);
+    setNotFound(false);
+    setError(null);
+
+    try {
+      const fetched = await courseService.getPublishedCourseById(id, signal);
+      if (seq === requestSeqRef.current) {
+        if (!fetched) {
+          setNotFound(true);
+        } else {
+          setCourse(fetched);
+        }
+      }
+    } catch (err) {
+      if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+        return;
+      }
+      if (seq === requestSeqRef.current) {
+        if (err?.status === 404 || err?.status === 400) {
+          setNotFound(true);
+        } else {
+          setError(
+            err?.message || 'Unable to load course details right now.'
+          );
+        }
+      }
+    } finally {
+      if (seq === requestSeqRef.current) {
+        setIsLoading(false);
+      }
+    }
+  }, [id, retryToken]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchCourse(controller.signal);
+    return () => controller.abort();
+  }, [fetchCourse]);
+
+  if (isLoading) {
+    return (
+      <div className="container-app py-16">
+        <Loader label="Loading course details..." />
+      </div>
+    );
+  }
+
+  if (notFound) {
     return (
       <div className="container-app py-16">
         <EmptyState
           title="Course not found"
-          description="The requested mock course ID does not exist in the Phase 2 catalog."
+          description="This course does not exist or is not currently published."
           action={
             <Link to={ROUTES.COURSES}>
               <Button variant="primary" size="sm">
@@ -40,6 +98,19 @@ export function CourseDetailsPage() {
     );
   }
 
+  if (error || !course) {
+    return (
+      <div className="container-app py-16">
+        <ErrorState
+          message={error || 'Unable to load course details.'}
+          onRetry={() => setRetryToken((prev) => prev + 1)}
+        />
+      </div>
+    );
+  }
+
+  const bandClass = CATEGORY_BAND_STYLES[course.categorySlug] || 'bg-brand-700';
+
   return (
     <div className="container-app py-10">
       <div className="mb-4 text-xs text-slate-500">
@@ -51,8 +122,8 @@ export function CourseDetailsPage() {
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <div className={`rounded-2xl ${CATEGORY_BAND_STYLES[course.categorySlug] || 'bg-brand-700'} p-6 text-white sm:p-8 shadow-card`}>
-            <Badge variant="neutral" className="bg-white/20 text-white border-white/20">
+          <div className={`rounded-2xl ${bandClass} p-6 text-white shadow-card sm:p-8`}>
+            <Badge variant="neutral" className="border-white/20 bg-white/20 text-white">
               {course.category} &bull; {course.level}
             </Badge>
             <h1 className="mt-4 text-2xl font-bold text-white sm:text-3xl">
@@ -62,7 +133,9 @@ export function CourseDetailsPage() {
               {course.description}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-5 text-xs sm:text-sm">
-              <span>Instructor: <strong>{course.instructor}</strong></span>
+              <span>
+                Instructor: <strong>{course.instructor}</strong>
+              </span>
               <span className="inline-flex items-center gap-1">
                 <StarIcon className="h-4 w-4 text-amber-300" />
                 {course.rating} ({course.reviewCount} reviews)
@@ -75,34 +148,51 @@ export function CourseDetailsPage() {
           </div>
 
           <Card>
-            <h2 className="text-lg font-semibold text-slate-900">
-              Course Syllabus (Mock Preview)
-            </h2>
-            <ul className="mt-4 divide-y divide-stone-100">
-              {course.syllabus.map((lesson, idx) => (
-                <li
-                  key={lesson.id}
-                  className="flex items-center justify-between gap-4 py-3 text-sm"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">
-                      {idx + 1}
-                    </span>
-                    <span className="font-medium text-slate-800">{lesson.title}</span>
-                  </div>
-                  <span className="text-xs text-slate-500">{lesson.duration}</span>
-                </li>
-              ))}
-            </ul>
+            <h2 className="text-lg font-semibold text-ink">Course Syllabus</h2>
+            {course.lessons.length === 0 ? (
+              <p className="mt-3 text-sm text-slate-500">
+                No lessons have been listed for this course yet.
+              </p>
+            ) : (
+              <ul className="mt-4 divide-y divide-stone-100">
+                {course.lessons.map((lesson, idx) => (
+                  <li
+                    key={lesson.id}
+                    className="flex items-start justify-between gap-4 py-3 text-sm"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">
+                        {lesson.order || idx + 1}
+                      </span>
+                      <div>
+                        <span className="font-medium text-slate-800">
+                          {lesson.title}
+                        </span>
+                        {lesson.contentSummary && (
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            {lesson.contentSummary}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    {lesson.duration && (
+                      <span className="shrink-0 text-xs text-slate-500">
+                        {lesson.duration}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
         </div>
 
         <div className="space-y-4">
           <Card>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Enrollment Preview
+              Course Overview
             </p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">
+            <p className="mt-2 text-2xl font-bold text-ink">
               {course.totalLessons} Lessons
             </p>
             <p className="mt-1 text-xs text-slate-500">
@@ -130,14 +220,16 @@ export function CourseDetailsPage() {
             </div>
           </Card>
 
-          <Card>
-            <h3 className="text-sm font-semibold text-slate-900">Course Tags</h3>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {course.tags.map((tag) => (
-                <Badge key={tag}>{tag}</Badge>
-              ))}
-            </div>
-          </Card>
+          {course.tags.length > 0 && (
+            <Card>
+              <h3 className="text-sm font-semibold text-ink">Course Tags</h3>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {course.tags.map((tag) => (
+                  <Badge key={tag}>{tag}</Badge>
+                ))}
+              </div>
+            </Card>
+          )}
         </div>
       </div>
 
@@ -146,7 +238,11 @@ export function CourseDetailsPage() {
         onClose={() => setIsEnrollModalOpen(false)}
         title="Enrollment Placeholder (Phase 7)"
         footer={
-          <Button variant="primary" size="sm" onClick={() => setIsEnrollModalOpen(false)}>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setIsEnrollModalOpen(false)}
+          >
             Got it
           </Button>
         }

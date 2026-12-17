@@ -2,9 +2,11 @@ import { Button } from '../common/Button';
 
 const LEVELS = ['All', 'Beginner', 'Intermediate', 'Advanced'];
 const SORT_OPTIONS = [
+  { value: 'newest', label: 'Newest' },
   { value: 'popular', label: 'Most Popular' },
   { value: 'rating', label: 'Highest Rated' },
   { value: 'duration-asc', label: 'Shortest Duration' },
+  { value: 'duration-desc', label: 'Longest Duration' },
 ];
 
 export function CourseFilters({
