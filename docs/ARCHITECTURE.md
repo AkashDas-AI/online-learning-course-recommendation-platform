@@ -1,7 +1,7 @@
 # System Architecture
 
-> **Status:** Phase 8 Complete — Auth, Courses, Categories, Enrollments & Recommendations Integrated (Progress Pending Phase 9)  
-> **Last Updated:** 2026-12-17
+> **Status:** Phase 9 Complete — Auth, Courses, Categories, Enrollments, Recommendations & Progress Tracking Integrated  
+> **Last Updated:** 2026-12-18
 
 ---
 
@@ -19,7 +19,7 @@ The project follows a decoupled MERN stack architecture where the React + Vite f
 - **API Base Path:** Configured via `VITE_API_BASE_URL` (defaults to `http://localhost:5000/api`) in `client/src/services/apiClient.js`.
 - **Credential Handling:** `withCredentials: true` enabled on the centralized Axios client for future HTTP-only cookie authentication (Phase 5).
 - **Error Normalization:** Axios response interceptor normalizes HTTP/network errors into `{ status, message, data }`.
-- **Current State:** Express application (`server/app.js`), middleware pipeline, `GET /api/health`, `/api/auth` (`register`, `login`, `logout`, `me`), `/api/courses` (public & instructor/admin management), `/api/categories` (public active categories with published counts), `/api/enrollments` (student-only), `/api/recommendations` (student-only weighted scoring), `protect` and `authorize` RBAC middleware (`server/middleware/authMiddleware.js`), environment validation (`server/config/env.js`), MongoDB connection lifecycle (`server/config/database.js`, `server/server.js`), all 6 Mongoose models (`server/models/`), and live frontend integrations (`AuthContext`, `HomePage`, `CoursesPage`, `CourseDetailsPage`, `ManageCoursesPage`, `ManageCourseFormPage`, `MyCoursesPage`, `RecommendationsPage`, `DashboardPage`) are implemented. Progress tracking (`ProgressPage` and `DashboardPage` progress/activity placeholders) remains planned for Phase 9, and `AdminDashboardPage` remains a Phase 10 mock preview.
+- **Current State:** Express application (`server/app.js`), middleware pipeline, `GET /api/health`, `/api/auth` (`register`, `login`, `logout`, `me`), `/api/courses` (public & instructor/admin management), `/api/categories` (public active categories with published counts), `/api/enrollments` (student-only), `/api/recommendations` (student-only weighted scoring), `/api/progress` (student-only lesson completion & progress tracking), `protect` and `authorize` RBAC middleware (`server/middleware/authMiddleware.js`), environment validation (`server/config/env.js`), MongoDB connection lifecycle (`server/config/database.js`, `server/server.js`), all 6 Mongoose models (`server/models/`), and live frontend integrations (`AuthContext`, `HomePage`, `CoursesPage`, `CourseDetailsPage`, `ManageCoursesPage`, `ManageCourseFormPage`, `MyCoursesPage`, `RecommendationsPage`, `ProgressPage`, `DashboardPage`) are implemented. Only `AdminDashboardPage` remains a Phase 10 mock preview.
 
 ### Backend Bootstrap & Startup Lifecycle
 - `server/config/env.js`: Loads `.env` via `dotenv`, validates `NODE_ENV`, `PORT` (`1..65535`), `CLIENT_URL`, rate-limit values, `MONGODB_URI` (required in `development`/`production`, optional `null` in `test`; must use `mongodb://` or `mongodb+srv://`), and MongoDB timeout settings.
