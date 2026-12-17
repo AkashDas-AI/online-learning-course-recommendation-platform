@@ -393,7 +393,7 @@ describe('Progress Tracking API (/api/progress)', () => {
       expect(res.body.data.progress.enrollment.progressPercentage).toBe(50);
       expect(res.body.data.progress.enrollment.status).toBe('active');
       expect(enrUpdateSpy).toHaveBeenCalledWith(
-        { _id: enrollmentId, student: userId },
+        { _id: enrollmentId, student: userId, progressPercentage: { $lte: 50 } },
         expect.objectContaining({
           $set: expect.objectContaining({
             progressPercentage: 50,
@@ -545,7 +545,7 @@ describe('Progress Tracking API (/api/progress)', () => {
       expect(res.body.data.progress.enrollment.status).toBe('completed');
       expect(res.body.data.progress.enrollment.completedAt).toBeTruthy();
       expect(enrUpdateSpy).toHaveBeenCalledWith(
-        { _id: enrollmentId, student: userId },
+        { _id: enrollmentId, student: userId, progressPercentage: { $lte: 100 } },
         expect.objectContaining({
           $set: expect.objectContaining({
             progressPercentage: 100,
@@ -713,7 +713,7 @@ describe('Progress Tracking API (/api/progress)', () => {
       expect(res.body.data.progress.uniqueCompletedLessons).toBe(2);
       expect(res.body.data.progress.progressPercentage).toBe(100);
       expect(enrUpdateSpy).toHaveBeenCalledWith(
-        { _id: enrollmentId, student: userId },
+        { _id: enrollmentId, student: userId, progressPercentage: { $lte: 100 } },
         expect.objectContaining({
           $set: expect.objectContaining({
             progressPercentage: 100,
@@ -859,7 +859,7 @@ describe('Progress Tracking API (/api/progress)', () => {
 
       expect(res.status).toBe(200);
       expect(enrUpdateSpy).toHaveBeenCalledWith(
-        { _id: enrollmentId, student: userId },
+        { _id: enrollmentId, student: userId, progressPercentage: { $lte: 100 } },
         expect.objectContaining({
           $set: expect.objectContaining({
             status: 'completed',
@@ -950,6 +950,160 @@ describe('Progress Tracking API (/api/progress)', () => {
         { $pull: { completedLessonIds: { $nin: [l1, l2] } } },
         { new: true }
       );
+    });
+
+    it('prevents a stale concurrent completion from overwriting a newer higher Enrollment progressPercentage or completed status when executing Enrollment sync last', async () => {
+      const { userId, cookie } = mockAuthUser('student', '28');
+      const courseId = makeId('2f');
+      const enrollmentId = makeId('5f');
+      const progressId = makeId('4f');
+      const l1 = makeId('31');
+      const l2 = makeId('32');
+
+      const enrollmentStore = {
+        _id: enrollmentId,
+        student: userId,
+        course: courseId,
+        status: 'active',
+        progressPercentage: 0,
+        enrolledAt: new Date('2026-12-17T00:00:00.000Z'),
+        completedAt: null,
+        lastAccessedAt: new Date('2026-12-17T00:00:00.000Z'),
+      };
+
+      const progressStore = {
+        _id: progressId,
+        student: userId,
+        course: courseId,
+        enrollment: enrollmentId,
+        completedLessonIds: [],
+        uniqueCompletedLessons: 0,
+        totalLessonsSnapshot: 2,
+        progressPercentage: 0,
+        lastCompletedAt: null,
+      };
+
+      jest.spyOn(Course, 'findById').mockReturnValue({
+        select: jest.fn().mockResolvedValue({
+          _id: courseId,
+          title: 'Interleaving Course',
+          slug: 'interleaving-course',
+          level: 'Beginner',
+          durationHours: 4,
+          lessons: [{ _id: l1 }, { _id: l2 }],
+          totalLessons: 2,
+          isPublished: true,
+        }),
+      });
+
+      jest.spyOn(Enrollment, 'findOne').mockImplementation(async () => ({
+        ...enrollmentStore,
+      }));
+      jest.spyOn(Enrollment, 'findById').mockImplementation(async () => ({
+        ...enrollmentStore,
+      }));
+
+      jest.spyOn(Progress, 'findOne').mockReturnValue({
+        select: jest.fn().mockImplementation(async () => ({
+          completedLessonIds: [...progressStore.completedLessonIds],
+          lastCompletedAt: progressStore.lastCompletedAt,
+          totalLessonsSnapshot: progressStore.totalLessonsSnapshot,
+        })),
+      });
+      jest.spyOn(Progress, 'findById').mockImplementation(async () => ({
+        ...progressStore,
+        completedLessonIds: [...progressStore.completedLessonIds],
+      }));
+
+      jest
+        .spyOn(Progress, 'findOneAndUpdate')
+        .mockImplementation(async (filter, update) => {
+          if (update.$addToSet?.completedLessonIds) {
+            const lid = String(update.$addToSet.completedLessonIds);
+            if (!progressStore.completedLessonIds.some((id) => String(id) === lid)) {
+              progressStore.completedLessonIds.push(update.$addToSet.completedLessonIds);
+            }
+            if (update.$set?.totalLessonsSnapshot !== undefined) {
+              progressStore.totalLessonsSnapshot = update.$set.totalLessonsSnapshot;
+            }
+            return {
+              ...progressStore,
+              completedLessonIds: [...progressStore.completedLessonIds],
+            };
+          }
+          if (filter.completedLessonIds?.$size !== undefined) {
+            if (progressStore.completedLessonIds.length !== filter.completedLessonIds.$size) {
+              return null;
+            }
+          }
+          if (update.$set) {
+            Object.assign(progressStore, update.$set);
+          }
+          return {
+            ...progressStore,
+            completedLessonIds: [...progressStore.completedLessonIds],
+          };
+        });
+
+      let releaseRequestAEnrollment;
+      const requestABeforeEnrollment = new Promise((resolve) => {
+        releaseRequestAEnrollment = resolve;
+      });
+      let notifyRequestAAtEnrollment;
+      const requestAReachedEnrollment = new Promise((resolve) => {
+        notifyRequestAAtEnrollment = resolve;
+      });
+
+      let enrollmentCallCount = 0;
+      jest
+        .spyOn(Enrollment, 'findOneAndUpdate')
+        .mockImplementation(async (filter, update) => {
+          enrollmentCallCount += 1;
+          if (enrollmentCallCount === 1) {
+            // Request A (50%) reaches Enrollment update first, then yields until Request B finishes
+            notifyRequestAAtEnrollment();
+            await requestABeforeEnrollment;
+          }
+          if (
+            filter.progressPercentage?.$lte !== undefined &&
+            enrollmentStore.progressPercentage > filter.progressPercentage.$lte
+          ) {
+            return null;
+          }
+          Object.assign(enrollmentStore, update.$set);
+          return { ...enrollmentStore };
+        });
+
+      const reqA = request(app)
+        .post(`/api/progress/${courseId}/lessons/${l1}/complete`)
+        .set('Cookie', [cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE)
+        .then((res) => res);
+
+      await requestAReachedEnrollment;
+
+      // Request B (l2 -> 100%) runs and completes Enrollment sync while Request A is paused
+      const resB = await request(app)
+        .post(`/api/progress/${courseId}/lessons/${l2}/complete`)
+        .set('Cookie', [cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE);
+
+      expect(resB.status).toBe(200);
+      expect(resB.body.data.progress.progressPercentage).toBe(100);
+      expect(enrollmentStore.progressPercentage).toBe(100);
+      expect(enrollmentStore.status).toBe('completed');
+
+      // Now Request A resumes and performs its stale Enrollment sync LAST
+      releaseRequestAEnrollment();
+      const resA = await reqA;
+
+      expect(resA.status).toBe(200);
+      // Authoritative Enrollment in DB must NOT be overwritten back to 50% or 'active'
+      expect(enrollmentStore.progressPercentage).toBe(100);
+      expect(enrollmentStore.status).toBe('completed');
+      expect(resA.body.data.progress.enrollment.progressPercentage).toBe(100);
+      expect(resA.body.data.progress.enrollment.status).toBe('completed');
+      expect(resA.body.data.progress.progressPercentage).toBe(100);
     });
   });
 });
