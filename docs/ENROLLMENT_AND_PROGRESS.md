@@ -1,6 +1,6 @@
 # Enrollment and Progress Tracking
 
-> **Status:** Phase 9 Tasks 1–4 — Backend Progress API, Lesson Completion, Student Progress Page & Live Dashboard Progress/Activity Implemented (Pending Architect Closure Approval)  
+> **Status:** Phases 7 & 9 Complete — Phase 11 Task 4 End-to-End Enrollment & Progress Workflows Verified  
 > **Last Updated:** 2026-12-18
 
 ---
@@ -45,4 +45,4 @@ Course Progress (%) = totalLessons > 0
 - Reaching `100%` transitions an `active` enrollment to `completed` and sets `completedAt`.
 - Repeated completion of the same lesson is idempotent (`alreadyCompleted: true`) and never inflates `uniqueCompletedLessons` or `progressPercentage`.
 - Existing `completed` or `dropped` enrollments are never silently downgraded if course lessons change later.
-*Handling of course content updates after enrollment, idempotent lesson completion requests, and certificate/completion triggers will be documented here.*
+- Phase 11 Task 4 integration tests verified sequential `0% -> 50% -> 100%` (`completed`) transitions, idempotent repeat completion, unpublished-before-enrollment `404 COURSE_NOT_FOUND`, and simulated-refresh progress persistence on `CourseDetailsPage` (subject to `LIMIT-010` sequential-write semantics).

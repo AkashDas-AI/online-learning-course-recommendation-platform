@@ -24,6 +24,9 @@
 
 ## 2. Resolved Issues & Debugging Log
 
+### [2026-12-18] — End-to-End Workflow & Edge-Case Verification (Phase 11 Task 4)
+- **Scope & Outcome:** Verified Guest, Student, Instructor, Admin, Cross-Role/Session, and Data-Integrity workflows across `server/tests/workflowIntegration.test.js` (`3/3`) and `client/src/tests/workflowEdgeCases.test.jsx` (`3/3`), bringing totals to `17/17` backend suites (`152/152` tests) and `15/15` frontend files (`89/89` tests). Zero new defects found; `LIMIT-010` sequential-write recovery and `LIMIT-001`–`LIMIT-009` remain accurately documented.
+
 ### [2026-12-18] — Backend Security Audit (Phase 11 Task 3)
 - **Scope & Outcome:** Audited authentication, CSRF, RBAC/ownership, input validation/NoSQL injection resistance, login throttling, Helmet/CORS, error handling, and `env.js` fail-safes. Zero production security defects were discovered; `7` regression tests were added in `server/tests/securityAudit.test.js` (`16/16` suites, `149/149` tests passing).
 - **Documented Constraints Confirmed:** Single-instance in-memory login throttle (`LIMIT-003`) and production HTTPS cookie verification (`LIMIT-005`) remain accurately tracked for Phase 12 / production deployment.
