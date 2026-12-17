@@ -372,7 +372,11 @@ export function ProgressPage() {
                             </Badge>
                           </div>
                           <p className="mt-1 text-xs text-slate-600">
-                            0 of {enr.course?.totalLessons ?? 0} lessons completed (0%)
+                            {typeof enr.course?.totalLessons === 'number'
+                              ? enr.course.totalLessons > 0
+                                ? `0 of ${enr.course.totalLessons} lessons completed (0%)`
+                                : 'No lessons published in this course yet (0%)'
+                              : 'Not started yet (0% progress)'}
                           </p>
                         </div>
                         {enr.courseId && (

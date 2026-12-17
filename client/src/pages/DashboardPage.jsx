@@ -352,9 +352,11 @@ export function DashboardPage() {
               ? 'Loading lesson progress...'
               : progressError
               ? 'Unable to load progress'
-              : `${totalCompletedLessons} / ${totalSnapshotLessons} lessons${
+              : totalSnapshotLessons > 0
+              ? `${totalCompletedLessons} / ${totalSnapshotLessons} lessons${
                   hasMoreProgress ? ' (first 50 tracked)' : ''
                 }`
+              : 'No lessons completed yet'
           }
           icon={ChartBarIcon}
         />
