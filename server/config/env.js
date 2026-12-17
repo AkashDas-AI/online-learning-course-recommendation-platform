@@ -116,6 +116,42 @@ export const parseDnsServers = (rawValue) => {
   return Object.freeze(entries);
 };
 
+const parseBoolean = (rawValue, defaultValue) => {
+  if (rawValue === undefined || rawValue === '') {
+    return defaultValue;
+  }
+  return String(rawValue).trim().toLowerCase() === 'true';
+};
+
+const parseJwtSecret = (rawValue, nodeEnv) => {
+  const value = rawValue ? rawValue.trim() : '';
+  if (!value) {
+    if (nodeEnv === 'production') {
+      throw new Error('JWT_SECRET is required in production mode.');
+    }
+    return nodeEnv === 'test'
+      ? 'test-only-jwt-secret-do-not-use-in-production-32chars'
+      : 'dev-only-jwt-secret-change-in-production-32chars';
+  }
+  if (nodeEnv === 'production' && value.length < 32) {
+    throw new Error('JWT_SECRET must be at least 32 characters in production.');
+  }
+  return value;
+};
+
+const parseCookieSameSite = (rawValue, cookieSecure) => {
+  const value = (rawValue || 'lax').trim().toLowerCase();
+  if (!['lax', 'strict', 'none'].includes(value)) {
+    throw new Error(
+      `Invalid COOKIE_SAME_SITE "${rawValue}". Expected lax, strict, or none.`
+    );
+  }
+  if (value === 'none' && !cookieSecure) {
+    throw new Error('COOKIE_SECURE must be true when COOKIE_SAME_SITE is none.');
+  }
+  return value;
+};
+
 const nodeEnv = parseNodeEnv(process.env.NODE_ENV);
 const port = parsePort(process.env.PORT);
 const clientOrigins = parseClientOrigins(process.env.CLIENT_URL, nodeEnv);
@@ -141,6 +177,27 @@ const mongoSocketTimeoutMs = parsePositiveInt(
   'MONGODB_SOCKET_TIMEOUT_MS'
 );
 const dnsServers = parseDnsServers(process.env.DNS_SERVERS);
+const jwtSecret = parseJwtSecret(process.env.JWT_SECRET, nodeEnv);
+const jwtExpiresIn = (process.env.JWT_EXPIRES_IN || '7d').trim();
+const bcryptSaltRounds = parsePositiveInt(
+  process.env.BCRYPT_SALT_ROUNDS,
+  nodeEnv === 'test' ? 4 : 10,
+  'BCRYPT_SALT_ROUNDS'
+);
+const cookieName = (process.env.COOKIE_NAME || 'auth_token').trim();
+const cookieSecure = parseBoolean(
+  process.env.COOKIE_SECURE,
+  nodeEnv === 'production'
+);
+const cookieSameSite = parseCookieSameSite(
+  process.env.COOKIE_SAME_SITE,
+  cookieSecure
+);
+const cookieMaxAgeMs = parsePositiveInt(
+  process.env.COOKIE_MAX_AGE_MS,
+  7 * 24 * 60 * 60 * 1000,
+  'COOKIE_MAX_AGE_MS'
+);
 
 export const env = Object.freeze({
   nodeEnv,
@@ -152,6 +209,13 @@ export const env = Object.freeze({
   mongoServerSelectionTimeoutMs,
   mongoSocketTimeoutMs,
   dnsServers,
+  jwtSecret,
+  jwtExpiresIn,
+  bcryptSaltRounds,
+  cookieName,
+  cookieSecure,
+  cookieSameSite,
+  cookieMaxAgeMs,
   isProduction: nodeEnv === 'production',
   isDevelopment: nodeEnv === 'development',
   isTest: nodeEnv === 'test',

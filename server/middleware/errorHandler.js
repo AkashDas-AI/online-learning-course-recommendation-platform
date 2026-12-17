@@ -23,7 +23,9 @@ export const errorHandler = (err, _req, res, next) => {
   }
 
   const errorPayload = { code };
-  if (!env.isProduction && statusCode >= 500 && err.message) {
+  if (err.details) {
+    errorPayload.details = err.details;
+  } else if (!env.isProduction && statusCode >= 500 && err.message) {
     errorPayload.details = err.message;
   }
 
