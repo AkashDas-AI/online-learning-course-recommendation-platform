@@ -56,14 +56,29 @@ describe('Public Categories API (GET /api/categories)', () => {
     expect(pipeline[0]).toEqual({ $match: { isActive: true } });
     expect(pipeline[1]).toEqual({ $sort: { name: 1 } });
     expect(JSON.stringify(pipeline[2])).toContain('"$isPublished",true');
-    expect(pipeline[3]).toMatchObject({
+    expect(pipeline[3]).toEqual({
       $project: {
         _id: 1,
         name: 1,
         slug: 1,
         description: 1,
+        publishedCourseCount: {
+          $ifNull: [{ $arrayElemAt: ['$courseStats.count', 0] }, 0],
+        },
       },
     });
+
+    for (const cat of response.body.data.categories) {
+      expect(Object.keys(cat).sort()).toEqual([
+        '_id',
+        'description',
+        'name',
+        'publishedCourseCount',
+        'slug',
+      ]);
+      expect(cat.isActive).toBeUndefined();
+      expect(cat.__v).toBeUndefined();
+    }
   });
 
   it('allows authenticated users to access GET /api/categories', async () => {
