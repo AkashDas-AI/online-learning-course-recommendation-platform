@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 6 Task 2: Focused Automated Test Coverage Completion
+- **Phase:** Phase 6 — Course Module (Task 2 Follow-up)
+- **Summary:** Audited `client/src/tests/courses.test.jsx` against Phase 6 Task 2 requirements and added targeted tests for missing scenarios without modifying application code: `courseService.getPublishedCourses` API error propagation, `CoursesPage` debounced search, category filtering, `Previous`/last-page pagination boundaries, and `CourseDetailsPage` loading indicator, `400` malformed-ID not-found handling, and error-retry recovery.
+- **Validation:** `npm --prefix client test -- src/tests/courses.test.jsx` passed (`8/8` tests); `npm run test:client` passed (`2` files, `16/16` tests); `npm run build:client` passed (`138` modules in `2.52s`).
+
 ### [2026-12-17] — Phase 6 Task 2: Public Course Catalog & Detail Integration
 - **Phase:** Phase 6 — Course Module (Task 2)
 - **Summary:** Created `client/src/services/courseService.js` (`buildCourseQueryParams`, `normalizeCourse`, `getPublishedCourses`, `getPublishedCourseById` with `AbortController` support) and exported it from `client/src/services/index.js`. Created `client/src/components/common/Pagination.jsx`, aligned `CourseFilters.jsx` sort options (`newest`, `popular`, `rating`, `duration-asc`, `duration-desc`), and made `CourseCategoryDisplay.jsx` counts optional. Connected `CoursesPage.jsx` (250ms debounced search, filter-triggered page reset, race-condition guard, loading/empty/error/retry states) and `CourseDetailsPage.jsx` (live course + sorted lessons, stale-data reset on `id` change, 404/error handling, Phase 7 enrollment placeholder) to the backend Course API. Added Vitest + RTL tests in `client/src/tests/courses.test.jsx`.
