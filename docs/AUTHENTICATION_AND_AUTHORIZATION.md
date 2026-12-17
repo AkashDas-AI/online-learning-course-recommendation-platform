@@ -58,7 +58,7 @@ Implemented in `server/middleware/authMiddleware.js`:
 | `instructor` | Elevated role (non-public); permitted on `instructor` routes |
 | `admin` | Administrative role (non-public); permitted on `admin` routes |
 
-*Note: Route-specific authorization policies for Courses, Enrollments, Recommendations, and Progress will be wired in Phases 6–9.*
+*Course Management Authorization (Phase 6 Task 1):* `/api/courses/manage`, `POST /api/courses`, `PATCH /api/courses/:id*`, and `DELETE /api/courses/:id` require `protect` + `authorize('instructor', 'admin')` (and `csrfProtection` on mutations). Instructors may only view/modify courses where `course.instructor === req.user.id`; admins may manage all courses. Public `GET /api/courses` and `GET /api/courses/:id` return published courses only. Route-specific policies for Enrollments, Recommendations, and Progress will be wired in Phases 7–9.
 
 ---
 

@@ -1,6 +1,6 @@
 # API Reference
 
-> **Status:** Phase 5 Complete (Health + Full-Stack Auth Integrated)  
+> **Status:** Phase 6 Task 1 Course Management API Implemented (Health + Auth + Courses)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -99,8 +99,37 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 ### Common Middleware Error Responses
 - **Unauthorized (`401`):** `error.code = "UNAUTHORIZED"`
 - **Forbidden (`403`):** `error.code = "FORBIDDEN"` (authenticated user lacks required RBAC role)
-- **Users & Profiles:** Planned for Phase 5
-- **Courses & Content:** Planned for Phase 6
+### Courses & Content (`/api/courses`)
+
+#### `GET /api/courses`
+- **Access:** Public (`isPublished: true` courses only)
+- **Query Params:** `search?`, `category?` (`ObjectId` or slug), `level?` (`Beginner|Intermediate|Advanced`), `sort?` (`newest|popular|rating|duration-asc|duration-desc`), `page?` (default `1`), `limit?` (1–50, default `12`)
+- **Success (`200 OK`):** `{ "success": true, "message": "Published courses retrieved.", "data": { "courses": [...], "pagination": { "page", "limit", "totalItems", "totalPages", "hasNextPage", "hasPrevPage" } } }`
+
+#### `GET /api/courses/:id`
+- **Access:** Public (`isPublished: true` only; unpublished/missing returns `404 COURSE_NOT_FOUND`)
+- **Errors:** `400 VALIDATION_ERROR` (invalid `ObjectId`), `404 COURSE_NOT_FOUND`
+
+#### `GET /api/courses/manage` & `GET /api/courses/manage/:id`
+- **Access:** Protected (`protect` + `authorize('instructor', 'admin')`). Instructors see/access only courses they own; admins access all.
+- **Query Params (`/manage`):** Same as `GET /api/courses` plus `isPublished?` (`true|false`).
+
+#### `POST /api/courses`
+- **Access:** Protected (`csrfProtection` + `protect` + `authorize('instructor', 'admin')`). Assigns `instructor: req.user.id` and `isPublished: false`; generates unique `slug`.
+- **Body:** `{ "title", "description", "category", "level?", "durationHours", "tags?", "lessons?" }`
+- **Errors:** `400 VALIDATION_ERROR`, `400 INVALID_CATEGORY`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `403 CSRF_TOKEN_INVALID`
+
+#### `PATCH /api/courses/:id`
+- **Access:** Protected (`csrfProtection` + `protect` + `authorize('instructor', 'admin')` + ownership check). Allowlists `title`, `description`, `category`, `level`, `tags`, `durationHours`, `lessons`.
+
+#### `PATCH /api/courses/:id/publish` & `PATCH /api/courses/:id/unpublish`
+- **Access:** Protected (`csrfProtection` + `protect` + `authorize('instructor', 'admin')` + ownership check). Publishing requires `lessons.length >= 1` (`400 PUBLISH_REQUIREMENTS_NOT_MET`).
+
+#### `DELETE /api/courses/:id`
+- **Access:** Protected (`csrfProtection` + `protect` + `authorize('instructor', 'admin')` + ownership check).
+- **Dependency Policy:** Blocks hard deletion with `409 COURSE_HAS_DEPENDENCIES` if any `Enrollment` or `Progress` records reference the course (use `/unpublish` instead).
+
+### Future Endpoint Groups (Not Implemented Yet)
 - **Enrollments:** Planned for Phase 7
 - **Recommendations:** Planned for Phase 8
 - **Progress Tracking:** Planned for Phase 9

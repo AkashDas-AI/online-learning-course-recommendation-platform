@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 6 Task 1: Backend Course Management API
+- **Phase:** Phase 6 — Course Module (Task 1)
+- **Summary:** Implemented `server/validators/courseValidator.js`, `server/services/courseService.js`, `server/controllers/courseController.js`, and `server/routes/courseRoutes.js` (mounted at `/api/courses` in `server/routes/index.js`). Supports public published-course browsing/search/filtering/sorting/pagination, published course details, RBAC + ownership-enforced management listing/detail/creation/updates/publish/unpublish, and dependency-safe deletion (`409 COURSE_HAS_DEPENDENCIES` when enrollments or progress exist). Added `server/tests/courses.test.js`.
+- **Validation:** `node --check` passed on all 5 course modules; `npm run test:server` passed (`7` suites, `65/65` tests).
+
 ### [2026-12-17] — Phase 5: Mandatory Closure Review & Manual Verification Record
 - **Phase:** Phase 5 — Authentication & Security (Closure Complete, Pending Architect Approval)
 - **Summary:** Completed final consistency review across backend/frontend auth, password policy, login throttling, CSRF double-submit protection, `tokenVersion` revocation, `no-store` cache headers, security logging, and Terms/Privacy consent. Recorded all 6 user-completed manual security verification checks and earlier auth/throttling checks in `TESTING_REPORTS.md`.

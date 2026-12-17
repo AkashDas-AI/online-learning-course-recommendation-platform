@@ -24,7 +24,8 @@
 | `authService`, `authController`, `authRoutes`, `authValidator` | `services/authService.js`, `controllers/authController.js`, `routes/authRoutes.js`, `validators/authValidator.js` | Student registration, login, logout, and `GET /api/auth/me` with bcrypt + HTTP-only JWT cookies | Implemented (Tasks 1–2) |
 | `validateRequest`, `password`, `passwordPolicy`, `token`, `cookie`, `securityLogger` | `middleware/validateRequest.js`, `utils/*.js` | Request validation, bcrypt (12 rounds), 12-char password policy + blocklist, HS256 JWT (`tv`), cookies, redacted security logger | Implemented (Tasks 1–4) |
 | `csrfProtection`, `loginThrottleMiddleware`, `noStoreHeaders` | `middleware/csrfMiddleware.js`, `middleware/loginThrottle.js`, `middleware/cacheControl.js` | Double-submit CSRF protection, failed-login throttling (5/15m), `no-store` cache headers | Implemented (Task 4) |
-| Feature Services & Routes | `services/`, `controllers/`, `routes/` | Auth Guard/RBAC (Phase 5 Task 2), Courses, Enrollments, Recommendations, Progress | Pending Phase 5.2–9 |
+| `courseService`, `courseController`, `courseRoutes`, `courseValidator` | `services/courseService.js`, `controllers/courseController.js`, `routes/courseRoutes.js`, `validators/courseValidator.js` | Public published-course browsing/search/pagination & RBAC/ownership-enforced course management | Implemented (Phase 6 Task 1) |
+| Feature Services & Routes | `services/`, `controllers/`, `routes/` | Enrollments, Recommendations, Progress | Pending Phase 7–9 |
 
 ---
 

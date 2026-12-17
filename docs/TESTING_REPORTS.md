@@ -50,6 +50,7 @@
 | 2026-12-17 | Phase 5 | Post-Hardening Frontend Build | `npm run build:client` | Passed | `136` modules transformed; `28.23 kB` CSS & `304.23 kB` JS built in `2.56s` |
 | 2026-12-17 | Phase 5 | Manual Security & Auth Verification (Project Owner) | Browser + PowerShell HTTP checks | Passed | All 6 final checks passed: (1) old JWT rejected after logout (`401`), (2) CSRF bootstrap (`GET /api/auth/csrf`) succeeded, (3) logout with `X-CSRF-Token` succeeded, (4) logout without CSRF header rejected (`403`), (5) `/api/auth/me` returned `no-store` & `private` cache directives, (6) login, refresh, and logout worked without auth console errors; earlier registration, password-policy, login-throttling, and session checks also passed |
 | 2026-12-17 | Phase 5 | Closure Automated Verification (Antigravity) | `npm run test:server`, `npm run test:client`, `npm run build:client` | Passed | Backend `6` suites / `54/54` tests (`4.568s`), Frontend `1` file / `8/8` tests (`348ms`), Vite build `136` modules (`2.64s`) |
+| 2026-12-17 | Phase 6 | Backend Course Management API Suite (Task 1) | `npm run test:server` (Jest + Supertest) | Passed | `7` suites (`+ courses.test.js`), `65/65` tests passed in `5.062s` (public catalog/search/pagination, RBAC, ownership, publish/unpublish, dependency-safe deletion) |
 
 ### Checks Not Performed (Deferred to Later Phases)
 - Production Vercel/Render cross-origin HTTPS cookie deployment verification (Phase 12)
