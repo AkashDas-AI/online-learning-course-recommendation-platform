@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
   [string]$InstructorEmail = "",
   [switch]$Confirm
@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 try {
   Write-Host ""
   Write-Host "============================================================" -ForegroundColor Cyan
-  Write-Host "  LearnPath — Course Catalog Seeder (MongoDB)" -ForegroundColor Cyan
+  Write-Host "  LearnPath - Course Catalog Seeder (MongoDB)" -ForegroundColor Cyan
   Write-Host "============================================================" -ForegroundColor Cyan
 
   # ------------------------------------------------------------
@@ -105,7 +105,21 @@ try {
   # [6/6] Final Summary
   # ------------------------------------------------------------
   Write-Host "`n[6/6] Seed Summary" -ForegroundColor Green
-  $summary = ($rawOutput -join "`n") | ConvertFrom-Json
+  $combinedOutput = ($rawOutput | ForEach-Object { "$_" }) -join "`n"
+  $summaryMatch = [regex]::Match(
+    $combinedOutput,
+    '__SEED_SUMMARY_JSON_START__\s*([\s\S]*?)\s*__SEED_SUMMARY_JSON_END__'
+  )
+  if (-not $summaryMatch.Success -or [string]::IsNullOrWhiteSpace($summaryMatch.Groups[1].Value)) {
+    throw "Missing structured seed summary output from server/scripts/seedCatalog.js."
+  }
+
+  try {
+    $summary = $summaryMatch.Groups[1].Value | ConvertFrom-Json
+  } catch {
+    throw "Failed to parse seed summary JSON: $($_.Exception.Message)"
+  }
+
   Write-Host "  Instructor:          $($summary.instructor.email)"
   Write-Host "  Categories ensured:  $($summary.categoriesEnsured.Count)"
   Write-Host "  Courses inserted:    $($summary.insertedCourses.Count)"
