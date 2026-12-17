@@ -1,6 +1,6 @@
 # Dependencies and Configuration
 
-> **Status:** Phase 11 Task 3 Verified — Zero New Dependencies; Environment Fail-Safes Confirmed  
+> **Status:** Phase 12 Task 3 Verified — GitHub Actions CI Workflows Prepared (No New Dependencies)  
 > **Last Updated:** 2026-12-18
 
 ---
@@ -113,3 +113,10 @@
 | `COOKIE_MAX_AGE_MS` | Server | Cookie max-age in milliseconds | `604800000` |
 | `RATE_LIMIT_WINDOW_MS` | Server | Rate-limit window duration in ms | `900000` |
 | `RATE_LIMIT_MAX_REQUESTS` | Server | Max requests per window per IP | `200` (dev/test), `100` (prod) |
+
+---
+
+## 5. GitHub Actions CI Configuration (`.github/workflows/`)
+- **Backend CI (`.github/workflows/backend-ci.yml`):** Triggers on `push` and `pull_request` to `main` touching `server/**` or the workflow file; runs `npm ci` and `npm test` inside `server/` on `ubuntu-latest` with Node.js `22` (`server/tests/setupEnv.js` sets `NODE_ENV=test`; no MongoDB Atlas connection or GitHub secrets required).
+- **Frontend CI (`.github/workflows/frontend-ci.yml`):** Triggers on `push` and `pull_request` to `main` touching `client/**` or the workflow file; runs `npm ci`, `npm test`, and `npm run build` inside `client/` on `ubuntu-latest` with Node.js `22`.
+- **Security Controls:** Top-level `permissions: {}`, job-level `contents: read`, `persist-credentials: false`, and full-SHA pinned official actions (`actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683`, `actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af`). No GitHub-hosted runs have executed yet (no remote configured).

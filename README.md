@@ -371,6 +371,11 @@ npm run test:client
 npm run build:client
 ```
 
+### Continuous Integration (GitHub Actions)
+- **Workflows:** `.github/workflows/backend-ci.yml` (`server/**` pushes/PRs to `main`) and `.github/workflows/frontend-ci.yml` (`client/**` pushes/PRs to `main`).
+- **Runtime and Commands:** Uses `ubuntu-latest` with Node.js `22`, `npm ci` against `server/package-lock.json` and `client/package-lock.json`, runs `npm test` on backend and frontend, and runs `npm run build` on frontend.
+- **Secrets and Scope:** Both workflows run with `permissions: {}` (job-level `contents: read`), pinned SHA actions, and zero repository secrets or live MongoDB Atlas connections (using mocked/isolated test configurations). GitHub-hosted runs have not occurred yet because no remote repository is configured.
+
 See [docs/TESTING_REPORTS.md](docs/TESTING_REPORTS.md) for full execution logs.
 
 ---

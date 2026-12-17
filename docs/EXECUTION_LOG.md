@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 12 Task 3: GitHub Actions and Continuous Integration Preparation
+- **Phase:** Phase 12 — Task 3 (GitHub Actions & CI Preparation)
+- **Summary:** Created `.github/workflows/backend-ci.yml` and `.github/workflows/frontend-ci.yml` targeting `main` pushes and PRs with path filters (`server/**`, `client/**`), Node.js `22`, `npm ci`, least-privilege `permissions: {}` (job-level `contents: read`), `persist-credentials: false`, SHA-pinned official actions (`actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683`, `actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af`), and zero required repository secrets. Updated `README.md`, `docs/DEPENDENCIES_AND_CONFIGURATION.md`, and `docs/TESTING_REPORTS.md` without adding a CI badge (no remote/GitHub run yet).
+- **Validation:** Local YAML structural check passed (`0` tabs); `npm run test:server` (outside sandbox) passed (`17/17` suites, `152/152` tests in `9.642 s`); `npm run test:client` passed (`15/15` files, `89/89` tests in `42.90s`); `npm run build:client` passed (`142` modules in `3.68s`).
+
 ### [2026-12-18] — Phase 11 Closure Amendment: User Manual Verification Record
 - **Phase:** Phase 11 — Closure Amendment (Manual Verification)
 - **Summary:** Recorded user-confirmed Phase 11 manual verification results: **11 checks passed** (instructor/admin sidebars omit student-only `Progress` link, student lesson completion persists across hard refresh, logout invalidates session and protected routes redirect to `/login`, `NotFoundPage` Home/Courses links work, student denied direct `/admin` and `/manage/courses` access, `auth_token` is `HttpOnly` and absent from `document.cookie`, CSRF cookie is readable and sent as `X-CSRF-Token` on mutations, desktop visual check passed, mobile visual check passed at `375x812` and `320x700`, and keyboard accessibility checks passed). Basic screen-reader inspection is recorded accurately as **Not performed — screen-reader software unavailable** (no NVDA or other screen reader available). Phase 12 production HTTPS cookie and untrusted-origin CORS checks remain deferred.
