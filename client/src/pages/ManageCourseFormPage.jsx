@@ -44,9 +44,9 @@ const validateCourseForm = (form) => {
 
   const category = form.category.trim();
   if (!category) {
-    errors.category = 'Category ID is required.';
+    errors.category = 'Please select a category.';
   } else if (!OBJECT_ID_REGEX.test(category)) {
-    errors.category = 'Category must be a valid 24-character MongoDB ObjectId.';
+    errors.category = 'Please select a valid category.';
   }
 
   if (!LEVELS.includes(form.level)) {
@@ -128,8 +128,47 @@ export function ManageCourseFormPage() {
   const [isPublishing, setIsPublishing] = useState(false);
   const [isUnpublishConfirmOpen, setIsUnpublishConfirmOpen] = useState(false);
 
+  const [categories, setCategories] = useState([]);
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState(null);
+  const [categoriesRetryToken, setCategoriesRetryToken] = useState(0);
+
   const requestSeqRef = useRef(0);
+  const categoriesSeqRef = useRef(0);
   const submitLockRef = useRef(false);
+
+  useEffect(() => {
+    const seq = ++categoriesSeqRef.current;
+    const controller = new AbortController();
+    setIsCategoriesLoading(true);
+    setCategoriesError(null);
+
+    courseService
+      .getCategories({ signal: controller.signal })
+      .then((loaded) => {
+        if (seq === categoriesSeqRef.current) {
+          setCategories(loaded);
+        }
+      })
+      .catch((err) => {
+        if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+          return;
+        }
+        if (seq === categoriesSeqRef.current) {
+          setCategories([]);
+          setCategoriesError(
+            err?.message || 'Unable to load categories right now.'
+          );
+        }
+      })
+      .finally(() => {
+        if (seq === categoriesSeqRef.current) {
+          setIsCategoriesLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [categoriesRetryToken]);
 
   const applyLoadedCourse = (loaded) => {
     setCourseMeta(loaded);
@@ -520,22 +559,49 @@ export function ManageCourseFormPage() {
                 htmlFor="course-category"
                 className="mb-1.5 block text-sm font-medium text-slate-700"
               >
-                Category ID
+                Category
               </label>
-              <input
+              <select
                 id="course-category"
-                type="text"
                 value={form.category}
-                disabled={isSubmitting}
+                disabled={
+                  isSubmitting || isCategoriesLoading || categories.length === 0
+                }
                 onChange={(e) => handleFieldChange('category', e.target.value)}
-                placeholder="24-char Category ObjectId"
-                className="w-full rounded-xl border border-stone-300 bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-              />
-              {isEditMode && courseMeta?.category && (
-                <p className="mt-1 text-xs text-slate-500">
-                  Current: {courseMeta.category}
-                </p>
+                className="w-full rounded-xl border border-stone-300 bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-surfaceMuted/70"
+              >
+                <option value="">
+                  {isCategoriesLoading
+                    ? 'Loading categories...'
+                    : categories.length === 0
+                      ? 'No categories available'
+                      : 'Select a category'}
+                </option>
+                {categories.map((cat) => (
+                  <option key={cat._id} value={cat._id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+              {categoriesError && (
+                <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-red-600">
+                  <span>{categoriesError}</span>
+                  <button
+                    type="button"
+                    onClick={() => setCategoriesRetryToken((prev) => prev + 1)}
+                    className="font-semibold underline hover:text-red-800"
+                  >
+                    Retry
+                  </button>
+                </div>
               )}
+              {!isCategoriesLoading &&
+                !categoriesError &&
+                categories.length === 0 && (
+                  <p className="mt-1 text-xs text-amber-700">
+                    No active categories found. Seed or activate categories first.
+                  </p>
+                )}
               {fieldErrors.category && (
                 <p className="mt-1 text-xs text-red-600">{fieldErrors.category}</p>
               )}

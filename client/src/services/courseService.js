@@ -2,6 +2,25 @@ import apiClient from './apiClient';
 
 const OBJECT_ID_REGEX = /^[a-fA-F0-9]{24}$/;
 
+export const normalizeCategory = (raw) => {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = String(raw._id || raw.id || '');
+  if (!id || typeof raw.name !== 'string' || typeof raw.slug !== 'string') {
+    return null;
+  }
+  return {
+    _id: id,
+    id,
+    name: raw.name,
+    slug: raw.slug,
+    description: typeof raw.description === 'string' ? raw.description : '',
+    publishedCourseCount:
+      typeof raw.publishedCourseCount === 'number'
+        ? raw.publishedCourseCount
+        : 0,
+  };
+};
+
 export const normalizeCourse = (raw) => {
   if (!raw || typeof raw !== 'object') return null;
 
@@ -120,6 +139,17 @@ const DEFAULT_PAGINATION = (params) => ({
 });
 
 export const courseService = {
+  async getCategories({ signal } = {}) {
+    const response = await apiClient.get('/categories', { signal });
+    const rawCategories = response.data?.data?.categories;
+
+    if (!Array.isArray(rawCategories)) {
+      throw new Error('Received an unexpected categories response from the server.');
+    }
+
+    return rawCategories.map(normalizeCategory).filter(Boolean);
+  },
+
   async getPublishedCourses(filters = {}, signal) {
     const params = buildCourseQueryParams(filters);
     const response = await apiClient.get('/courses', { params, signal });

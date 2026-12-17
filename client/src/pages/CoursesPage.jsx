@@ -8,14 +8,6 @@ import { CourseFilters } from '../components/courses/CourseFilters';
 import { CourseGrid } from '../components/courses/CourseGrid';
 import { CourseSearch } from '../components/courses/CourseSearch';
 
-const CATALOG_CATEGORIES = [
-  { id: 'all', name: 'All Categories' },
-  { id: 'web-development', name: 'Web Development' },
-  { id: 'data-science', name: 'Data Science & ML' },
-  { id: 'cloud-devops', name: 'Cloud & DevOps' },
-  { id: 'ui-ux', name: 'UI/UX Design' },
-];
-
 const DEFAULT_PAGINATION = {
   page: 1,
   limit: 12,
@@ -42,7 +34,46 @@ export function CoursesPage() {
   const [error, setError] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
 
+  const [categories, setCategories] = useState([]);
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState(null);
+  const [categoriesRetryToken, setCategoriesRetryToken] = useState(0);
+
   const requestSeqRef = useRef(0);
+  const categoriesSeqRef = useRef(0);
+
+  useEffect(() => {
+    const seq = ++categoriesSeqRef.current;
+    const controller = new AbortController();
+    setIsCategoriesLoading(true);
+    setCategoriesError(null);
+
+    courseService
+      .getCategories({ signal: controller.signal })
+      .then((loaded) => {
+        if (seq === categoriesSeqRef.current) {
+          setCategories(loaded);
+        }
+      })
+      .catch((err) => {
+        if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+          return;
+        }
+        if (seq === categoriesSeqRef.current) {
+          setCategories([]);
+          setCategoriesError(
+            err?.message || 'Unable to load categories right now.'
+          );
+        }
+      })
+      .finally(() => {
+        if (seq === categoriesSeqRef.current) {
+          setIsCategoriesLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [categoriesRetryToken]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -141,6 +172,15 @@ export function CoursesPage() {
     selectedLevel !== 'All' ||
     sortBy !== 'newest';
 
+  const categoryTabs = [
+    { id: 'all', name: 'All Categories' },
+    ...categories.map((cat) => ({
+      id: cat.slug,
+      name: cat.name,
+      count: cat.publishedCourseCount,
+    })),
+  ];
+
   return (
     <div className="container-app py-10">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -161,11 +201,39 @@ export function CoursesPage() {
 
       <div className="mt-6 space-y-4">
         <CourseSearch value={searchInput} onChange={setSearchInput} />
-        <CourseCategoryDisplay
-          categories={CATALOG_CATEGORIES}
-          selectedCategory={selectedCategory}
-          onSelectCategory={handleCategoryChange}
-        />
+        {isCategoriesLoading ? (
+          <p className="text-xs font-medium text-slate-500">
+            Loading categories...
+          </p>
+        ) : categoriesError ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+          >
+            <span>{categoriesError}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setCategoriesRetryToken((prev) => prev + 1)}
+            >
+              Retry Categories
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            <CourseCategoryDisplay
+              categories={categoryTabs}
+              selectedCategory={selectedCategory}
+              onSelectCategory={handleCategoryChange}
+            />
+            {categories.length === 0 && (
+              <p className="text-xs text-slate-500">
+                No active categories available yet.
+              </p>
+            )}
+          </div>
+        )}
         <CourseFilters
           selectedLevel={selectedLevel}
           onLevelChange={handleLevelChange}
