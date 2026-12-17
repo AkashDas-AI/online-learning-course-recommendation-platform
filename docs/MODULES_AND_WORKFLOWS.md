@@ -33,7 +33,7 @@
 | Module | Path | Responsibility |
 | :--- | :--- | :--- |
 | `AppRouter` | `src/routes/AppRouter.jsx` | Centralized React Router DOM route map for public, auth, student, admin, and 404 routes |
-| `ProtectedRoutePlaceholder` | `src/routes/ProtectedRoutePlaceholder.jsx` | Placeholder route wrapper to be replaced with JWT/role guards in Phase 5 |
+| `ProtectedRoute` | `src/routes/ProtectedRoute.jsx` | Waits for `isLoading`, redirects unauthenticated users to `/login` preserving destination, enforces `allowedRoles` |
 | `MainLayout` | `src/layouts/MainLayout.jsx` | Public shell with `Navbar`, `<Outlet />`, and `Footer` |
 | `AuthLayout` | `src/layouts/AuthLayout.jsx` | Centered card layout for `LoginPage` and `RegisterPage` |
 | `DashboardLayout` | `src/layouts/DashboardLayout.jsx` | Authenticated workspace shell with `Navbar`, responsive `Sidebar`, and `<Outlet />` |
@@ -44,8 +44,8 @@
 | `HomePage` | `/` | Frontend mock data | Implemented (UI Preview) |
 | `CoursesPage` | `/courses` | Frontend mock data (client-side search/filter/sort) | Implemented (UI Preview) |
 | `CourseDetailsPage` | `/courses/:id` | Frontend mock data + enrollment modal placeholder | Implemented (UI Preview) |
-| `LoginPage` | `/login` | Local form state placeholder | Implemented (Auth Pending Phase 5) |
-| `RegisterPage` | `/register` | Local form state placeholder | Implemented (Auth Pending Phase 5) |
+| `LoginPage` | `/login` | Live `POST /api/auth/login` via `AuthContext` | Implemented (Phase 5) |
+| `RegisterPage` | `/register` | Live `POST /api/auth/register` via `AuthContext` | Implemented (Phase 5) |
 | `DashboardPage` | `/dashboard` | Frontend mock data | Implemented (UI Preview) |
 | `RecommendationsPage` | `/recommendations` | Frontend mock data | Implemented (UI Preview) |
 | `MyCoursesPage` | `/my-courses` | Frontend mock data | Implemented (UI Preview) |
@@ -60,7 +60,7 @@
 - **Dashboard (`dashboard/`):** `StatisticsCard`, `ProgressCard`, `RecommendationCard`, `RecentLearningActivity`
 
 ### Services, Context, Hooks & Utilities
-- `src/services/apiClient.js`: Centralized Axios instance with `VITE_API_BASE_URL`, `withCredentials: true`, and normalized error interceptor.
-- `src/context/AuthContext.jsx` & `src/hooks/useAuth.js`: Context API foundation with non-authenticated placeholder state (`isAuthImplemented: false`) ready for Phase 5.
+- `src/services/apiClient.js` & `src/services/authService.js`: Centralized Axios instance (`VITE_API_BASE_URL`, `withCredentials: true`) and auth API calls (`register`, `login`, `logout`, `getCurrentUser`).
+- `src/context/AuthContext.jsx` & `src/hooks/useAuth.js`: Full authentication state, session restoration via `GET /api/auth/me`, and `login`/`register`/`logout`/`refreshUser` actions (`isAuthImplemented: true`).
 - `src/utils/formatters.js`: `calculateProgressPercent`, `formatDurationHours`, `getInitials`.
 - `src/constants/routes.js` & `src/constants/mockData.js`: Route constants and clearly marked frontend-only mock data.

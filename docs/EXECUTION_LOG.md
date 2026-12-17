@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 5 Task 3: Frontend Authentication Integration
+- **Phase:** Phase 5 — Authentication (Task 3)
+- **Summary:** Implemented `client/src/services/authService.js`, full `AuthContext` session restoration and auth actions (`client/src/context/AuthContext.jsx`), integrated `LoginPage.jsx`, `RegisterPage.jsx`, `ProtectedRoute.jsx` (replacing `ProtectedRoutePlaceholder.jsx`), `AppRouter.jsx`, `Navbar.jsx`, and `Sidebar.jsx`. Added `jsdom` and `@testing-library/react` devDependencies for Vitest, configured `client/vite.config.js`, and added `client/src/tests/auth.test.jsx`.
+- **Validation:** `npm run test:client` passed (`8/8` tests in `auth.test.jsx`); `npm run build:client` passed (`134` modules built in `6.37s`).
+
 ### [2026-12-17] — Phase 5 Task 2: Auth Middleware, `/api/auth/me` & RBAC
 - **Phase:** Phase 5 — Authentication (Task 2)
 - **Summary:** Implemented `protect` and `authorize(...allowedRoles)` middleware in `server/middleware/authMiddleware.js`, added `getAuthenticatedUserById` in `server/services/authService.js`, added `getCurrentUser` in `server/controllers/authController.js`, and mounted `GET /api/auth/me` in `server/routes/authRoutes.js`. Added 15 automated security & RBAC tests in `server/tests/authMiddleware.test.js`.

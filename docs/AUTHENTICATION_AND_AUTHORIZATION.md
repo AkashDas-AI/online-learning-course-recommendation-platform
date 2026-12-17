@@ -1,6 +1,6 @@
 # Authentication and Authorization
 
-> **Status:** Phase 5 Tasks 1–2 Implemented (Frontend Integration Pending Task 3)  
+> **Status:** Phase 5 Complete — Backend & Frontend Authentication Integrated (Pending Architect Review)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -51,7 +51,21 @@ Implemented in `server/middleware/authMiddleware.js`:
 | `instructor` | Elevated role (non-public); permitted on `instructor` routes |
 | `admin` | Administrative role (non-public); permitted on `admin` routes |
 
-*Note: Route-specific authorization policies for Courses, Enrollments, Recommendations, and Progress will be wired in Phases 6–9. Frontend `AuthContext` integration is scheduled for Phase 5 Task 3.*
+*Note: Route-specific authorization policies for Courses, Enrollments, Recommendations, and Progress will be wired in Phases 6–9.*
+
+---
+
+## 5. Frontend Authentication Integration (Phase 5 Task 3)
+- **API Client & Service (`client/src/services/apiClient.js`, `client/src/services/authService.js`):**
+  - Uses `VITE_API_BASE_URL` with `withCredentials: true` so the browser sends and receives the `HttpOnly` JWT cookie automatically. No tokens are stored in `localStorage` or `sessionStorage`.
+- **State & Session Restoration (`client/src/context/AuthContext.jsx`):**
+  - Exposes `{ user, isAuthenticated, isLoading, error, role, isAuthImplemented, login, register, logout, refreshUser, clearError }`.
+  - Calls `GET /api/auth/me` once on app mount (`initializedRef` + sequence guard `requestSeqRef` to prevent duplicate init calls or race conditions). Treats `401` as a normal unauthenticated guest session while surfacing network/server errors.
+  - `logout()` calls `POST /api/auth/logout` and always clears `user` state reliably.
+- **Pages & Route Guards (`LoginPage`, `RegisterPage`, `ProtectedRoute`, `AppRouter`):**
+  - `LoginPage` (`POST /api/auth/login`) and `RegisterPage` (`POST /api/auth/register`) perform client validation, show loading/error states, prevent duplicate submits, and redirect upon success.
+  - `ProtectedRoute` waits for `isLoading` before redirecting unauthenticated users to `/login` (preserving `state.from`), and supports `allowedRoles={['admin']}` for `/admin`.
+  - `Navbar` and `Sidebar` render authenticated user info and working logout navigation to `/`.
 
 | Role | Permissions | Status |
 | :--- | :--- | :--- |

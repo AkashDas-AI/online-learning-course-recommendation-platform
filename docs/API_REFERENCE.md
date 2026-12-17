@@ -1,6 +1,6 @@
 # API Reference
 
-> **Status:** Phase 5 Tasks 1–2 Implemented (Health + Auth + Current User)  
+> **Status:** Phase 5 Complete (Health + Full-Stack Auth Integrated)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -69,7 +69,7 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 - **Disallowed CORS Origin (`403 Forbidden`):** `error.code = "CORS_ORIGIN_DENIED"`
 - **Rate Limit Exceeded (`429 Too Many Requests`):** `error.code = "RATE_LIMIT_EXCEEDED"`
 
-### Authentication (`/api/auth`)
+### Authentication (`/api/auth`) — Integrated with `client/src/services/authService.js`
 
 #### `POST /api/auth/register`
 - **Access:** Public

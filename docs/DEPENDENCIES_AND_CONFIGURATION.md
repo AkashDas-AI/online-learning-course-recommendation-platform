@@ -50,8 +50,10 @@
 ### Development Dependencies
 | Package | Installed Version | Purpose |
 | :--- | :--- | :--- |
+| `@testing-library/react` | `16.x` | React component testing helpers for Vitest |
 | `@vitejs/plugin-react` | `4.7.0` | Vite React integration |
 | `autoprefixer` | `10.7.1` | CSS vendor prefixing |
+| `jsdom` | `25.x` | DOM test environment for Vitest (`vite.config.js`) |
 | `postcss` | `8.5.35` | CSS processing for Tailwind |
 | `tailwindcss` | `3.4.19` | Utility-first CSS framework |
 | `vite` | `6.4.6` | Frontend build tool and dev server |
