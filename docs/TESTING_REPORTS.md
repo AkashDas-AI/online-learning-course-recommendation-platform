@@ -1,6 +1,6 @@
 # Testing Reports
 
-> **Status:** Phase 11 Task 5 Consolidated Verification Complete (Backend 17/17 suites, 152/152 tests; Frontend 15/15 files, 89/89 tests; Vite build 142 modules)  
+> **Status:** Phase 11 Formal Closure Handover — Backend 17/17 (152/152), Frontend 15/15 (89/89), Combined 241 Automated Tests Passing; User Manual Verification Pending  
 > **Last Updated:** 2026-12-18
 
 ---
@@ -97,6 +97,12 @@
 - Email-provider verification & password recovery workflows (future task once email provider is configured)
 - User-side manual browser verification of Phase 9 lesson completion, `ProgressPage`, and `DashboardPage` live progress/activity against MongoDB Atlas
 - User-side live MongoDB Atlas verification after running `.\seed-catalog.ps1` (Phase 8 user-side handover): execute seeder when authorized, verify 4 categories & 6 courses, verify public category counts & live catalog, verify homepage featured courses & category navigation, verify student dashboard enrollments/recommendations, verify guest/student/instructor/admin access, and verify live enrollment/recommendation flows
+- **Pending (User-Owned Manual Verification — Phase 11 Handover):**
+  1. Instructor and admin sidebar must not display the student-only `Progress` link.
+  2. Student lesson completion must persist after a hard refresh; logout must invalidate the session and protected routes must redirect to login.
+  3. Invalid URL must render `NotFoundPage` with working Home/Courses links; a student must be denied direct `/admin` and `/manage/courses` access.
+  4. Browser DevTools must confirm `auth_token` is `HttpOnly` and unavailable through `document.cookie`, the CSRF cookie is readable, and its value is sent in `X-CSRF-Token` on mutation requests.
+  5. Visual and accessibility spot checks across desktop and mobile, including keyboard navigation and basic screen-reader behavior.
 
 ---
 
