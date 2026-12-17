@@ -1,6 +1,6 @@
 # API Reference
 
-> **Status:** Phase 7 Complete — Enrollment Module Implemented (Health + Auth + Courses + Enrollments)  
+> **Status:** Phase 8 Task 2 Implemented (Health + Auth + Courses + Enrollments + Recommendations)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -156,6 +156,13 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 - **Access:** Protected (`protect` + `authorize('student')`). Queries `{ _id: req.params.id, student: req.user.id }` so other students' or nonexistent records return `404 ENROLLMENT_NOT_FOUND`.
 - **Errors:** `400 VALIDATION_ERROR` (invalid `ObjectId`), `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 ENROLLMENT_NOT_FOUND`
 
+### Recommendations (`/api/recommendations`) — Phase 8 Task 2
+
+#### `GET /api/recommendations`
+- **Access:** Protected (`protect` + `authorize('student')`). Derives student identity exclusively from `req.user.id`. Read-only `GET` endpoint (no CSRF required).
+- **Query Params:** `limit?` (integer `1..50`, default `10`). Unexpected query parameters (such as `studentId` or `weights`) and invalid `limit` values return `400 VALIDATION_ERROR`. Uses bounded `limit` rather than pagination at current scale.
+- **Success (`200 OK`):** `{ "success": true, "message": "Personalized recommendations retrieved.", "data": { "recommendations": [...], "meta": { "limit", "count", "totalEligible" } } }`
+- **Errors:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN` (instructor/admin), `404 USER_NOT_FOUND`
+
 ### Future Endpoint Groups (Not Implemented Yet)
-- **Recommendations:** Planned for Phase 8
 - **Progress Tracking:** Planned for Phase 9

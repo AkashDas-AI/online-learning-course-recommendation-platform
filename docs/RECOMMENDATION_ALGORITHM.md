@@ -1,6 +1,6 @@
 # Recommendation Algorithm
 
-> **Status:** Phase 8 Task 1 Core Engine Implemented (API Endpoints & Frontend Integration Pending Tasks 2–3)  
+> **Status:** Phase 8 Tasks 1–2 Implemented (Engine & `GET /api/recommendations`; Frontend Integration Pending Task 3)  
 > **Last Updated:** 2026-12-17
 
 ---

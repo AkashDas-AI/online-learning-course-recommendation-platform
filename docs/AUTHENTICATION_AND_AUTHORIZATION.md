@@ -60,7 +60,9 @@ Implemented in `server/middleware/authMiddleware.js`:
 
 *Course Management Authorization (Phase 6 Task 1):* `/api/courses/manage`, `POST /api/courses`, `PATCH /api/courses/:id*`, and `DELETE /api/courses/:id` require `protect` + `authorize('instructor', 'admin')` (and `csrfProtection` on mutations). Instructors may only view/modify courses where `course.instructor === req.user.id`; admins may manage all courses. Public `GET /api/courses` and `GET /api/courses/:id` return published courses only.
 
-*Enrollment Authorization (Phase 7 Task 1):* `POST /api/enrollments`, `GET /api/enrollments`, and `GET /api/enrollments/:id` require `protect` + `authorize('student')` (plus `csrfProtection` on `POST`). Student identity is taken strictly from `req.user.id`, unexpected body fields are rejected, and individual enrollment retrieval enforces `{ _id, student: req.user.id }` ownership (`404 ENROLLMENT_NOT_FOUND` otherwise). Route-specific policies for Recommendations and Progress will be wired in Phases 8–9.
+*Enrollment Authorization (Phase 7 Task 1):* `POST /api/enrollments`, `GET /api/enrollments`, and `GET /api/enrollments/:id` require `protect` + `authorize('student')` (plus `csrfProtection` on `POST`). Student identity is taken strictly from `req.user.id`, unexpected body fields are rejected, and individual enrollment retrieval enforces `{ _id, student: req.user.id }` ownership (`404 ENROLLMENT_NOT_FOUND` otherwise).
+
+*Recommendation Authorization (Phase 8 Task 2):* `GET /api/recommendations` requires `protect` + `authorize('student')` (instructors and admins receive `403 FORBIDDEN`). Student identity comes strictly from `req.user.id`; unexpected query parameters are rejected. Route-specific policies for Progress will be wired in Phase 9.
 
 ### Development-Only Instructor Setup Utility (`server/scripts/promoteInstructor.js`)
 - **Purpose:** Local development CLI to promote a normally registered `student` test account to `instructor` for manual Course API/UI verification without exposing any public role-promotion HTTP endpoint.

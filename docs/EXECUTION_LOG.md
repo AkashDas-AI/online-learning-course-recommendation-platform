@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 8 Task 2: Recommendation API Endpoint, Validation & RBAC
+- **Phase:** Phase 8 — Recommendation Logic (Task 2)
+- **Summary:** Implemented `server/validators/recommendationValidator.js` (bounded `limit` `1..50` + unexpected query param rejection), `server/controllers/recommendationController.js`, and `server/routes/recommendationRoutes.js` (mounted at `/api/recommendations` in `server/routes/index.js`) with `protect` + `authorize('student')`. Added `server/tests/recommendationRoutes.test.js`.
+- **Validation:** `node --check` passed on all 4 modules; `npm --prefix server test -- tests/recommendationRoutes.test.js` passed (`7/7` tests in `1.842s`); `npm run test:server` (outside sandbox) passed (`11` suites, `103/103` tests in `7.265s`).
+
 ### [2026-12-17] — Phase 8 Task 1: Recommendation Engine Design & Backend Implementation
 - **Phase:** Phase 8 — Recommendation Logic (Task 1)
 - **Summary:** Implemented `server/services/recommendationService.js` with weighted formula `R = 0.40I + 0.25S + 0.20C + 0.15T`, word-boundary interest tokenization, `SKILL_SUITABILITY_MATRIX`, `ObjectId` category matching, deduplicated tag matching, enrollment/unpublished exclusion, deterministic ranking (`score` → `averageRating` → `reviewCount` → `_id`), cold-start fallback, and explainable score breakdowns/reasons. Added `server/tests/recommendations.test.js`.
