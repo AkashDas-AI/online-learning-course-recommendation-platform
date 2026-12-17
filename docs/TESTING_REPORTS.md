@@ -1,6 +1,6 @@
 # Testing Reports
 
-> **Status:** Phase 7 Audit & Formal Closure Verified (Backend 88/88, Frontend 33/33)  
+> **Status:** Phase 8 Task 1 Recommendation Engine Verified (Backend 96/96, Frontend 33/33)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -65,6 +65,7 @@
 | 2026-12-17 | Phase 7 | My Courses Frontend Integration (Task 3) | `npm run test:client`, `npm run build:client`, `npm run test:server` (outside sandbox) | Passed | Frontend `5` files (`+ myCourses.test.jsx` `3/3`), `31/31` tests passed in `7.87s` (authoritative `Active`/`Completed`/`Dropped` badges, defensive unavailable course, status filters + pagination, `401`/`403`/invalid-response/retry, student-only RBAC); Vite build `143` modules (`29.61 kB` CSS & `345.12 kB` JS) in `2.12s`; Backend regression `9` suites / `88/88` tests passed in `4.398s` |
 | 2026-12-17 | Phase 7 | Enrollment Integration & Comprehensive Testing (Task 4) | `npm run test:server` (outside sandbox), `npm run test:client`, `npm run build:client` | Passed | Added multi-page `findEnrollmentForCourse` + `AbortSignal` tests (`enrollment.test.jsx` `6/6`) and stale-response + `Active`/`Completed` empty-state tests (`myCourses.test.jsx` `4/4`). Backend `9` suites / `88/88` tests passed (`4.609s`); Frontend `5` files / `33/33` tests passed (`6.90s`); Vite build `143` modules (`29.61 kB` CSS & `345.19 kB` JS) in `2.41s` |
 | 2026-12-17 | Phase 7 | Formal Phase 7 Closure Audit (Antigravity) | `npm run test:server` (outside sandbox), `npm run test:client`, `npm run build:client` | Passed | Backend `9` suites / `88/88` tests passed (`4.917s`); Frontend `5` files / `33/33` tests passed (`7.45s`); Vite production build verified |
+| 2026-12-17 | Phase 8 | Recommendation Engine Service Suite (Task 1) | `npm --prefix server test -- tests/recommendations.test.js` & `npm run test:server` (outside sandbox) | Passed | `recommendations.test.js` `8/8` passed in `1.346s` (interest word-boundary + dedup, skill matrix, ObjectId category match, tag dedup, `R = 0.40I + 0.25S + 0.20C + 0.15T`, deterministic tie-breaking, enrollment/unpublished exclusion, cold-start, safe fields); full backend suite `10` suites / `96/96` tests passed in `4.558s` |
 
 ### Checks Not Performed (Deferred to Later Phases)
 - Manual PowerShell verification of course creation (`POST /api/courses`), editing (`PATCH /api/courses/:id`), publishing (`PATCH /api/courses/:id/publish`), unpublishing (`PATCH /api/courses/:id/unpublish`), deletion (`DELETE /api/courses/:id`), `409` dependency blocking, and cross-instructor ownership denial remains unverified manually (a previous PowerShell manual run encountered `INVALID_CREDENTIALS` on an unconfirmed second instructor email; automated Jest/Supertest coverage is complete at `12/12` tests)

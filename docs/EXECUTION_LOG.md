@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 8 Task 1: Recommendation Engine Design & Backend Implementation
+- **Phase:** Phase 8 — Recommendation Logic (Task 1)
+- **Summary:** Implemented `server/services/recommendationService.js` with weighted formula `R = 0.40I + 0.25S + 0.20C + 0.15T`, word-boundary interest tokenization, `SKILL_SUITABILITY_MATRIX`, `ObjectId` category matching, deduplicated tag matching, enrollment/unpublished exclusion, deterministic ranking (`score` → `averageRating` → `reviewCount` → `_id`), cold-start fallback, and explainable score breakdowns/reasons. Added `server/tests/recommendations.test.js`.
+- **Validation:** `node --check server/services/recommendationService.js` passed; `npm --prefix server test -- tests/recommendations.test.js` passed (`8/8` tests in `1.346s`); `npm run test:server` (outside sandbox) passed (`10` suites, `96/96` tests in `4.558s`).
+
 ### [2026-12-17] — Phase 7: Enrollment Module Audit & Formal Closure Record
 - **Phase:** Phase 7 — Enrollment Module (Tasks 1–4 Complete; Pending Architect Approval)
 - **Audit Scope:** Audited backend (`Enrollment.js`, `enrollmentValidator.js`, `enrollmentService.js`, `enrollmentController.js`, `enrollmentRoutes.js`, `routes/index.js`, `enrollments.test.js`), frontend (`enrollmentService.js`, `CourseDetailsPage.jsx`, `MyCoursesPage.jsx`, `EnrollmentCard.jsx`, `LoginPage.jsx`, `AppRouter.jsx`, `Sidebar.jsx`, `enrollment.test.jsx`, `myCourses.test.jsx`), cross-module boundaries (Phase 5 Auth/CSRF, Phase 6 Courses, Phase 9 Progress), all 12 `docs/` files, `LIMIT-006`/`LIMIT-007`/`LIMIT-008`, and Phase 7 Git history.

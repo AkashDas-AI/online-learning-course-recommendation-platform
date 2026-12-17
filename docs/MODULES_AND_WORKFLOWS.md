@@ -1,6 +1,6 @@
 # Modules and Workflows
 
-> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module & Phase 7 Enrollment Module Complete (Phases 8–9 Pending)  
+> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module, Phase 7 Enrollment Module & Phase 8 Task 1 Recommendation Engine Implemented (Phase 8 API/UI & Phase 9 Pending)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -26,7 +26,8 @@
 | `csrfProtection`, `loginThrottleMiddleware`, `noStoreHeaders` | `middleware/csrfMiddleware.js`, `middleware/loginThrottle.js`, `middleware/cacheControl.js` | Double-submit CSRF protection, failed-login throttling (5/15m), `no-store` cache headers | Implemented (Task 4) |
 | `courseService`, `courseController`, `courseRoutes`, `courseValidator` | `services/courseService.js`, `controllers/courseController.js`, `routes/courseRoutes.js`, `validators/courseValidator.js` | Public published-course browsing/search/pagination & RBAC/ownership-enforced course management | Implemented (Phase 6 Task 1) |
 | `enrollmentService`, `enrollmentController`, `enrollmentRoutes`, `enrollmentValidator` | `services/enrollmentService.js`, `controllers/enrollmentController.js`, `routes/enrollmentRoutes.js`, `validators/enrollmentValidator.js` | Student-only enrollment creation, list/detail retrieval, duplicate-key (`11000`) & ownership enforcement | Implemented (Phase 7 Task 1) |
-| Feature Services & Routes | `services/`, `controllers/`, `routes/` | Recommendations, Progress | Pending Phase 8–9 |
+| `recommendationService` | `services/recommendationService.js` | Weighted personalized scoring (`R = 0.40I + 0.25S + 0.20C + 0.15T`), cold-start fallback, explainability, enrollment exclusion | Implemented (Phase 8 Task 1; API/UI Pending Tasks 2–3) |
+| Feature Services & Routes | `services/`, `controllers/`, `routes/` | Recommendation API/UI (Phase 8 Tasks 2–3), Progress (Phase 9) | Pending |
 
 ---
 
