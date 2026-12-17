@@ -1,4 +1,5 @@
 import { loginUser, registerUser } from '../services/authService.js';
+import ApiError from '../utils/ApiError.js';
 import { clearAuthCookie, setAuthCookie } from '../utils/cookie.js';
 
 export const register = async (req, res, next) => {
@@ -48,5 +49,17 @@ export const logout = (_req, res) => {
     success: true,
     message: 'Logout successful.',
     data: null,
+  });
+};
+
+export const getCurrentUser = (req, res, next) => {
+  if (!req.user) {
+    return next(new ApiError(401, 'Authentication required.', 'UNAUTHORIZED'));
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: 'Authenticated user retrieved.',
+    data: { user: req.user },
   });
 };

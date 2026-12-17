@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import User from '../models/User.js';
 import ApiError from '../utils/ApiError.js';
 import { comparePassword, hashPassword } from '../utils/password.js';
@@ -82,4 +83,17 @@ export const loginUser = async ({ email, password }) => {
     user: formatSafeUser(user),
     token,
   };
+};
+
+export const getAuthenticatedUserById = async (userId) => {
+  if (!mongoose.Types.ObjectId.isValid(userId)) {
+    throw new ApiError(401, 'Authentication required.', 'UNAUTHORIZED');
+  }
+
+  const user = await User.findById(userId);
+  if (!user || !user.isActive) {
+    throw new ApiError(401, 'Authentication required.', 'UNAUTHORIZED');
+  }
+
+  return formatSafeUser(user);
 };
