@@ -38,7 +38,7 @@ This document serves as the central entry point for the technical documentation 
 | Phase 3 | Backend Setup (Express server, routes, controllers, middleware) | Completed |
 | Phase 4 | MongoDB Connection (Database configuration and Mongoose models) | Completed |
 | Phase 5 | Authentication (Registration, login, JWT, authorization) | Completed |
-| Phase 6 | Course Module (Course CRUD, browsing, searching) | In Progress (Task 1 Done) |
+| Phase 6 | Course Module (Course CRUD, browsing, searching) | In Progress (Task 1 Closure Pending Architect Approval) |
 | Phase 7 | Enrollment Module (Student enrollment and course management) | Not Started |
 | Phase 8 | Recommendation Logic (Personalized weighted course scoring) | Not Started |
 | Phase 9 | Progress Tracking (Lesson completion and progress calculation) | Not Started |

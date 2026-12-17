@@ -52,8 +52,11 @@
 | 2026-12-17 | Phase 5 | Closure Automated Verification (Antigravity) | `npm run test:server`, `npm run test:client`, `npm run build:client` | Passed | Backend `6` suites / `54/54` tests (`4.568s`), Frontend `1` file / `8/8` tests (`348ms`), Vite build `136` modules (`2.64s`) |
 | 2026-12-17 | Phase 6 | Backend Course Management API Suite (Task 1) | `npm run test:server` (Jest + Supertest) | Passed | `7` suites (`+ courses.test.js`), `65/65` tests passed in `5.062s` (public catalog/search/pagination, RBAC, ownership, publish/unpublish, dependency-safe deletion) |
 | 2026-12-17 | Phase 6 | Dev Instructor Promotion Utility Suite | `npm run test:server` (Jest) | Passed | `8` suites (`+ promoteInstructor.test.js`), `73/73` tests passed in `5.128s` (`NODE_ENV=development` guard, `--confirm` guard, admin protection, idempotency, field preservation) |
+| 2026-12-17 | Phase 6 | Task 1 Manual Verification (Project Owner) | PowerShell / Local API + CLI checks | Passed | 8 checks passed: (1) guest `GET /api/courses/manage` → `401`, (2) student `GET /api/courses/manage` → `403`, (3) public `GET /api/courses` → `200` + pagination, (4) invalid course ID → `400 VALIDATION_ERROR`, (5) separate account registered & promoted via `promoteInstructor.js`, (6) instructor `GET /api/auth/me` → `role: instructor`, (7) instructor `GET /api/courses/manage` → `200`, (8) re-running `promoteInstructor.js` returned `status: unchanged` |
+| 2026-12-17 | Phase 6 | Task 1 Closure Automated Verification (Antigravity) | `npm run test:server` (Jest + Supertest) | Passed | `8` suites, `73/73` tests passed in `4.364s` |
 
 ### Checks Not Performed (Deferred to Later Phases)
+- Manual verification of course creation (`POST /api/courses`), editing (`PATCH /api/courses/:id`), publishing (`PATCH /api/courses/:id/publish`), unpublishing (`PATCH /api/courses/:id/unpublish`), deletion (`DELETE /api/courses/:id`), and cross-instructor ownership denial (covered by automated tests; manual verification still outstanding)
 - Production Vercel/Render cross-origin HTTPS cookie deployment verification (Phase 12)
 - Email-provider verification & password recovery workflows (future task once email provider is configured)
 - Course, Enrollment, Recommendation, and Progress API verification (Phases 6–9)
