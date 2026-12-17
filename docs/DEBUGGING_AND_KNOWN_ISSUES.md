@@ -24,6 +24,9 @@
 
 ## 2. Resolved Issues & Debugging Log
 
+### [2026-12-18] — Phase 11 User Manual Verification Recorded (Closure Amendment)
+- **Outcome:** User confirmed 11/11 Phase 11 browser, DevTools, responsive (`375x812` / `320x700` & desktop), and keyboard checks passed, including verification that the `Sidebar.jsx` non-student `Progress` fix works in-browser. Basic screen-reader inspection is recorded as **Not performed — screen-reader software unavailable** (not passed or failed). Phase 12 production HTTPS cookie and untrusted-origin CORS checks remain deferred (`LIMIT-005`).
+
 ### [2026-12-18] — Phase 11 Task 5 Defect Consolidation Review
 - **Outcome:** Consolidated review of Phase 11 Tasks 1–4 confirmed zero unresolved application defects (`Sidebar.jsx` non-student `Progress` link fix from Task 2 remains the sole Phase 11 code fix). Existing documented constraints `LIMIT-001` through `LIMIT-010` remain accurate, with user-owned browser verification and Phase 12 HTTPS/CORS deployment checks clearly separated from automated suites (`17/17` backend / `152` tests; `15/15` frontend / `89` tests).
 

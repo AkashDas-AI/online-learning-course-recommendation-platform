@@ -7,6 +7,10 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 11 Closure Amendment: User Manual Verification Record
+- **Phase:** Phase 11 — Closure Amendment (Manual Verification)
+- **Summary:** Recorded user-confirmed Phase 11 manual verification results: **11 checks passed** (instructor/admin sidebars omit student-only `Progress` link, student lesson completion persists across hard refresh, logout invalidates session and protected routes redirect to `/login`, `NotFoundPage` Home/Courses links work, student denied direct `/admin` and `/manage/courses` access, `auth_token` is `HttpOnly` and absent from `document.cookie`, CSRF cookie is readable and sent as `X-CSRF-Token` on mutations, desktop visual check passed, mobile visual check passed at `375x812` and `320x700`, and keyboard accessibility checks passed). Basic screen-reader inspection is recorded accurately as **Not performed — screen-reader software unavailable** (no NVDA or other screen reader available). Phase 12 production HTTPS cookie and untrusted-origin CORS checks remain deferred.
+
 ### [2026-12-18] — Phase 11 Task 6: Formal Phase Closure and Handover
 - **Phase:** Phase 11 — Task 6 (Formal Phase Closure & Handover)
 - **Summary:** Completed formal Phase 11 closure audit after Project Architect approval of Tasks 1–5 (Backend API & Integration, Frontend Functional & Regression, Authentication/Authorization/Security, End-to-End Workflows & Edge Cases, and Defect Resolution & Consolidation). Confirmed final automated results (`17/17` backend suites / `152/152` tests, `15/15` frontend files / `89/89` tests, `241` combined tests, Vite build `142` modules), zero unresolved production defects, zero added dependencies, and preserved `LIMIT-001` through `LIMIT-010` (`LIMIT-003`, `LIMIT-005`, `LIMIT-010`). Recorded all 5 user-owned browser verification checks as pending and Phase 12 (GitHub Upload / Deployment) as the next phase without starting it.
