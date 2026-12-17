@@ -18,6 +18,7 @@ A full-stack MERN web application for online learning, structured course catalog
 ![Validation](https://img.shields.io/badge/Validation-Express_Validator-0F766E?style=flat)
 ![Backend Tests](https://img.shields.io/badge/Backend_Tests-Jest_%2B_Supertest_(Phase_11%3A_152)-C21325?style=flat&logo=jest&logoColor=white)
 ![Frontend Tests](https://img.shields.io/badge/Frontend_Tests-Vitest_%2B_RTL_(Phase_11%3A_89)-6E9F18?style=flat&logo=vitest&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat)
 
 ## Table of Contents
 
@@ -444,4 +445,4 @@ All tracked constraints from [docs/DEBUGGING_AND_KNOWN_ISSUES.md](docs/DEBUGGING
 
 This repository is maintained as an academic and portfolio project by **Akash Das**. Contributions, issue reports, and technical review feedback are welcome via standard pull requests once hosted on GitHub.
 
-**License Notice:** Root `package.json`, `client/package.json`, and `server/package.json` currently declare `"license": "MIT"`, while no standalone `LICENSE` file is present in the repository pending final licensing approval.
+**License:** This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
