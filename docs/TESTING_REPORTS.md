@@ -48,12 +48,13 @@
 | 2026-12-17 | Phase 5 | Backend Security Hardening Suite (Task 4) | `npm run test:server` (Jest + Supertest) | Passed | `6` suites (`apiFoundation`, `database`, `models`, `auth`, `authMiddleware`, `authHardening`), `54/54` tests passed in `6.782s` |
 | 2026-12-17 | Phase 5 | Frontend Hardening Suite (Task 4) | `npm run test:client` (Vitest + RTL) | Passed | `1` file (`auth.test.jsx`), `8/8` tests passed in `317ms` (`PasswordInput`, strength, confirmPassword, consent, `aria-live`) |
 | 2026-12-17 | Phase 5 | Post-Hardening Frontend Build | `npm run build:client` | Passed | `136` modules transformed; `28.23 kB` CSS & `304.23 kB` JS built in `2.56s` |
+| 2026-12-17 | Phase 5 | Manual Security & Auth Verification (Project Owner) | Browser + PowerShell HTTP checks | Passed | All 6 final checks passed: (1) old JWT rejected after logout (`401`), (2) CSRF bootstrap (`GET /api/auth/csrf`) succeeded, (3) logout with `X-CSRF-Token` succeeded, (4) logout without CSRF header rejected (`403`), (5) `/api/auth/me` returned `no-store` & `private` cache directives, (6) login, refresh, and logout worked without auth console errors; earlier registration, password-policy, login-throttling, and session checks also passed |
+| 2026-12-17 | Phase 5 | Closure Automated Verification (Antigravity) | `npm run test:server`, `npm run test:client`, `npm run build:client` | Passed | Backend `6` suites / `54/54` tests (`4.568s`), Frontend `1` file / `8/8` tests (`348ms`), Vite build `136` modules (`2.64s`) |
 
 ### Checks Not Performed (Deferred to Later Phases)
-- Postman collection / screenshot verification (not used for Phase 3 functional testing)
-- MongoDB Atlas connectivity & schema validation (Phase 4)
-- Authentication, JWT, and RBAC route verification (Phase 5)
-- External deployment verification (Phase 12)
+- Production Vercel/Render cross-origin HTTPS cookie deployment verification (Phase 12)
+- Email-provider verification & password recovery workflows (future task once email provider is configured)
+- Course, Enrollment, Recommendation, and Progress API verification (Phases 6–9)
 
 ---
 

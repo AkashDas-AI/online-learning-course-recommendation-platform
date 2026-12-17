@@ -13,6 +13,7 @@
 | LIMIT-002 | Phase 3/4 Backend Scope | `GET /api/health` confirms Express API process availability only; auth/course/enrollment/recommendation/progress APIs remain deferred to Phases 5–9. (MongoDB Atlas live connection to `online_learning_platform` is now verified and resolved.) | Expected (Phase 4 Scope) | Feature endpoints will be added in Phases 5–9. |
 | LIMIT-003 | Single-Instance Login Throttle | `server/middleware/loginThrottle.js` stores failed-login counters in-memory (`Map`), which is suitable for single-instance deployment only; multi-instance production requires a shared store such as Redis. | Deployment Constraint | Provision Redis-backed store before horizontal scaling. |
 | LIMIT-004 | Terms & Privacy Policy Text | Registration enforces explicit `acceptedTerms` consent and stores `termsAcceptedAt` + `policyVersion`, but legal policy text/pages are not yet authored. | Content Pending | Add finalized Terms of Service and Privacy Policy documents before public launch. |
+| LIMIT-005 | Production Cookie & Email Follow-Ups | Cross-origin Vercel/Render HTTPS cookie behavior (`SameSite=None; Secure=true`) and email-provider setup for verification/password recovery are not yet tested in production deployment. | Deployment / Deferred | Verify in Phase 12 deployment and configure email provider before adding recovery flows. |
 
 ---
 

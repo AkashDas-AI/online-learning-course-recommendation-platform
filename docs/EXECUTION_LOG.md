@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 5: Mandatory Closure Review & Manual Verification Record
+- **Phase:** Phase 5 — Authentication & Security (Closure Complete, Pending Architect Approval)
+- **Summary:** Completed final consistency review across backend/frontend auth, password policy, login throttling, CSRF double-submit protection, `tokenVersion` revocation, `no-store` cache headers, security logging, and Terms/Privacy consent. Recorded all 6 user-completed manual security verification checks and earlier auth/throttling checks in `TESTING_REPORTS.md`.
+- **Validation:** `npm run test:server` (`6` suites, `54/54` tests), `npm run test:client` (`1` file, `8/8` tests), and `npm run build:client` (`136` modules in `2.64s`) all passed with zero defects found.
+
 ### [2026-12-17] — Phase 5 Task 4: Authentication UX & Security Hardening
 - **Phase:** Phase 5 — Authentication (Task 4)
 - **Summary:** Strengthened backend password policy (12+ chars, special char, common-password blocklist, `confirmPassword` equality, `bcrypt` 12 rounds), added explicit Terms/Privacy consent (`acceptedTerms`, `termsAcceptedAt`, `policyVersion`), added failed-login throttling (`loginThrottle.js`), Double-Submit Cookie CSRF protection (`csrfMiddleware.js` + `GET /api/auth/csrf`), `tokenVersion` all-session revocation on logout, `no-store` cache headers (`cacheControl.js`), and redacted structured security logging (`securityLogger.js`). Upgraded frontend `LoginPage`, `RegisterPage`, `PasswordInput`, `passwordStrength.js`, `apiClient`, and `authService`.

@@ -17,7 +17,8 @@
 - **Login Abuse Protection (`server/middleware/loginThrottle.js`):** Tracks failed logins by IP and normalized email (`5` attempts per `15` min window) with progressive bounded delay and `429 LOGIN_THROTTLED` + `Retry-After` (in-memory single-instance store; multi-instance production requires Redis).
 - **Security Logging (`server/utils/securityLogger.js`):** Structured JSON logs (`AUTH_REGISTER_SUCCESS`, `AUTH_LOGIN_SUCCESS`, `AUTH_LOGIN_FAILURE`, `AUTH_LOGIN_THROTTLED`, `AUTH_LOGOUT`, `AUTH_SESSION_REVOKED`, `AUTH_CSRF_REJECTED`) with strict redaction of passwords, hashes, tokens, cookies, and `Authorization` headers.
 - **Terms & Privacy Consent:** Registration requires explicit `acceptedTerms: true` (unchecked by default on UI) and persists `termsAcceptedAt` + `policyVersion` (`2026-12-v1`). Legal policy text content is a technical placeholder.
-- **Deferred Functionality:** OAuth (Google/GitHub), TOTP/SMS MFA, passkeys/WebAuthn, CAPTCHA, email/phone OTP, forgot/reset-password delivery workflows, active-device management, alert emails/SMS, and full account deletion remain deferred to future tasks.
+- **Deferred Functionality:** OAuth (Google/GitHub), TOTP/SMS MFA, passkeys/WebAuthn, CAPTCHA, email/phone OTP, forgot/reset-password delivery workflows (requires email-provider configuration), active-device/session management, security alert emails/SMS, full account deletion, and feature-specific resource ownership checks (Phases 6–9) remain deferred.
+- **Deployment Follow-Ups:** Production Vercel/Render cross-origin HTTPS cookie compatibility and multi-instance Redis store for `loginThrottle` remain deployment-dependent verification items.
 - **Cookie Attributes (`server/utils/cookie.js`):** `httpOnly: true`, `secure: COOKIE_SECURE` (`true` by default in production), `sameSite: COOKIE_SAME_SITE` (`'lax'` default), `path: '/'`, `maxAge: COOKIE_MAX_AGE_MS` (`604800000` ms).
 
 ---
