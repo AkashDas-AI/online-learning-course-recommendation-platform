@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 6 Task 3: Focused Lesson Reordering Test Completion
+- **Phase:** Phase 6 — Course Module (Task 3 Follow-up)
+- **Summary:** Added `LessonEditor reordering` automated test in `client/src/tests/courseManagement.test.jsx` verifying `Up` / `Down` lesson movement, sequential `order` re-indexing (`1..n`), and disabled boundary buttons (first lesson `Up`, last lesson `Down`) without modifying production code.
+- **Validation:** `npm --prefix client test -- src/tests/courseManagement.test.jsx` passed (`7/7` tests); `npm run test:client` passed (`3` files, `23/23` tests); `npm run build:client` passed (`141` modules in `2.36s`).
+
 ### [2026-12-17] — Phase 6 Task 3: Instructor/Admin Course Management UI
 - **Phase:** Phase 6 — Course Module (Task 3)
 - **Summary:** Extended `client/src/services/courseService.js` with `getManagedCourses`, `getManagedCourseById`, `createCourse`, `updateCourse`, `publishCourse`, `unpublishCourse`, and `deleteCourse` (preserving `categoryId` and lesson `_id`s). Added `ROUTES.MANAGE_COURSES`, `ROUTES.MANAGE_COURSE_NEW`, and `ROUTES.MANAGE_COURSE_EDIT` in `routes.js` and `AppRouter.jsx` under `ProtectedRoute allowedRoles={['instructor', 'admin']}`, and updated `Sidebar.jsx` and `Navbar.jsx` with role-aware navigation. Built `LessonEditor.jsx`, `ManageCourseFormPage.jsx` (create/edit, validation, lesson add/remove/reorder, publish/unpublish), and `ManageCoursesPage.jsx` (dashboard, status/level/search filters, pagination, publish/unpublish/delete confirmation modals, `409` dependency conflict handling). Added `client/src/tests/courseManagement.test.jsx`.
