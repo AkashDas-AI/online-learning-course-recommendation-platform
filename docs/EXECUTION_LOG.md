@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 7 Task 3: My Courses Integration
+- **Phase:** Phase 7 — Enrollment Module (Task 3)
+- **Summary:** Updated `client/src/routes/AppRouter.jsx` and `client/src/components/layout/Sidebar.jsx` so `/my-courses` is strictly student-only (`ProtectedRoute allowedRoles={['student']}`). Created `client/src/components/courses/EnrollmentCard.jsx` and rewrote `client/src/pages/MyCoursesPage.jsx` to consume `enrollmentService.getMyEnrollments` with `All`/`Active`/`Completed`/`Dropped` status tabs, `Pagination`, authoritative status badges, informational `progressPercentage`, defensive unavailable-course rendering, 4 distinct empty states, and `401`/`403`/invalid-response/retry error handling. Added `client/src/tests/myCourses.test.jsx`.
+- **Validation:** `npm run test:client` passed (`5` files, `31/31` tests in `7.87s`); `npm run build:client` passed (`143` modules in `2.12s`); `npm run test:server` (outside sandbox) passed (`9` suites, `88/88` tests in `4.398s`).
+
 ### [2026-12-17] — Phase 7 Task 2: Student Enrollment Integration
 - **Phase:** Phase 7 — Enrollment Module (Task 2)
 - **Summary:** Created `client/src/services/enrollmentService.js` (`normalizeEnrollment`, `enrollInCourse`, `getMyEnrollments`, `findEnrollmentForCourse`) and exported it from `client/src/services/index.js`. Replaced the Phase 7 modal placeholder in `client/src/pages/CourseDetailsPage.jsx` with live enrollment status detection and `POST /api/enrollments` submission across guest, student, already-enrolled, loading, pending, `409 ALREADY_ENROLLED`, `401`/`403`/`404`/`500`, and staff (`instructor`/`admin`) states. Added `getSafeRedirectPath` open-redirect validation in `client/src/pages/LoginPage.jsx`. Added Vitest suite `client/src/tests/enrollment.test.jsx` and updated `AuthContext` wrappers in `client/src/tests/courses.test.jsx`.

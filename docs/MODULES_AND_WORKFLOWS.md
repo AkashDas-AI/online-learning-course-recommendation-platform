@@ -1,6 +1,6 @@
 # Modules and Workflows
 
-> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module & Phase 7 Tasks 1–2 Implemented (My Courses UI & Phases 8–9 Pending)  
+> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module & Phase 7 Tasks 1–3 Implemented (Phases 8–9 Pending)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -51,7 +51,7 @@
 | `RegisterPage` | `/register` | Live `POST /api/auth/register` via `AuthContext` | Implemented (Phase 5) |
 | `DashboardPage` | `/dashboard` | Frontend mock data | Implemented (UI Preview) |
 | `RecommendationsPage` | `/recommendations` | Frontend mock data | Implemented (UI Preview) |
-| `MyCoursesPage` | `/my-courses` | Frontend mock data | Implemented (UI Preview) |
+| `MyCoursesPage` | `/my-courses` | Live `GET /api/enrollments` via `enrollmentService` (status tabs, pagination, authoritative badges) | Implemented (Phase 7 Task 3) |
 | `ProgressPage` | `/progress` | Frontend mock data | Implemented (UI Preview) |
 | `ManageCoursesPage` | `/manage/courses` | Live `GET /api/courses/manage`, publish/unpublish, delete | Implemented (Phase 6 Task 3) |
 | `ManageCourseFormPage` | `/manage/courses/new`, `/manage/courses/:id/edit` | Live `POST /api/courses`, `GET /api/courses/manage/:id`, `PATCH /api/courses/:id` | Implemented (Phase 6 Task 3) |
@@ -61,7 +61,7 @@
 ### Reusable Components (`src/components/`)
 - **Common (`common/`):** `Icons`, `Button`, `Input`, `PasswordInput`, `Card`, `Badge`, `Loader`, `EmptyState`, `ErrorState`, `Modal`, `Pagination`
 - **Layout (`layout/`):** `Navbar`, `Footer`, `Sidebar`
-- **Courses (`courses/`):** `CourseCard`, `CourseGrid`, `CourseSearch`, `CourseFilters`, `CourseCategoryDisplay`, `LessonEditor`
+- **Courses (`courses/`):** `CourseCard`, `CourseGrid`, `CourseSearch`, `CourseFilters`, `CourseCategoryDisplay`, `LessonEditor`, `EnrollmentCard`
 - **Dashboard (`dashboard/`):** `StatisticsCard`, `ProgressCard`, `RecommendationCard`, `RecentLearningActivity`
 
 ### Services, Context, Hooks & Utilities

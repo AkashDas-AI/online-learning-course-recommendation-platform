@@ -150,7 +150,7 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 - **Query Params:** `status?` (`active|completed|dropped`), `page?` (default `1`), `limit?` (1–50, default `12`)
 - **Success (`200 OK`):** `{ "success": true, "message": "Enrollments retrieved.", "data": { "enrollments": [...], "pagination": { "page", "limit", "totalItems", "totalPages", "hasNextPage", "hasPrevPage" } } }`
 - **Populated Course Fields:** `title`, `slug`, `description`, `level`, `durationHours`, `totalLessons`, `averageRating`, `reviewCount`, `isPublished`, `category`, `instructor` (never `lessons`).
-- **Frontend Consumer:** `enrollmentService.getMyEnrollments` and `findEnrollmentForCourse` (`CourseDetailsPage` initial enrollment lookup).
+- **Frontend Consumer:** `enrollmentService.getMyEnrollments` (`MyCoursesPage` live status-filtered list + pagination) and `findEnrollmentForCourse` (`CourseDetailsPage` initial enrollment lookup).
 
 #### `GET /api/enrollments/:id`
 - **Access:** Protected (`protect` + `authorize('student')`). Queries `{ _id: req.params.id, student: req.user.id }` so other students' or nonexistent records return `404 ENROLLMENT_NOT_FOUND`.

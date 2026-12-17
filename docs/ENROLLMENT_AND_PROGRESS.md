@@ -1,6 +1,6 @@
 # Enrollment and Progress Tracking
 
-> **Status:** Phase 7 Tasks 1–2 Implemented (Backend API & Course Details Enrollment Integration; My Courses UI Pending Task 3)  
+> **Status:** Phase 7 Tasks 1–3 Implemented (Backend API, Course Details Enrollment & My Courses Page; Phase 9 Progress Tracking Pending)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -13,7 +13,8 @@
 - **Frontend Enrollment Flow (Phase 7 Task 2 Implemented):**
   - `client/src/services/enrollmentService.js` provides `enrollInCourse`, `getMyEnrollments`, and `findEnrollmentForCourse` (with `AbortController` `signal` support).
   - On `CourseDetailsPage`, guests see `Sign in to Enroll` (redirecting to `/login` with `state.from` preserved and validated against open redirects in `LoginPage`), authenticated students see `Checking enrollment status...` → `Enroll Now` (with pending lock) or `Enrolled` + `Go to My Courses` (`/my-courses`), and `409 ALREADY_ENROLLED` transitions cleanly to the enrolled state. Instructors and admins do not see student enrollment controls.
-- **Pending Tasks (Tasks 3–5):** `MyCoursesPage` live API integration and related UI tests remain planned for subsequent Phase 7 tasks.
+  - On `MyCoursesPage` (`/my-courses`, protected by `ProtectedRoute allowedRoles={['student']}`), students view live enrollments via `GET /api/enrollments`, filter by `All`, `Active`, `Completed`, or `Dropped` (resetting pagination to page 1), navigate pages via `Pagination`, see authoritative status badges (`Active` / `Completed` / `Dropped`) + informational `progressPercentage` without inferring status from progress, and navigate to `/courses/:id` when the course is available.
+- **Pending Tasks:** Phase 9 Progress Tracking (`Progress` mutations and lesson completion) and any Phase 7 closure/status-management enhancements remain deferred.
 
 ---
 
