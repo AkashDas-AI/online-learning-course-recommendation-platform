@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 11 Task 3: Authentication, Authorization and Security Testing
+- **Phase:** Phase 11 — Task 3 (Authentication, Authorization & Security Testing)
+- **Summary:** Completed a focused security audit across authentication (`authMiddleware.js`, `authService.js`, `token.js`, `cookie.js`), CSRF double-submit protection (`csrfMiddleware.js`), RBAC/course ownership (`courseService.js`), input validation & NoSQL injection resistance (`authValidator.js`, `courseValidator.js`), login throttling (`loginThrottle.js`), Helmet/CORS/error handling (`app.js`, `errorHandler.js`), and environment fail-safes (`env.js`). Zero production security defects were discovered. Added `server/tests/securityAudit.test.js` (`7` tests covering `alg: none` JWT rejection, `POST /api/auth/logout` CSRF enforcement, `PATCH /api/courses/:id` protected field tampering prevention, NoSQL `$gt`/`$ne` operator injection resistance, login throttle account reset, error stack non-disclosure, and `parseDnsServers` validation).
+- **Validation:** Focused security suites (`securityAudit.test.js`, `authHardening.test.js`, `authMiddleware.test.js`, outside sandbox) passed (`3/3` suites, `28/28` tests in `2.925 s`); `npm run test:server` (outside sandbox) passed (`16/16` suites, `149/149` tests in `6.646 s`).
+
 ### [2026-12-18] — Phase 11 Task 2: Frontend Functional and Regression Testing
 - **Phase:** Phase 11 — Task 2 (Frontend Functional and Regression Testing)
 - **Summary:** Conducted a gap-driven audit of all frontend pages, layouts, services, contexts, route guards, and `13` existing Vitest suites (`76` tests). Reproduced and fixed a genuine navigation defect in `client/src/components/layout/Sidebar.jsx` where `Progress` (`ROUTES.PROGRESS`, protected for `student` only in `AppRouter.jsx`) remained visible to `instructor` and `admin` users. Added `client/src/tests/apiAndNavigation.test.jsx` (`8` tests covering `apiClient` `withCredentials`/CSRF headers/error normalization, `authService` CSRF lifecycle & logout cleanup, role-based `Navbar`/`Sidebar` links & logout redirect, and `NotFoundPage` 404 fallback) and added `2` tests in `client/src/tests/courseManagement.test.jsx` (status filter + pagination and permitted update payload contract).

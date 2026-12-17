@@ -1,6 +1,6 @@
 # Authentication and Authorization
 
-> **Status:** Phase 5 Complete (Approved) — Integrated Across Courses, Enrollments, Recommendations & Progress  
+> **Status:** Phase 11 Task 3 Security Audit Verified — Integrated Across Courses, Enrollments, Recommendations & Progress  
 > **Last Updated:** 2026-12-18
 
 ---
@@ -116,3 +116,9 @@ Implemented in Phase 3:
     ```powershell
     node --input-type=module -e "import { connectDatabase, disconnectDatabase } from './server/config/database.js'; import User from './server/models/User.js'; await connectDatabase(); try { const u = await User.findOne({ email: '<target-email>' }); if (u) { u.role = '<previousRole>'; await u.save(); } } finally { await disconnectDatabase(); }"
     ```
+
+---
+
+## 7. Security Audit Verification Summary (Phase 11 Task 3)
+- **Automated Coverage (`16/16` suites, `149/149` tests passing):** Verified `HS256`-only JWT enforcement (including `alg: none` rejection), `tokenVersion` revocation, DB-authoritative user status/role checks, `POST /api/auth/logout` and mutation CSRF enforcement, `PATCH /api/courses/:id` `ALLOWED_UPDATE_FIELDS` tampering resistance, NoSQL `$gt`/`$ne` operator injection blocking, login throttle account reset, and stack-trace non-disclosure.
+- **Deployment Checks Remaining:** Cross-origin HTTPS cookie attributes (`SameSite=None; Secure=true`) and Redis-backed rate limiting for multi-instance production (`LIMIT-003`, `LIMIT-005`) remain deferred to Phase 12 / production deployment.

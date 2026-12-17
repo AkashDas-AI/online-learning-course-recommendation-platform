@@ -24,6 +24,10 @@
 
 ## 2. Resolved Issues & Debugging Log
 
+### [2026-12-18] — Backend Security Audit (Phase 11 Task 3)
+- **Scope & Outcome:** Audited authentication, CSRF, RBAC/ownership, input validation/NoSQL injection resistance, login throttling, Helmet/CORS, error handling, and `env.js` fail-safes. Zero production security defects were discovered; `7` regression tests were added in `server/tests/securityAudit.test.js` (`16/16` suites, `149/149` tests passing).
+- **Documented Constraints Confirmed:** Single-instance in-memory login throttle (`LIMIT-003`) and production HTTPS cookie verification (`LIMIT-005`) remain accurately tracked for Phase 12 / production deployment.
+
 ### [2026-12-18] — Sidebar Non-Student `Progress` Link Defect (Phase 11 Task 2)
 - **Symptom:** Instructors and admins saw a `Progress` navigation link in `client/src/components/layout/Sidebar.jsx`, even though `ROUTES.PROGRESS` is restricted to `allowedRoles={['student']}` in `AppRouter.jsx` and leads to `Access Denied` for non-students.
 - **Root Cause:** `Sidebar.jsx` filtered `STUDENT_LINKS` to exclude `ROUTES.MY_COURSES` and `ROUTES.RECOMMENDATIONS` for non-students, omitting `ROUTES.PROGRESS`.
