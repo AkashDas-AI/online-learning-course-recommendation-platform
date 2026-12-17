@@ -10,7 +10,7 @@ A full-stack MERN web application for online learning, structured course catalog
 ![Express](https://img.shields.io/badge/Express-4.21-000000?style=flat&logo=express&logoColor=white)
 ![MongoDB Atlas](https://img.shields.io/badge/MongoDB_Atlas-Mongoose_8-47A248?style=flat&logo=mongodb&logoColor=white)
 ![JWT Auth](https://img.shields.io/badge/Auth-HTTP--Only_JWT_%2B_CSRF-4B5563?style=flat)
-![Testing](https://img.shields.io/badge/Tests-Jest_%2B_Vitest_(241_Passing)-2563EB?style=flat)
+![Testing](https://img.shields.io/badge/Tests-Jest_%2B_Vitest_(Phase_11%3A_241_Passing)-2563EB?style=flat)
 
 ## Table of Contents
 
