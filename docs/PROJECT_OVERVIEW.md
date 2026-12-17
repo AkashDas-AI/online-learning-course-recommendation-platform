@@ -1,6 +1,6 @@
 # Project Overview — Online Learning & Course Recommendation Platform
 
-> **Status:** Phase 11 Closure Amendment — Automated Suites & User Manual Verification Recorded (Screen-Reader Not Performed — Unavailable; Pending Architect Approval; Phase 12 Next)  
+> **Status:** Phase 12 Closure Handover — Published to GitHub (`AkashDas-AI/online-learning-course-recommendation-platform`), MIT Licensed & CI Verified (Pending Architect Closure Decision)  
 > **Last Updated:** 2026-12-18
 > **Author:** Akash Das
 
@@ -45,8 +45,8 @@ This document serves as the central entry point for the technical documentation 
 | Phase 8 | Recommendation Logic (Personalized weighted course scoring) | Completed |
 | Phase 9 | Progress Tracking (Lesson completion and progress calculation) | Completed |
 | Phase 10 | Dashboard and UI Polish (Student dashboard and responsive interface) | Completed |
-| Phase 11 | Testing (API, frontend, integration testing) | Closure Amendment (11 Manual Checks Passed; Screen-Reader Not Performed — Unavailable) |
-| Phase 12 | GitHub Upload (Documentation, repository, final presentation) | Not Started |
+| Phase 11 | Testing (API, frontend, integration testing) | Completed (Automated + 11 Manual Checks Passed; Screen-Reader Unavailable) |
+| Phase 12 | GitHub Upload (Documentation, repository, final presentation) | Closure Handover (Published to GitHub; CI Verified; Pending Architect Closure) |
 
 ---
 
