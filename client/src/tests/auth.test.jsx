@@ -239,7 +239,7 @@ describe('Frontend Authentication Integration', () => {
       });
     });
 
-    it('validates registration fields, handles duplicate email, and submits without role', async () => {
+    it('validates registration fields, password strength, confirmPassword, consent, and submits without role', async () => {
       authService.getCurrentUser.mockRejectedValue({ status: 401 });
       authService.register
         .mockRejectedValueOnce({
@@ -277,19 +277,50 @@ describe('Frontend Authentication Integration', () => {
       fireEvent.change(screen.getByLabelText('Email address'), {
         target: { value: 'akash@example.com' },
       });
-      fireEvent.change(screen.getByLabelText('Password'), {
-        target: { value: 'weak' },
+
+      const passwordField = screen.getByLabelText('Password');
+      const confirmField = screen.getByLabelText('Confirm password');
+
+      // Show/hide toggle works and uses type="button"
+      const toggleBtn = screen.getByRole('button', { name: 'Show Password' });
+      expect(toggleBtn.getAttribute('type')).toBe('button');
+      fireEvent.click(toggleBtn);
+      expect(passwordField.getAttribute('type')).toBe('text');
+      fireEvent.click(screen.getByRole('button', { name: 'Hide Password' }));
+      expect(passwordField.getAttribute('type')).toBe('password');
+
+      // Caps Lock warning
+      fireEvent.keyUp(passwordField, {
+        key: 'A',
+        modifierCapsLock: true,
       });
+      expect(screen.getByText('Caps Lock is on.')).toBeTruthy();
+
+      // Weak password + mismatch + missing consent
+      fireEvent.change(passwordField, { target: { value: 'weak' } });
+      expect(screen.getByText('Weak')).toBeTruthy();
+      fireEvent.change(confirmField, { target: { value: 'different' } });
       fireEvent.click(screen.getByRole('button', { name: 'Create Account' }));
 
       expect(
-        screen.getByText('Password must be at least 8 characters.')
+        screen.getByText(
+          'Password must be at least 12 characters and include uppercase, lowercase, a number, and a special character.'
+        )
+      ).toBeTruthy();
+      expect(screen.getByText('Passwords do not match.')).toBeTruthy();
+      expect(
+        screen.getByText(
+          'You must accept the Terms of Service and Privacy Policy.'
+        )
       ).toBeTruthy();
       expect(authService.register).not.toHaveBeenCalled();
 
-      fireEvent.change(screen.getByLabelText('Password'), {
-        target: { value: 'Password123' },
-      });
+      // Strong password + matching confirm + checked consent
+      fireEvent.change(passwordField, { target: { value: 'StrongPass#2026' } });
+      expect(screen.getByText('Strong')).toBeTruthy();
+      fireEvent.change(confirmField, { target: { value: 'StrongPass#2026' } });
+      fireEvent.click(screen.getByRole('checkbox'));
+
       fireEvent.click(screen.getByRole('button', { name: 'Create Account' }));
 
       await waitFor(() => {
@@ -298,6 +329,7 @@ describe('Frontend Authentication Integration', () => {
         );
       });
       expect(authService.register.mock.calls[0][0].role).toBeUndefined();
+      expect(authService.register.mock.calls[0][0].acceptedTerms).toBe(true);
 
       fireEvent.click(screen.getByRole('button', { name: 'Create Account' }));
       await waitFor(() => {

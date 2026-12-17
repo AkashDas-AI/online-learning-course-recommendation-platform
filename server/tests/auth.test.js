@@ -2,9 +2,14 @@ import { jest } from '@jest/globals';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import app from '../app.js';
+import env from '../config/env.js';
+import { defaultLoginTracker } from '../middleware/loginThrottle.js';
 import User from '../models/User.js';
 import { comparePassword, hashPassword } from '../utils/password.js';
 import { verifyAuthToken } from '../utils/token.js';
+
+const CSRF_VALUE = 'a'.repeat(64);
+const CSRF_COOKIE = `${env.csrfCookieName}=${CSRF_VALUE}`;
 
 const extractCookieValue = (setCookieHeaders, cookieName) => {
   const header = (setCookieHeaders || []).find((c) =>
@@ -16,12 +21,18 @@ const extractCookieValue = (setCookieHeaders, cookieName) => {
 };
 
 describe('Authentication Backend Foundation (/api/auth)', () => {
+  beforeEach(() => {
+    defaultLoginTracker.resetAll();
+    jest.spyOn(console, 'info').mockImplementation(() => {});
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
   describe('POST /api/auth/register', () => {
-    it('registers a student, hashes password, ignores role escalation, and sets HttpOnly JWT cookie', async () => {
+    it('registers a student, hashes password, ignores role escalation, persists consent, and sets HttpOnly JWT cookie', async () => {
       jest.spyOn(User, 'findOne').mockResolvedValue(null);
       const createSpy = jest
         .spyOn(User, 'create')
@@ -36,10 +47,14 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
 
       const response = await request(app)
         .post('/api/auth/register')
+        .set('Cookie', [CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE)
         .send({
           name: 'Akash Das',
           email: 'AKASH@Example.com',
-          password: 'Password123',
+          password: 'StrongPass#2026',
+          confirmPassword: 'StrongPass#2026',
+          acceptedTerms: true,
           role: 'admin',
           skillLevel: 'Intermediate',
           interests: ['MERN', 'AI'],
@@ -55,7 +70,9 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
         role: 'student',
         skillLevel: 'Intermediate',
         interests: ['MERN', 'AI'],
+        policyVersion: env.policyVersion,
       });
+      expect(response.body.data.user.termsAcceptedAt).toBeTruthy();
       expect(response.body.data.user.passwordHash).toBeUndefined();
       expect(response.body.data.user.password).toBeUndefined();
 
@@ -63,38 +80,47 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
       const createdPayload = createSpy.mock.calls[0][0];
       expect(createdPayload.role).toBe('student');
       expect(createdPayload.password).toBeUndefined();
-      expect(createdPayload.passwordHash).not.toBe('Password123');
+      expect(createdPayload.confirmPassword).toBeUndefined();
+      expect(createdPayload.passwordHash).not.toBe('StrongPass#2026');
       await expect(
-        comparePassword('Password123', createdPayload.passwordHash)
+        comparePassword('StrongPass#2026', createdPayload.passwordHash)
       ).resolves.toBe(true);
 
       const setCookie = response.headers['set-cookie'];
       expect(setCookie).toBeDefined();
-      expect(setCookie[0]).toContain('HttpOnly');
-      expect(setCookie[0]).toContain('SameSite=Lax');
-      expect(setCookie[0]).toContain('Path=/');
+      const authCookieHeader = setCookie.find((c) =>
+        c.startsWith(`${env.cookieName}=`)
+      );
+      expect(authCookieHeader).toContain('HttpOnly');
+      expect(authCookieHeader).toContain('SameSite=Lax');
+      expect(authCookieHeader).toContain('Path=/');
 
-      const token = extractCookieValue(setCookie, 'auth_token');
+      const token = extractCookieValue(setCookie, env.cookieName);
       const claims = verifyAuthToken(token);
       expect(claims.sub).toBe('65f000000000000000000001');
       expect(claims.role).toBe('student');
+      expect(claims.tv).toBe(0);
       expect(claims.exp).toBeGreaterThan(claims.iat);
     });
 
     it('rejects missing or weak registration fields with 400 VALIDATION_ERROR', async () => {
       const response = await request(app)
         .post('/api/auth/register')
+        .set('Cookie', [CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE)
         .send({
           name: 'A',
           email: 'invalid-email',
           password: 'weak',
+          confirmPassword: 'different',
+          acceptedTerms: false,
         });
 
       expect(response.status).toBe(400);
       expect(response.body.success).toBe(false);
       expect(response.body.error.code).toBe('VALIDATION_ERROR');
       expect(Array.isArray(response.body.error.details)).toBe(true);
-      expect(response.body.error.details.length).toBeGreaterThanOrEqual(3);
+      expect(response.body.error.details.length).toBeGreaterThanOrEqual(4);
     });
 
     it('rejects duplicate email registration with 409 EMAIL_ALREADY_EXISTS', async () => {
@@ -104,10 +130,14 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
 
       const response = await request(app)
         .post('/api/auth/register')
+        .set('Cookie', [CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE)
         .send({
           name: 'Akash Das',
           email: 'akash@example.com',
-          password: 'Password123',
+          password: 'StrongPass#2026',
+          confirmPassword: 'StrongPass#2026',
+          acceptedTerms: true,
         });
 
       expect(response.status).toBe(409);
@@ -123,13 +153,14 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
 
   describe('POST /api/auth/login', () => {
     it('authenticates valid credentials, sets HttpOnly cookie, and returns safe user', async () => {
-      const passwordHash = await hashPassword('Password123');
+      const passwordHash = await hashPassword('StrongPass#2026');
       const mockUser = {
         _id: new mongoose.Types.ObjectId('65f000000000000000000002'),
         name: 'Akash Das',
         email: 'akash@example.com',
         passwordHash,
         role: 'student',
+        tokenVersion: 0,
         skillLevel: 'Beginner',
         interests: [],
         isActive: true,
@@ -141,9 +172,11 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
 
       const response = await request(app)
         .post('/api/auth/login')
+        .set('Cookie', [CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE)
         .send({
           email: 'AKASH@Example.com',
-          password: 'Password123',
+          password: 'StrongPass#2026',
         });
 
       expect(response.status).toBe(200);
@@ -152,7 +185,10 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
       expect(response.body.data.user.email).toBe('akash@example.com');
       expect(response.body.data.user.passwordHash).toBeUndefined();
 
-      const token = extractCookieValue(response.headers['set-cookie'], 'auth_token');
+      const token = extractCookieValue(
+        response.headers['set-cookie'],
+        env.cookieName
+      );
       const claims = verifyAuthToken(token);
       expect(claims.sub).toBe('65f000000000000000000002');
       expect(claims.role).toBe('student');
@@ -164,9 +200,11 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
 
       const unknownRes = await request(app)
         .post('/api/auth/login')
-        .send({ email: 'nobody@example.com', password: 'Password123' });
+        .set('Cookie', [CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE)
+        .send({ email: 'nobody@example.com', password: 'StrongPass#2026' });
 
-      const passwordHash = await hashPassword('Password123');
+      const passwordHash = await hashPassword('StrongPass#2026');
       const selectFound = jest.fn().mockResolvedValue({
         _id: new mongoose.Types.ObjectId(),
         email: 'akash@example.com',
@@ -177,7 +215,9 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
 
       const wrongPassRes = await request(app)
         .post('/api/auth/login')
-        .send({ email: 'akash@example.com', password: 'WrongPassword1' });
+        .set('Cookie', [CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE)
+        .send({ email: 'akash@example.com', password: 'WrongPassword#1' });
 
       expect(unknownRes.status).toBe(401);
       expect(wrongPassRes.status).toBe(401);
@@ -194,6 +234,8 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
     it('handles validation failures and unexpected server errors consistently', async () => {
       const invalidRes = await request(app)
         .post('/api/auth/login')
+        .set('Cookie', [CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE)
         .send({ email: 'bad-email', password: '' });
 
       expect(invalidRes.status).toBe(400);
@@ -206,7 +248,9 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
 
       const serverErrRes = await request(app)
         .post('/api/auth/login')
-        .send({ email: 'akash@example.com', password: 'Password123' });
+        .set('Cookie', [CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE)
+        .send({ email: 'akash@example.com', password: 'StrongPass#2026' });
 
       expect(serverErrRes.status).toBe(500);
       expect(serverErrRes.body.success).toBe(false);
@@ -215,8 +259,11 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
   });
 
   describe('POST /api/auth/logout', () => {
-    it('clears the authentication cookie with matching attributes', async () => {
-      const response = await request(app).post('/api/auth/logout');
+    it('clears the authentication and csrf cookies with matching attributes', async () => {
+      const response = await request(app)
+        .post('/api/auth/logout')
+        .set('Cookie', [CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE);
 
       expect(response.status).toBe(200);
       expect(response.body).toEqual({
@@ -227,10 +274,12 @@ describe('Authentication Backend Foundation (/api/auth)', () => {
 
       const setCookie = response.headers['set-cookie'];
       expect(setCookie).toBeDefined();
-      expect(setCookie[0]).toContain('auth_token=;');
-      expect(setCookie[0]).toContain('HttpOnly');
-      expect(setCookie[0]).toContain('SameSite=Lax');
-      expect(setCookie[0]).toContain('Path=/');
+      const authCookie = setCookie.find((c) =>
+        c.startsWith(`${env.cookieName}=;`)
+      );
+      expect(authCookie).toContain('HttpOnly');
+      expect(authCookie).toContain('SameSite=Lax');
+      expect(authCookie).toContain('Path=/');
     });
   });
 });
