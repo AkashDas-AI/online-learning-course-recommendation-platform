@@ -1,12 +1,13 @@
 import { Router } from 'express';
+import authRoutes from './authRoutes.js';
 import healthRoutes from './healthRoutes.js';
 
 const router = Router();
 
 router.use('/health', healthRoutes);
+router.use('/auth', authRoutes);
 
 // Future phase route mounts:
-// Phase 5: router.use('/auth', authRoutes);
 // Phase 6: router.use('/courses', courseRoutes);
 // Phase 7: router.use('/enrollments', enrollmentRoutes);
 // Phase 8: router.use('/recommendations', recommendationRoutes);
