@@ -1,6 +1,6 @@
 # Modules and Workflows
 
-> **Status:** Phase 2–9 Complete & Phase 10 Tasks 1–2 Implemented  
+> **Status:** Phase 2–9 Complete & Phase 10 Tasks 1–3 Implemented  
 > **Last Updated:** 2026-12-18
 
 ---
@@ -62,7 +62,7 @@
 | `NotFoundPage` | `*` | Static 404 view | Implemented |
 
 ### Reusable Components (`src/components/`)
-- **Common (`common/`):** `Icons`, `Button`, `Input`, `PasswordInput`, `Card`, `Badge`, `Loader`, `EmptyState`, `ErrorState`, `Modal` (`max-h-[90vh]` responsive scroll), `Pagination`
+- **Common (`common/`):** `Icons`, `Button` (`aria-busy`), `Input` (`useId`, `role="alert"`), `PasswordInput`, `Card`, `Badge`, `Loader` (`aria-live="polite"`), `EmptyState`, `ErrorState`, `Modal` (`max-h-[90vh]` responsive scroll + focus restoration), `Pagination` (`ariaLabel`)
 - **Layout (`layout/`):** `Navbar` (mobile menu + `Escape` / `aria-controls` + `768px` truncation), `Footer`, `Sidebar` (`max-w-[85vw]` mobile drawer + `Escape` close)
 - **Courses (`courses/`):** `CourseCard`, `CourseGrid`, `CourseSearch`, `CourseFilters`, `CourseCategoryDisplay`, `LessonEditor`, `EnrollmentCard`, `RecommendationCard`
 - **Dashboard (`dashboard/`):** `StatisticsCard`, `ProgressCard`, `RecommendationCard`, `RecentLearningActivity`

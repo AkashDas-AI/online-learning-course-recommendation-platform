@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 10 Task 3: UI Consistency and Accessibility Polish
+- **Phase:** Phase 10 — Task 3
+- **Summary:** Standardized accessibility and UI consistency across shared components and layouts without altering design identity or APIs: added `useId()` fallback and `role="alert"` error announcements in `Input.jsx`; added `aria-busy` on loading `Button.jsx`; added `aria-live="polite"` and `aria-hidden="true"` spinner in `Loader.jsx`; added focus capture/restoration and `useId()` title association in `Modal.jsx`; added `ariaLabel` prop in `Pagination.jsx`; and added `"Skip to main content"` bypass links targeting `#main-content` in `MainLayout.jsx` and `DashboardLayout.jsx`. Added `client/src/tests/accessibility.test.jsx`.
+- **Validation:** `npm --prefix client test -- src/tests/accessibility.test.jsx` passed (`5/5` in `5.83s`, `370ms` test time); `npm run test:client` passed (`13` files, `75/75` tests in `17.21s`); `npm run build:client` passed (`142` modules, `32.19 kB` CSS & `371.26 kB` JS in `2.89s`).
+
 ### [2026-12-18] — Phase 10 Task 2: Responsive UI Audit and Improvements
 - **Phase:** Phase 10 — Task 2
 - **Summary:** Conducted a responsive-layout audit across `320px`–`1280px+` and applied targeted, non-redesign fixes: added `min-w-0` to `<main>` in `DashboardLayout.jsx` and `MainLayout.jsx` to prevent flex-child horizontal overflow around tables/cards; added `sidebarOpen` `aria-expanded`, `aria-controls="mobile-nav-menu"`, `Escape` close, `whitespace-nowrap` nav links, and `max-w-[120px] truncate` user pill in `Navbar.jsx`; added `max-w-[85vw] overflow-y-auto` and `Escape` close to `Sidebar.jsx`; added `max-h-[90vh] overflow-y-auto` and `flex-wrap` footer to `Modal.jsx`; and added `break-words` / `truncate` safeguards in `CourseCard.jsx`. Added `client/src/tests/responsiveLayout.test.jsx`.
