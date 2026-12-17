@@ -39,7 +39,8 @@
 | 2026-12-17 | Phase 4 | Live Atlas DNS & TLS Diagnostics (Authorized) | Node `dns.resolveSrv`/`resolveTxt`, `node:tls`, `connectDatabase()` | Blocked at TLS | Isolated `dns.setServers(['1.1.1.1','1.0.0.1'])` resolved 3 SRV hosts + TXT; Atlas rejected TLS (`SSL alert number 80` / `MongooseServerSelectionError`), ping not reached |
 
 | 2026-12-17 | Phase 4 | `DNS_SERVERS` & Database Suite (Antigravity Automated) | `npm run test:server` (Jest + Supertest) | Passed | `2` suites (`apiFoundation.test.js`, `database.test.js`), `18/18` tests passed in `2.18s` |
-| 2026-12-17 | Phase 4 | Live Atlas Connection & Ping (`DNS_SERVERS=1.1.1.1,1.0.0.1`) | `connectDatabase()` + `admin().ping()` + `disconnectDatabase()` | Partial | Connected (`readyState: 1`), `ping: {"ok": 1}`, disconnected (`readyState: 0`); `mongoose.connection.name` was `test` (local `server/.env` URI pathname is `/`, not `/online_learning_platform`) |
+| 2026-12-17 | Phase 4 | Live Atlas Connection & Ping (`server/.env` stabilized) | `connectDatabase()` + `admin().ping()` + `disconnectDatabase()` | Passed | `active DNS: ["1.0.0.1","1.1.1.1"]`, `readyState: 1`, `database: online_learning_platform`, `ping: {"ok": 1}`, `disconnected: 0` |
+| 2026-12-17 | Phase 4 | Full Backend Test Suite (API + DB + 6 Models) | `npm run test:server` (Jest + Supertest) | Passed | `3` suites (`apiFoundation.test.js`, `database.test.js`, `models.test.js`), `26/26` tests passed in `1.762s` |
 
 ### Checks Not Performed (Deferred to Later Phases)
 - Postman collection / screenshot verification (not used for Phase 3 functional testing)

@@ -1,7 +1,7 @@
 # System Architecture
 
-> **Status:** Phase 4 Task 1 Database Connection Foundation Implemented (Models Pending Task 2)  
-> **Last Updated:** 2026-12-16
+> **Status:** Phase 4 Complete — MongoDB Connection & Core Mongoose Models Implemented (Auth & Domain APIs Pending Phase 5+)  
+> **Last Updated:** 2026-12-17
 
 ---
 
@@ -19,7 +19,7 @@ The project follows a decoupled MERN stack architecture where the React + Vite f
 - **API Base Path:** Configured via `VITE_API_BASE_URL` (defaults to `http://localhost:5000/api`) in `client/src/services/apiClient.js`.
 - **Credential Handling:** `withCredentials: true` enabled on the centralized Axios client for future HTTP-only cookie authentication (Phase 5).
 - **Error Normalization:** Axios response interceptor normalizes HTTP/network errors into `{ status, message, data }`.
-- **Current State:** Express application (`server/app.js`), middleware pipeline, `GET /api/health`, environment validation (`server/config/env.js`), and MongoDB connection lifecycle (`server/config/database.js`, `server/server.js`) are implemented. Mongoose application models, auth, and domain routes remain planned for Phase 4 Task 2 and Phases 5–9; frontend pages still render from `client/src/constants/mockData.js`.
+- **Current State:** Express application (`server/app.js`), middleware pipeline, `GET /api/health`, environment validation (`server/config/env.js`), MongoDB connection lifecycle (`server/config/database.js`, `server/server.js`), and all 6 Mongoose models (`server/models/`) are implemented and verified against `online_learning_platform`. Auth and domain routes/controllers remain planned for Phases 5–9; frontend pages still render from `client/src/constants/mockData.js`.
 
 ### Backend Bootstrap & Startup Lifecycle
 - `server/config/env.js`: Loads `.env` via `dotenv`, validates `NODE_ENV`, `PORT` (`1..65535`), `CLIENT_URL`, rate-limit values, `MONGODB_URI` (required in `development`/`production`, optional `null` in `test`; must use `mongodb://` or `mongodb+srv://`), and MongoDB timeout settings.

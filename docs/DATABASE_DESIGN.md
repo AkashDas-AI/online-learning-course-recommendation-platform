@@ -1,19 +1,19 @@
 # Database Design
 
-> **Status:** Phase 4 Task 1 Connection Foundation Implemented (Schemas & Models Pending Task 2)  
-> **Last Updated:** 2026-12-16
+> **Status:** Phase 4 Complete — Connection & All 6 Mongoose Models Implemented (Pending Architect Approval)  
+> **Last Updated:** 2026-12-17
 
 ---
 
 ## 1. Database Engine & ODM
-- **Database System:** MongoDB Atlas (intended database: `online_learning_platform`, configured via `MONGODB_URI` in untracked `server/.env`)
-- **Live Connection Status:** Atlas SRV resolution, connection (`readyState: 1`), `admin().ping()` (`{"ok": 1}`), and clean disconnection (`readyState: 0`) succeeded with `DNS_SERVERS=1.1.1.1,1.0.0.1`; however, `mongoose.connection.name` reported `test` because local `server/.env` `MONGODB_URI` pathname is currently `/` (awaiting user adding `/online_learning_platform`).
+- **Database System:** MongoDB Atlas (target database: `online_learning_platform`, configured via `MONGODB_URI` in untracked `server/.env`)
+- **Live Connection Status:** **Verified** — SRV/TXT resolution, Atlas connection (`readyState: 1`), database selection (`online_learning_platform`), read-only `admin().ping()` (`{"ok": 1}`), and clean disconnection (`readyState: 0`) all passed.
 - **ODM:** Mongoose (`8.24.15`)
 - **Configuration Module:** `server/config/database.js`
 - **Connection Strategy:**
   - Uses Mongoose 8 native driver defaults (no deprecated `useNewUrlParser` / `useUnifiedTopology` flags).
   - Applies `dns.setServers(env.dnsServers)` **only** when optional `DNS_SERVERS` is configured; preserves default Node.js DNS behavior when unset/empty.
-  - Configures `serverSelectionTimeoutMS` (`5000` ms default via `MONGODB_SERVER_SELECTION_TIMEOUT_MS`) and `socketTimeoutMS` (`45000` ms default via `MONGODB_SOCKET_TIMEOUT_MS`).
+  - Configures `serverSelectionTimeoutMS` (`5000` ms default) and `socketTimeoutMS` (`45000` ms default).
   - Deduplicates concurrent `connectDatabase()` calls and skips `mongoose.connect()` when `readyState === 1`.
   - Registers lifecycle event listeners once (`connected`, `error`, `disconnected`, `reconnected`) without logging `MONGODB_URI` or credentials.
   - Integrates with `server/server.js`: `connectDatabase()` must succeed before `server.listen()` begins; `disconnectDatabase()` runs safely during `SIGINT`/`SIGTERM` shutdown and is a no-op if already disconnected (`readyState === 0`).
@@ -21,23 +21,33 @@
 ---
 
 ## 2. Entity-Relationship Overview
-*ER diagram and relationship summary for `Users`, `Courses`, `Enrollments`, `Progress`, `Reviews`, and `Categories` will be documented in Phase 4 Task 2 when Mongoose models are implemented.*
+
+```text
+User (1) ──< Course (N)              [instructor]
+Category (1) ──< Course (N)          [category]
+User (N) >──< Category (M)           [preferredCategories]
+User (1) ──< Enrollment (N) >── Course (1)   (unique student + course)
+Enrollment (1) ── Progress (1)       [student + course + enrollment]
+User (1) ──< Review (N) >── Course (1)       (unique student + course)
+```
 
 ---
 
-## 3. Schemas / Models
-*No Mongoose application models have been created yet (scheduled for Phase 4 Task 2).*
+## 3. Schemas / Models (`server/models/`)
 
-| Model / Collection | Purpose | Status |
-| :--- | :--- | :--- |
-| `Users` | Learner/instructor/admin accounts & preferences | Pending Phase 4 Task 2 |
-| `Courses` | Course catalog, syllabus, tags, level | Pending Phase 4 Task 2 |
-| `Enrollments` | Student course enrollments & status | Pending Phase 4 Task 2 |
-| `Progress` | Unique lesson completion records | Pending Phase 4 Task 2 |
-| `Reviews` | Course ratings & learner feedback | Pending Phase 4 Task 2 |
-| `Categories` | Course category taxonomy | Pending Phase 4 Task 2 |
+All models use `mongoose.models.<Name> || mongoose.model(...)` to prevent model recompilation in tests and hot-reload, and are exported from `server/models/index.js`.
+
+| Model | Collection | Key Fields & Validations | Relationships | Indexes |
+| :--- | :--- | :--- | :--- | :--- |
+| `User` | `users` | `name` (2–80), `email` (unique, lowercase, regex), `passwordHash` (`select: false`, stripped in `toJSON`/`toObject`), `role` (`student`\|`instructor`\|`admin`), `skillLevel` (`Beginner`\|`Intermediate`\|`Advanced`), `interests` (`[String]`), `isActive` (`Boolean`), `timestamps` | `preferredCategories` → `Category[]` | `email` (unique), `role` |
+| `Category` | `categories` | `name` (unique, 2–60), `slug` (unique, lowercase), `description` (max 300), `isActive` (`Boolean`), `timestamps` | Referenced by `Course`, `User` | `name` (unique), `slug` (unique) |
+| `Course` | `courses` | `title` (3–150), `slug` (unique, lowercase), `description` (10–2000), `level` (`Beginner`\|`Intermediate`\|`Advanced`), `tags` (`[String]`), `durationHours` (min 0), `lessons` (embedded subdocuments), `totalLessons` (synced via `pre('validate')`), `averageRating` (0–5), `reviewCount`, `isPublished`, `timestamps` | `category` → `Category`, `instructor` → `User` | `slug` (unique), `{ category, level, isPublished }`, `tags`, text `{ title, description, tags }` |
+| `Enrollment` | `enrollments` | `status` (`active`\|`completed`\|`dropped`), `progressPercentage` (0–100, auto-sets `completed` + `completedAt` at 100%), `enrolledAt`, `completedAt`, `lastAccessedAt`, `timestamps` | `student` → `User`, `course` → `Course` | `{ student, course }` (unique), `{ student, status }` |
+| `Progress` | `progresses` | `completedLessonIds` (`[ObjectId]`, deduplicated in `pre('validate')`), `uniqueCompletedLessons`, `totalLessonsSnapshot`, `progressPercentage` (0–100 capped), `lastCompletedAt`, `timestamps` | `student` → `User`, `course` → `Course`, `enrollment` → `Enrollment` | `{ student, course }` (unique), `enrollment` (unique) |
+| `Review` | `reviews` | `rating` (1–5), `comment` (max 1000), `timestamps` | `student` → `User`, `course` → `Course` | `{ student, course }` (unique), `{ course, createdAt: -1 }` |
 
 ---
 
 ## 4. Indexing & Query Optimization
-*Indexes and unique constraints will be documented alongside the Mongoose schemas in Phase 4 Task 2.*
+- Compound unique indexes on `Enrollment` (`{ student: 1, course: 1 }`), `Progress` (`{ student: 1, course: 1 }`, `{ enrollment: 1 }`), and `Review` (`{ student: 1, course: 1 }`) enforce business integrity at the database level.
+- `Course` includes `{ category: 1, level: 1, isPublished: 1 }`, `{ tags: 1 }`, and a text index on `title`, `description`, and `tags` to support Phase 6 catalog filtering/search and Phase 8 recommendation candidate queries.

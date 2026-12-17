@@ -1,7 +1,7 @@
 # Modules and Workflows
 
-> **Status:** Phase 2 Frontend & Phase 3 Backend Foundation Implemented (Domain Modules Pending Phase 4+)  
-> **Last Updated:** 2026-12-16
+> **Status:** Phase 2 Frontend, Phase 3 Backend Foundation & Phase 4 Database/Models Implemented (Auth & Feature APIs Pending Phase 5+)  
+> **Last Updated:** 2026-12-17
 
 ---
 
@@ -18,7 +18,9 @@
 | `ApiError` | `utils/ApiError.js` | Operational error class with `statusCode` and `code` | Implemented |
 | `healthController` | `controllers/healthController.js` | `GET /api/health` operational status & dynamic ISO timestamp | Implemented |
 | `apiRouter` / `healthRoutes` | `routes/index.js`, `routes/healthRoutes.js` | Centralized `/api` route mounting | Implemented |
-| Domain Modules | `models/`, `services/`, `controllers/`, `routes/` | Database, Auth, Courses, Enrollments, Recommendations, Progress | Pending Phase 4–9 |
+| `database` | `config/database.js` | Mongoose 8 connection, optional `DNS_SERVERS`, deduplication, graceful disconnect | Implemented |
+| `models` | `models/*.js`, `models/index.js` | `User`, `Category`, `Course`, `Enrollment`, `Progress`, `Review` Mongoose schemas | Implemented |
+| Feature Services & Routes | `services/`, `controllers/`, `routes/` | Auth, Courses, Enrollments, Recommendations, Progress | Pending Phase 5–9 |
 
 ---
 
