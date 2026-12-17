@@ -1,7 +1,7 @@
 # API Reference
 
-> **Status:** Phase 8 Complete — Recommendation Logic Implemented (Health + Auth + Courses + Enrollments + Recommendations)  
-> **Last Updated:** 2026-12-17
+> **Status:** Phase 9 Task 1 — Backend Progress Tracking API Implemented (Health + Auth + Courses + Categories + Enrollments + Recommendations + Progress)  
+> **Last Updated:** 2026-12-18
 
 ---
 
@@ -173,5 +173,24 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 - **Errors:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN` (instructor/admin), `404 USER_NOT_FOUND`
 - **Frontend Consumer:** `recommendationService.getRecommendations` (`RecommendationsPage` with `limit` selector, `AbortController`, expandable explainability, and cold-start notice).
 
+### Progress Tracking (`/api/progress`) — Phase 9 Task 1
+
+#### `GET /api/progress`
+- **Access:** Protected (`protect` + `authorize('student')`). Scoped strictly to `student: req.user.id`.
+- **Query Params:** `page?` (`1..1000`, default `1`), `limit?` (`1..50`, default `12`)
+- **Success (`200 OK`):** `{ "success": true, "message": "Progress summaries retrieved.", "data": { "progress": [...], "pagination": { "page", "limit", "totalItems", "totalPages", "hasNextPage", "hasPrevPage" } } }`
+- **Errors:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`
+
+#### `GET /api/progress/:courseId`
+- **Access:** Protected (`protect` + `authorize('student')`). Requires an existing `Enrollment` for `(req.user.id, courseId)`.
+- **Success (`200 OK`):** `{ "success": true, "message": "Course progress retrieved.", "data": { "progress": { "_id", "student", "course", "enrollment", "completedLessonIds", "uniqueCompletedLessons", "totalLessonsSnapshot", "progressPercentage", "lastCompletedAt" } } }` (returns a derived `0%` representation when enrolled with no completed lessons yet).
+- **Errors:** `400 VALIDATION_ERROR` (invalid `courseId`), `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 COURSE_NOT_FOUND`, `404 ENROLLMENT_NOT_FOUND`
+
+#### `POST /api/progress/:courseId/lessons/:lessonId/complete`
+- **Access:** Protected (`csrfProtection` + `protect` + `authorize('student')`). Rejects any unexpected request body fields (`400 VALIDATION_ERROR`).
+- **Behavior:** Requires an existing non-dropped `Enrollment` (`404 ENROLLMENT_NOT_FOUND` / `409 ENROLLMENT_DROPPED`) and verifies `lessonId` belongs to `Course.lessons` (`404 LESSON_NOT_FOUND`). Atomically upserts `Progress` via `$addToSet`, recalculates `(uniqueCompletedLessons / totalLessons) × 100` (capped at `100`, `0` for zero-lesson courses), and synchronizes `Enrollment.progressPercentage`, `Enrollment.lastAccessedAt`, and `Enrollment.status = 'completed'` + `completedAt` at `100%`. Idempotent on repeated completion (`alreadyCompleted: true`).
+- **Success (`200 OK`):** `{ "success": true, "message": "Lesson marked as completed." | "Lesson was already marked as completed.", "data": { "alreadyCompleted": Boolean, "progress": { ... } } }`
+- **Errors:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN` (non-student or CSRF), `404 COURSE_NOT_FOUND`, `404 ENROLLMENT_NOT_FOUND`, `404 LESSON_NOT_FOUND`, `409 ENROLLMENT_DROPPED`
+
 ### Future Endpoint Groups (Not Implemented Yet)
-- **Progress Tracking:** Planned for Phase 9
+- **Reviews & Admin Analytics:** Planned for Phase 10+

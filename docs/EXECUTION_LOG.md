@@ -1,11 +1,16 @@
 # Execution Log
 
 > **Status:** Active  
-> **Last Updated:** 2026-12-17
+> **Last Updated:** 2026-12-18
 
 ---
 
 ## Log Entries
+
+### [2026-12-18] — Phase 9 Task 1: Backend Progress Tracking API and Business Logic
+- **Phase:** Phase 9 — Task 1
+- **Summary:** Implemented student-only Progress Tracking backend (`server/validators/progressValidator.js`, `server/services/progressService.js`, `server/controllers/progressController.js`, `server/routes/progressRoutes.js`, mounted at `/api/progress` in `server/routes/index.js`). Supports `GET /api/progress`, `GET /api/progress/:courseId`, and CSRF-protected `POST /api/progress/:courseId/lessons/:lessonId/complete`. Enforces `protect` + `authorize('student')`, derives identity strictly from `req.user.id`, requires non-dropped enrollment and valid course lesson membership, computes `(uniqueCompletedLessons / totalLessons) * 100` (capped at `100`, `0` for zero-lesson courses), uses atomic `$addToSet` upserts with `11000` duplicate-key recovery, treats duplicate completions idempotently, and synchronizes `Enrollment.progressPercentage`, `lastAccessedAt`, and `status: 'completed'` + `completedAt` at `100%`. Added `server/tests/progress.test.js` (`14` tests).
+- **Validation:** `npm --prefix server test -- tests/progress.test.js` passed (`1/1` suite, `14/14` tests); `npm run test:server` (outside sandbox) passed (`14/14` suites, `126/126` tests in `5.736s`).
 
 ### [2026-12-17] — Phase 8 Task 5: Comprehensive Integration Testing, Final Audit & Formal Closure
 - **Phase:** Phase 8 — Task 5 (Final Audit & Formal Closure)

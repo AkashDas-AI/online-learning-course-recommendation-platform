@@ -1,7 +1,7 @@
 # Debugging and Known Issues
 
 > **Status:** Active  
-> **Last Updated:** 2026-12-17
+> **Last Updated:** 2026-12-18
 
 ---
 
@@ -10,7 +10,7 @@
 
 | ISSUE-001 | Windows Shell / Workspace Path | Workspace folder name contains `&` (`Online Learning & Course Recommendation Platform`), causing `cmd.exe /d /s /c` and `node_modules/.bin/*.cmd` shims (`npx`, `npm rebuild`, default `.bin` scripts) to split the path at `&`. | Low (Mitigated) | Package scripts in `client/package.json` and `server/package.json` now invoke `node ./node_modules/...` directly; for ad-hoc CLI tools, invoke `node` directly from PowerShell rather than `.cmd` shims. |
 | LIMIT-001 | Frontend Remaining Mock Views | `HomePage`, `CoursesPage`, `CourseDetailsPage`, `ManageCoursesPage`, `ManageCourseFormPage`, `MyCoursesPage`, `RecommendationsPage`, and `DashboardPage` now use live backend APIs (with honest Phase 9 progress placeholders on `DashboardPage`), while `ProgressPage` and `AdminDashboardPage` still use static frontend mock data (`client/src/constants/mockData.js`). | Expected (Phases 9–10 Scope) | Remaining views will be migrated to live APIs in Phases 9–10. |
-| LIMIT-002 | Pending Phase 9–10 Backend Scope | `GET /api/health`, `/api/auth`, `/api/courses`, `/api/categories`, `/api/enrollments`, and `/api/recommendations` are implemented; Progress tracking APIs (Phase 9) and Admin analytics APIs (Phase 10) remain deferred. (MongoDB Atlas live connection to `online_learning_platform` is verified.) | Expected (Phases 9–10 Scope) | Remaining feature endpoints will be added in Phases 9–10. |
+| LIMIT-002 | Pending Phase 9–10 Backend Scope | `GET /api/health`, `/api/auth`, `/api/courses`, `/api/categories`, `/api/enrollments`, `/api/recommendations`, and `/api/progress` are implemented; Admin analytics & review APIs (Phase 10+) remain deferred. (MongoDB Atlas live connection to `online_learning_platform` is verified.) | Expected (Phase 10+ Scope) | Remaining feature endpoints will be added in Phase 10+. |
 | LIMIT-003 | Single-Instance Login Throttle | `server/middleware/loginThrottle.js` stores failed-login counters in-memory (`Map`), which is suitable for single-instance deployment only; multi-instance production requires a shared store such as Redis. | Deployment Constraint | Provision Redis-backed store before horizontal scaling. |
 | LIMIT-004 | Terms & Privacy Policy Text | Registration enforces explicit `acceptedTerms` consent and stores `termsAcceptedAt` + `policyVersion`, but legal policy text/pages are not yet authored. | Content Pending | Add finalized Terms of Service and Privacy Policy documents before public launch. |
 | LIMIT-005 | Production Cookie & Email Follow-Ups | Cross-origin Vercel/Render HTTPS cookie behavior (`SameSite=None; Secure=true`) and email-provider setup for verification/password recovery are not yet tested in production deployment. | Deployment / Deferred | Verify in Phase 12 deployment and configure email provider before adding recovery flows. |
@@ -18,6 +18,7 @@
 | LIMIT-007 | Static Catalog Category Slugs & Manual Category ID Input | Previously required static `CATALOG_CATEGORIES` and manual Category `ObjectId` entry. | Resolved (Data Readiness Task 2) | `GET /api/categories`, `CoursesPage.jsx` live tabs, and `ManageCourseFormPage.jsx` dropdown now load active categories from MongoDB. |
 | LIMIT-008 | Client-Side Course Enrollment Lookup Pagination | `enrollmentService.findEnrollmentForCourse` scans `GET /api/enrollments` pages (`limit: 50`, bounded to `MAX_LOOKUP_PAGES = 20` with `AbortSignal` checks) to detect existing enrollment for a course because no course-filtered lookup endpoint exists yet. | Low (Mitigated, Phase 7 Task 4) | Acceptable for current academic/portfolio scale; add optional `courseId` filter on `GET /api/enrollments` later if catalog/enrollment volume grows significantly. |
 | LIMIT-009 | Recommendation Scope & Profile Preferences | Backend engine, `GET /api/recommendations` (bounded `limit` `1..50`, no pagination), and `RecommendationsPage` integration are complete; `User.js` persists `skillLevel`, `interests`, and `preferredCategories` (no `learningGoals` field), and no frontend profile-editing UI exists yet to update preferences after registration. | Expected (Phase 8 Scope) | Profile preference editing can be added in Phase 10 UI polish if desired. |
+| LIMIT-010 | Non-Transactional Progress & Enrollment Synchronization | `completeLessonService` updates `Progress` via atomic `$addToSet` upsert and then synchronizes `Enrollment` in a separate write rather than a multi-document MongoDB transaction so the service works in both Atlas replica sets and standalone/mocked environments. In an extreme mid-request process crash between the two writes, `Enrollment.progressPercentage` could lag until the next completion or reconciliation. | Low (Mitigated, Phase 9 Task 1) | Acceptable for current academic/portfolio scale; wrap both writes in a Mongoose `ClientSession` transaction if strict multi-document atomicity is required in replica-set production. |
 
 ---
 

@@ -1,7 +1,7 @@
 # Modules and Workflows
 
-> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module, Phase 7 Enrollment Module & Phase 8 Recommendation Logic Complete (Phase 9 Pending)  
-> **Last Updated:** 2026-12-17
+> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module, Phase 7 Enrollment Module, Phase 8 Recommendation Logic & Phase 9 Task 1 Backend Progress Tracking Complete  
+> **Last Updated:** 2026-12-18
 
 ---
 
@@ -28,7 +28,8 @@
 | `courseService`, `courseController`, `courseRoutes`, `courseValidator` | `services/courseService.js`, `controllers/courseController.js`, `routes/courseRoutes.js`, `validators/courseValidator.js` | Public published-course browsing/search/pagination & RBAC/ownership-enforced course management | Implemented (Phase 6 Task 1) |
 | `enrollmentService`, `enrollmentController`, `enrollmentRoutes`, `enrollmentValidator` | `services/enrollmentService.js`, `controllers/enrollmentController.js`, `routes/enrollmentRoutes.js`, `validators/enrollmentValidator.js` | Student-only enrollment creation, list/detail retrieval, duplicate-key (`11000`) & ownership enforcement | Implemented (Phase 7 Task 1) |
 | `recommendationService`, `recommendationController`, `recommendationRoutes`, `recommendationValidator` | `services/recommendationService.js`, `controllers/recommendationController.js`, `routes/recommendationRoutes.js`, `validators/recommendationValidator.js` | Weighted personalized scoring (`R = 0.40I + 0.25S + 0.20C + 0.15T`), cold-start fallback, explainability, and student-only `GET /api/recommendations` | Implemented (Phase 8 Tasks 1–2) |
-| Feature Services & Routes | `services/`, `controllers/`, `routes/` | Progress (Phase 9) | Pending |
+| `progressService`, `progressController`, `progressRoutes`, `progressValidator` | `services/progressService.js`, `controllers/progressController.js`, `routes/progressRoutes.js`, `validators/progressValidator.js` | Student-only lesson completion, atomic `$addToSet` progress calculation, and `Enrollment` completion synchronization | Implemented (Phase 9 Task 1) |
+| Feature Services & Routes | `services/`, `controllers/`, `routes/` | Reviews & Admin Analytics (Phase 10+) | Pending |
 
 ---
 

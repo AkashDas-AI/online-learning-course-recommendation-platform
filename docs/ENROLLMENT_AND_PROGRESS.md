@@ -1,7 +1,7 @@
 # Enrollment and Progress Tracking
 
-> **Status:** Phase 7 Complete — Enrollment Module Implemented (Phase 9 Progress Tracking Pending)  
-> **Last Updated:** 2026-12-17
+> **Status:** Phase 9 Task 1 — Backend Progress Tracking API Implemented (Frontend Progress Integration Pending Task 2)  
+> **Last Updated:** 2026-12-18
 
 ---
 
@@ -19,15 +19,25 @@
 
 ---
 
-## 2. Progress Tracking System
-*How lesson/module completions are recorded, how overall course completion percentage is computed, and how progress updates propagate to the UI and database will be documented here.*
+## 2. Progress Tracking System (Phase 9 Task 1 Implemented)
+- **Endpoints (`server/routes/progressRoutes.js`):**
+  - `GET /api/progress` — paginated progress summaries for `req.user.id`.
+  - `GET /api/progress/:courseId` — course progress for an enrolled student (derived `0%` view when no `Progress` record exists yet).
+  - `POST /api/progress/:courseId/lessons/:lessonId/complete` — idempotent, CSRF-protected lesson completion.
+- **Authorization & Ownership:** Strictly `protect` + `authorize('student')`; student identity always comes from `req.user.id`; requires an existing non-dropped `Enrollment` (`404 ENROLLMENT_NOT_FOUND` / `409 ENROLLMENT_DROPPED`) and verifies `lessonId` exists in `Course.lessons` (`404 LESSON_NOT_FOUND`).
+- **Concurrency & Consistency Strategy:** Uses atomic `$addToSet` upsert on `Progress` (`{ student, course }`) with MongoDB `11000` duplicate-key recovery, filters `completedLessonIds` against authoritative `Course.lessons`, and immediately synchronizes `Enrollment` (`progressPercentage`, `lastAccessedAt`, and `status: 'completed'` + `completedAt` when reaching `100%`). Multi-document MongoDB transactions are not required/assumed so the service works identically across Atlas replica sets and standalone/mocked environments (`LIMIT-010`).
 
 ### Progress Calculation Formula
 ```text
-Course Progress (%) = TBD
+Course Progress (%) = totalLessons > 0
+  ? min(100, max(0, round((uniqueCompletedLessons / totalLessons) * 100)))
+  : 0
 ```
 
 ---
 
 ## 3. State Transitions & Edge Cases
+- Reaching `100%` transitions an `active` enrollment to `completed` and sets `completedAt`.
+- Repeated completion of the same lesson is idempotent (`alreadyCompleted: true`) and never inflates `uniqueCompletedLessons` or `progressPercentage`.
+- Existing `completed` or `dropped` enrollments are never silently downgraded if course lessons change later.
 *Handling of course content updates after enrollment, idempotent lesson completion requests, and certificate/completion triggers will be documented here.*
