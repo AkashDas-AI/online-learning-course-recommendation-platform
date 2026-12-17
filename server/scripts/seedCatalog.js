@@ -7,6 +7,11 @@ import User from '../models/User.js';
 
 const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
 export const DEFAULT_SEED_INSTRUCTOR_EMAIL = 'instructor.test@example.com';
+export const SEED_SUMMARY_START = '__SEED_SUMMARY_JSON_START__';
+export const SEED_SUMMARY_END = '__SEED_SUMMARY_JSON_END__';
+
+export const formatSeedSummaryOutput = (result) =>
+  `${SEED_SUMMARY_START}\n${JSON.stringify(result, null, 2)}\n${SEED_SUMMARY_END}`;
 
 export const SEED_CATEGORIES = [
   {
@@ -387,7 +392,7 @@ const runCli = async () => {
   try {
     const { instructorEmail, confirm } = parseSeedCliArgs(process.argv.slice(2));
     const result = await seedCatalog({ instructorEmail, confirm });
-    console.log(JSON.stringify(result, null, 2));
+    console.log(formatSeedSummaryOutput(result));
     process.exitCode = 0;
   } catch (error) {
     console.error(`Catalog seed failed: ${error.message}`);

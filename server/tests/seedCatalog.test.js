@@ -4,6 +4,9 @@ import {
   DEFAULT_SEED_INSTRUCTOR_EMAIL,
   SEED_CATEGORIES,
   SEED_COURSES,
+  SEED_SUMMARY_END,
+  SEED_SUMMARY_START,
+  formatSeedSummaryOutput,
   parseSeedCliArgs,
   seedCatalog,
 } from '../scripts/seedCatalog.js';
@@ -218,5 +221,25 @@ describe('Catalog Seed Utility (server/scripts/seedCatalog.js)', () => {
       reason: 'already exists (draft preserved)',
     });
     expect(deps.courseModel.create).toHaveBeenCalledTimes(4);
+  });
+
+  it('formats delimited JSON summary output distinguishable from MongoDB connection logs', () => {
+    const sampleResult = {
+      instructor: { id: 'inst-1', email: DEFAULT_SEED_INSTRUCTOR_EMAIL },
+      categoriesEnsured: [{ slug: 'web-development', id: 'cat-1' }],
+      insertedCourses: [],
+      skippedCourses: [{ slug: 'full-stack-mern-engineering', id: 'c-1', reason: 'already exists (published)' }],
+    };
+
+    const formatted = formatSeedSummaryOutput(sampleResult);
+    expect(formatted.startsWith(`${SEED_SUMMARY_START}\n`)).toBe(true);
+    expect(formatted.endsWith(`\n${SEED_SUMMARY_END}`)).toBe(true);
+
+    const mixedStdout = `MongoDB connection established.\n${formatted}\nMongoDB connection closed.`;
+    const match = mixedStdout.match(
+      new RegExp(`${SEED_SUMMARY_START}\\s*([\\s\\S]*?)\\s*${SEED_SUMMARY_END}`)
+    );
+    expect(match).not.toBeNull();
+    expect(JSON.parse(match[1])).toEqual(sampleResult);
   });
 });
