@@ -6,7 +6,8 @@
 ---
 
 ## 1. Database Engine & ODM
-- **Database System:** MongoDB Atlas (via `MONGODB_URI`)
+- **Database System:** MongoDB Atlas (intended database: `online_learning_platform`, configured via `MONGODB_URI` in untracked `server/.env`)
+- **Live Connection Status:** Local `server/.env` prepared with empty `MONGODB_URI=`; live Atlas connection verification is pending user credential entry.
 - **ODM:** Mongoose (`8.24.15`)
 - **Configuration Module:** `server/config/database.js`
 - **Connection Strategy:**

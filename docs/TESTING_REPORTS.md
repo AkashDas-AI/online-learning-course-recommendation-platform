@@ -35,6 +35,8 @@
 | 2026-12-16 | Phase 4 | Database & Startup Lifecycle Suite (Antigravity Automated) | `npm run test:server` (Jest + Supertest) | Passed | 2 suites (`apiFoundation.test.js`, `database.test.js`), 15/15 tests passed in 1.594s (mocked Mongoose client; no live Atlas required) |
 | 2026-12-16 | Phase 4 | Env URI Validation Checks | `node -e "import('./server/config/env.js')..."` | Passed | Confirmed malformed `MONGODB_URI` rejected without credential leakage and `test` mode allows unset `MONGODB_URI` |
 
+| 2026-12-17 | Phase 4 | Env File Protection & Loader | `git check-ignore -v server/.env`, `git ls-files server/.env.example`, `npm run test:server` | Passed | `server/.env` ignored (`.gitignore:5:.env`), `server/.env.example` tracked, `2` suites / `15/15` tests passed |
+
 ### Checks Not Performed (Deferred to Later Phases)
 - Postman collection / screenshot verification (not used for Phase 3 functional testing)
 - MongoDB Atlas connectivity & schema validation (Phase 4)

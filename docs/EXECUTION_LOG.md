@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 4: Local Environment Setup for MongoDB Atlas
+- **Phase:** Phase 4 — MongoDB Connection (Environment Configuration)
+- **Summary:** Created untracked `server/.env` (with empty `MONGODB_URI=` for user-controlled Atlas credentials), updated `server/.env.example` with target database `online_learning_platform`, and updated `server/config/env.js` to resolve `server/.env` explicitly when `NODE_ENV !== 'test'`.
+- **Validation:** Verified `server/.env` is ignored by `.gitignore`, `server/.env.example` is tracked, `node --check server/config/env.js` passed, and `npm run test:server` passed (`2` suites, `15/15` tests).
+
 ### [2026-12-16] — Phase 4 Task 1: MongoDB Database Connection Foundation
 - **Phase:** Phase 4 — MongoDB Connection (Task 1)
 - **Summary:** Integrated `MONGODB_URI` and MongoDB timeout validation into `server/config/env.js` and `server/.env.example`, created `server/config/database.js` (`connectDatabase`, `disconnectDatabase`, `getDatabaseState` using Mongoose 8), and updated `server/server.js` (`startServer`, `createShutdownHandler`) so MongoDB connects before HTTP listening starts and disconnects cleanly on `SIGINT`/`SIGTERM`. Added automated Jest unit tests in `server/tests/database.test.js`.
