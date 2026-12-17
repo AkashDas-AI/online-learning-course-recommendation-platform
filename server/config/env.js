@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { isIP } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 
@@ -89,6 +90,32 @@ const parseMongoUri = (rawValue, nodeEnv) => {
   return value;
 };
 
+export const parseDnsServers = (rawValue) => {
+  if (rawValue === undefined || rawValue === null) {
+    return Object.freeze([]);
+  }
+
+  const trimmed = String(rawValue).trim();
+  if (!trimmed) {
+    return Object.freeze([]);
+  }
+
+  const entries = trimmed
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+
+  for (const entry of entries) {
+    if (isIP(entry) === 0) {
+      throw new Error(
+        `Invalid DNS_SERVERS entry "${entry}". Expected valid IPv4 or IPv6 addresses.`
+      );
+    }
+  }
+
+  return Object.freeze(entries);
+};
+
 const nodeEnv = parseNodeEnv(process.env.NODE_ENV);
 const port = parsePort(process.env.PORT);
 const clientOrigins = parseClientOrigins(process.env.CLIENT_URL, nodeEnv);
@@ -113,6 +140,7 @@ const mongoSocketTimeoutMs = parsePositiveInt(
   45000,
   'MONGODB_SOCKET_TIMEOUT_MS'
 );
+const dnsServers = parseDnsServers(process.env.DNS_SERVERS);
 
 export const env = Object.freeze({
   nodeEnv,
@@ -123,6 +151,7 @@ export const env = Object.freeze({
   mongodbUri,
   mongoServerSelectionTimeoutMs,
   mongoSocketTimeoutMs,
+  dnsServers,
   isProduction: nodeEnv === 'production',
   isDevelopment: nodeEnv === 'development',
   isTest: nodeEnv === 'test',

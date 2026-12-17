@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 import env from './env.js';
 
@@ -42,9 +43,19 @@ export const getDatabaseState = (dbClient = mongoose) => {
   };
 };
 
+export const applyDnsServers = (
+  servers = env.dnsServers,
+  dnsClient = dns
+) => {
+  if (Array.isArray(servers) && servers.length > 0) {
+    dnsClient.setServers([...servers]);
+  }
+};
+
 export const connectDatabase = async (
   uri = env.mongodbUri,
-  dbClient = mongoose
+  dbClient = mongoose,
+  dnsClient = dns
 ) => {
   if (dbClient.connection.readyState === 1) {
     return dbClient.connection;
@@ -63,6 +74,7 @@ export const connectDatabase = async (
     );
   }
 
+  applyDnsServers(env.dnsServers, dnsClient);
   registerConnectionEvents(dbClient.connection);
 
   const pending = dbClient
