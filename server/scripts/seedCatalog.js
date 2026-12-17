@@ -6,6 +6,7 @@ import Course from '../models/Course.js';
 import User from '../models/User.js';
 
 const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
+export const DEFAULT_SEED_INSTRUCTOR_EMAIL = 'instructor.test@example.com';
 
 export const SEED_CATEGORIES = [
   {
@@ -246,52 +247,33 @@ export const resolveSeedInstructor = async ({
     typeof instructorEmail === 'string'
       ? instructorEmail.trim().toLowerCase()
       : '';
+  const targetEmail = trimmedEmail || DEFAULT_SEED_INSTRUCTOR_EMAIL;
 
-  if (trimmedEmail) {
-    if (!EMAIL_REGEX.test(trimmedEmail)) {
-      throw new Error('Please provide a valid instructor email address.');
-    }
-
-    const user = await userModel
-      .findOne({ email: trimmedEmail })
-      .select('_id name email role isActive');
-
-    if (!user) {
-      throw new Error(
-        `No user found with email "${trimmedEmail}". Register and promote an instructor account first.`
-      );
-    }
-    if (user.role !== 'instructor') {
-      throw new Error(
-        `Account "${trimmedEmail}" has role "${user.role}" instead of "instructor". Refusing to modify user roles.`
-      );
-    }
-    if (user.isActive === false) {
-      throw new Error(
-        `Instructor account "${trimmedEmail}" is inactive and cannot own seeded courses.`
-      );
-    }
-
-    return user;
+  if (!EMAIL_REGEX.test(targetEmail)) {
+    throw new Error('Please provide a valid instructor email address.');
   }
 
-  const instructors = await userModel
-    .find({ role: 'instructor', isActive: { $ne: false } })
+  const user = await userModel
+    .findOne({ email: targetEmail })
     .select('_id name email role isActive');
 
-  if (!Array.isArray(instructors) || instructors.length === 0) {
+  if (!user) {
     throw new Error(
-      'No active instructor account found. Register an account and promote it via "npm --prefix server run promote:instructor -- --email=<email> --confirm", then re-run the seeder.'
+      `Preferred instructor account "${targetEmail}" was not found. Register and promote it first, or pass --instructor-email=<email>.`
+    );
+  }
+  if (user.role !== 'instructor') {
+    throw new Error(
+      `Account "${targetEmail}" has role "${user.role}" instead of "instructor". Refusing to modify user roles.`
+    );
+  }
+  if (user.isActive === false) {
+    throw new Error(
+      `Instructor account "${targetEmail}" is inactive and cannot own seeded courses.`
     );
   }
 
-  if (instructors.length > 1) {
-    throw new Error(
-      `Multiple active instructor accounts found (${instructors.length}). Please specify one explicitly using --instructor-email=<email>.`
-    );
-  }
-
-  return instructors[0];
+  return user;
 };
 
 export const seedCatalog = async ({

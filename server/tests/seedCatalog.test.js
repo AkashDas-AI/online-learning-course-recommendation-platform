@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import mongoose from 'mongoose';
 import {
+  DEFAULT_SEED_INSTRUCTOR_EMAIL,
   SEED_CATEGORIES,
   SEED_COURSES,
   parseSeedCliArgs,
@@ -10,8 +11,13 @@ import {
 const makeId = (tail) => new mongoose.Types.ObjectId(`65f0000000000000000000${tail}`);
 
 const createMockDeps = ({
-  instructors = [{ _id: makeId('01'), name: 'Inst', email: 'inst@example.com', role: 'instructor', isActive: true }],
-  singleUser = null,
+  singleUser = {
+    _id: makeId('01'),
+    name: 'Default Inst',
+    email: DEFAULT_SEED_INSTRUCTOR_EMAIL,
+    role: 'instructor',
+    isActive: true,
+  },
   existingCourseSlugs = new Map(),
 } = {}) => {
   const connectDb = jest.fn().mockResolvedValue(undefined);
@@ -44,9 +50,6 @@ const createMockDeps = ({
   const userModel = {
     findOne: jest.fn(() => ({
       select: jest.fn().mockResolvedValue(singleUser),
-    })),
-    find: jest.fn(() => ({
-      select: jest.fn().mockResolvedValue(instructors),
     })),
   };
 
@@ -124,42 +127,56 @@ describe('Catalog Seed Utility (server/scripts/seedCatalog.js)', () => {
     });
   });
 
-  it('supports explicit --instructor-email and rejects missing, non-instructor, or ambiguous instructors while always disconnecting', async () => {
+  it('selects default instructor.test@example.com, supports explicit override, and stops on missing/inactive/non-instructor accounts without fallback', async () => {
+    const defaultDeps = createMockDeps();
+    const defaultRes = await seedCatalog({
+      ...defaultDeps,
+      confirm: true,
+      nodeEnv: 'development',
+    });
+    expect(defaultDeps.userModel.findOne).toHaveBeenCalledWith({
+      email: DEFAULT_SEED_INSTRUCTOR_EMAIL,
+    });
+    expect(defaultRes.instructor.email).toBe(DEFAULT_SEED_INSTRUCTOR_EMAIL);
+    expect(defaultDeps.disconnectDb).toHaveBeenCalledTimes(1);
+
     const explicitInstructor = {
       _id: makeId('05'),
       name: 'Explicit Inst',
-      email: 'explicit@example.com',
+      email: 'instructor.test2@example.com',
       role: 'instructor',
       isActive: true,
     };
     const explicitDeps = createMockDeps({ singleUser: explicitInstructor });
     const okRes = await seedCatalog({
       ...explicitDeps,
-      instructorEmail: '  EXPLICIT@example.com ',
+      instructorEmail: '  INSTRUCTOR.TEST2@example.com ',
       confirm: true,
       nodeEnv: 'development',
     });
-    expect(okRes.instructor.email).toBe('explicit@example.com');
+    expect(okRes.instructor.email).toBe('instructor.test2@example.com');
     expect(explicitDeps.disconnectDb).toHaveBeenCalledTimes(1);
 
-    // No active instructor
-    const noInstDeps = createMockDeps({ instructors: [] });
+    // Missing preferred instructor -> stops, does not fall back
+    const missingDeps = createMockDeps({ singleUser: null });
     await expect(
-      seedCatalog({ ...noInstDeps, confirm: true, nodeEnv: 'development' })
-    ).rejects.toThrow(/No active instructor account found/i);
-    expect(noInstDeps.disconnectDb).toHaveBeenCalledTimes(1);
+      seedCatalog({ ...missingDeps, confirm: true, nodeEnv: 'development' })
+    ).rejects.toThrow(/Preferred instructor account "instructor\.test@example\.com" was not found/i);
+    expect(missingDeps.disconnectDb).toHaveBeenCalledTimes(1);
 
-    // Ambiguous multiple instructors
-    const multiInstDeps = createMockDeps({
-      instructors: [
-        { _id: makeId('01'), email: 'a@example.com', role: 'instructor' },
-        { _id: makeId('02'), email: 'b@example.com', role: 'instructor' },
-      ],
+    // Inactive preferred instructor -> stops
+    const inactiveDeps = createMockDeps({
+      singleUser: {
+        _id: makeId('01'),
+        email: DEFAULT_SEED_INSTRUCTOR_EMAIL,
+        role: 'instructor',
+        isActive: false,
+      },
     });
     await expect(
-      seedCatalog({ ...multiInstDeps, confirm: true, nodeEnv: 'development' })
-    ).rejects.toThrow(/Multiple active instructor accounts found/i);
-    expect(multiInstDeps.disconnectDb).toHaveBeenCalledTimes(1);
+      seedCatalog({ ...inactiveDeps, confirm: true, nodeEnv: 'development' })
+    ).rejects.toThrow(/is inactive/i);
+    expect(inactiveDeps.disconnectDb).toHaveBeenCalledTimes(1);
 
     // Non-instructor role refused
     const studentDeps = createMockDeps({

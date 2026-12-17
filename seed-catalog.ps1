@@ -66,15 +66,10 @@ try {
   Write-Host "`n[3/6] Instructor selection..." -ForegroundColor Yellow
 
   $selectedEmail = $InstructorEmail.Trim()
-  if (-not $selectedEmail) {
-    $promptEmail = Read-Host "  Enter instructor email (or press Enter to auto-select if exactly one exists)"
-    $selectedEmail = $promptEmail.Trim()
-  }
-
   if ($selectedEmail) {
-    Write-Host "  Using explicit instructor email: $selectedEmail" -ForegroundColor Cyan
+    Write-Host "  Using explicit instructor override: $selectedEmail" -ForegroundColor Cyan
   } else {
-    Write-Host "  Auto-selecting single active instructor account..." -ForegroundColor Cyan
+    Write-Host "  Using default preferred instructor: instructor.test@example.com" -ForegroundColor Cyan
   }
 
   # ------------------------------------------------------------
