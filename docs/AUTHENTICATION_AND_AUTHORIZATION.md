@@ -58,7 +58,7 @@ Implemented in `server/middleware/authMiddleware.js`:
 | `instructor` | Elevated role (non-public); permitted on `instructor` routes |
 | `admin` | Administrative role (non-public); permitted on `admin` routes |
 
-*Course Management Authorization (Phase 6 Task 1):* `/api/courses/manage`, `POST /api/courses`, `PATCH /api/courses/:id*`, and `DELETE /api/courses/:id` require `protect` + `authorize('instructor', 'admin')` (and `csrfProtection` on mutations). Instructors may only view/modify courses where `course.instructor === req.user.id`; admins may manage all courses. Public `GET /api/courses` and `GET /api/courses/:id` return published courses only.
+*Course Management Authorization (Phase 6 Task 1):* `/api/courses/manage`, `POST /api/courses`, `PATCH /api/courses/:id*`, and `DELETE /api/courses/:id` require `protect` + `authorize('instructor', 'admin')` (and `csrfProtection` on mutations). Instructors may only view/modify courses where `course.instructor === req.user.id`; admins may manage all courses. Public `GET /api/courses`, `GET /api/courses/:id`, and `GET /api/categories` are public read-only endpoints (returning published courses / active categories only).
 
 *Enrollment Authorization (Phase 7 Task 1):* `POST /api/enrollments`, `GET /api/enrollments`, and `GET /api/enrollments/:id` require `protect` + `authorize('student')` (plus `csrfProtection` on `POST`). Student identity is taken strictly from `req.user.id`, unexpected body fields are rejected, and individual enrollment retrieval enforces `{ _id, student: req.user.id }` ownership (`404 ENROLLMENT_NOT_FOUND` otherwise).
 

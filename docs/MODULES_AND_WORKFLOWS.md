@@ -24,6 +24,7 @@
 | `authService`, `authController`, `authRoutes`, `authValidator` | `services/authService.js`, `controllers/authController.js`, `routes/authRoutes.js`, `validators/authValidator.js` | Student registration, login, logout, and `GET /api/auth/me` with bcrypt + HTTP-only JWT cookies | Implemented (Tasks 1–2) |
 | `validateRequest`, `password`, `passwordPolicy`, `token`, `cookie`, `securityLogger` | `middleware/validateRequest.js`, `utils/*.js` | Request validation, bcrypt (12 rounds), 12-char password policy + blocklist, HS256 JWT (`tv`), cookies, redacted security logger | Implemented (Tasks 1–4) |
 | `csrfProtection`, `loginThrottleMiddleware`, `noStoreHeaders` | `middleware/csrfMiddleware.js`, `middleware/loginThrottle.js`, `middleware/cacheControl.js` | Double-submit CSRF protection, failed-login throttling (5/15m), `no-store` cache headers | Implemented (Task 4) |
+| `categoryService`, `categoryController`, `categoryRoutes` | `services/categoryService.js`, `controllers/categoryController.js`, `routes/categoryRoutes.js` | Public `GET /api/categories` aggregation returning active categories with `publishedCourseCount` | Implemented (Phase 8 Data Readiness Task 2) |
 | `courseService`, `courseController`, `courseRoutes`, `courseValidator` | `services/courseService.js`, `controllers/courseController.js`, `routes/courseRoutes.js`, `validators/courseValidator.js` | Public published-course browsing/search/pagination & RBAC/ownership-enforced course management | Implemented (Phase 6 Task 1) |
 | `enrollmentService`, `enrollmentController`, `enrollmentRoutes`, `enrollmentValidator` | `services/enrollmentService.js`, `controllers/enrollmentController.js`, `routes/enrollmentRoutes.js`, `validators/enrollmentValidator.js` | Student-only enrollment creation, list/detail retrieval, duplicate-key (`11000`) & ownership enforcement | Implemented (Phase 7 Task 1) |
 | `recommendationService`, `recommendationController`, `recommendationRoutes`, `recommendationValidator` | `services/recommendationService.js`, `controllers/recommendationController.js`, `routes/recommendationRoutes.js`, `validators/recommendationValidator.js` | Weighted personalized scoring (`R = 0.40I + 0.25S + 0.20C + 0.15T`), cold-start fallback, explainability, and student-only `GET /api/recommendations` | Implemented (Phase 8 Tasks 1–2) |
@@ -46,7 +47,7 @@
 | Page | Route | Data Source | Status |
 | :--- | :--- | :--- | :--- |
 | `HomePage` | `/` | Frontend mock data | Implemented (UI Preview) |
-| `CoursesPage` | `/courses` | Live `GET /api/courses` via `courseService` (debounced search, category/level/sort, pagination) | Implemented (Phase 6 Task 2) |
+| `CoursesPage` | `/courses` | Live `GET /api/courses` & `GET /api/categories` via `courseService` (debounced search, category/level/sort, pagination) | Implemented (Phase 6 Task 2 & Data Readiness Task 2) |
 | `CourseDetailsPage` | `/courses/:id` | Live `GET /api/courses/:id` + live student enrollment status & `POST /api/enrollments` | Implemented (Phase 6 Task 2 & Phase 7 Task 2) |
 | `LoginPage` | `/login` | Live `POST /api/auth/login` via `AuthContext` | Implemented (Phase 5) |
 | `RegisterPage` | `/register` | Live `POST /api/auth/register` via `AuthContext` | Implemented (Phase 5) |
@@ -55,7 +56,7 @@
 | `MyCoursesPage` | `/my-courses` | Live `GET /api/enrollments` via `enrollmentService` (status tabs, pagination, authoritative badges) | Implemented (Phase 7 Task 3) |
 | `ProgressPage` | `/progress` | Frontend mock data | Implemented (UI Preview) |
 | `ManageCoursesPage` | `/manage/courses` | Live `GET /api/courses/manage`, publish/unpublish, delete | Implemented (Phase 6 Task 3) |
-| `ManageCourseFormPage` | `/manage/courses/new`, `/manage/courses/:id/edit` | Live `POST /api/courses`, `GET /api/courses/manage/:id`, `PATCH /api/courses/:id` | Implemented (Phase 6 Task 3) |
+| `ManageCourseFormPage` | `/manage/courses/new`, `/manage/courses/:id/edit` | Live `POST /api/courses`, `GET /api/courses/manage/:id`, `PATCH /api/courses/:id`, & `GET /api/categories` dropdown | Implemented (Phase 6 Task 3 & Data Readiness Task 2) |
 | `AdminDashboardPage` | `/admin` | Frontend mock data | Implemented (UI Preview) |
 | `NotFoundPage` | `*` | Static 404 view | Implemented |
 

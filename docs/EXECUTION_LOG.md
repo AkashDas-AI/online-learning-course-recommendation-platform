@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 8 Data Readiness Remediation (Task 2): Public Categories API & Frontend Integration
+- **Phase:** Phase 8 — Data Readiness Remediation (Task 2)
+- **Summary:** Implemented public `GET /api/categories` (`server/services/categoryService.js`, `server/controllers/categoryController.js`, `server/routes/categoryRoutes.js`, mounted in `server/routes/index.js`) using a single `Category.aggregate` + correlated `Course` `$lookup` (`isPublished: true`) sorted by `name: 1`. Extended `client/src/services/courseService.js` with `getCategories({ signal })` and `normalizeCategory`, replaced static `CATALOG_CATEGORIES` in `CoursesPage.jsx` with live category tabs/counts + loading/error/retry/empty states, and replaced manual Category `ObjectId` input in `ManageCourseFormPage.jsx` with a live `<select>` dropdown. Added `server/tests/categories.test.js` and updated `courses.test.jsx` + `courseManagement.test.jsx`. (Seed script not executed.)
+- **Validation:** `node --check` passed on all 4 backend modules; `npm --prefix server test -- tests/categories.test.js` passed (`3/3` in `1.623s`); `npm run test:server` (outside sandbox) passed (`13` suites, `111/111` tests in `5.261s`); `npm run test:client` passed (`6` files, `41/41` tests in `8.09s`); `npm run build:client` passed (`145` modules in `2.68s`).
+
 ### [2026-12-17] — Phase 8 Data Readiness Remediation (Task 1): Catalog Seeder
 - **Phase:** Phase 8 — Data Readiness Remediation (Task 1)
 - **Summary:** Created root-level `seed-catalog.ps1` and `server/scripts/seedCatalog.js` (with `seed:catalog` script in `server/package.json`) to idempotently upsert 4 categories and insert 6 published courses, defaulting to active instructor `instructor.test@example.com` (stopping without fallback if missing/inactive, while retaining optional `--instructor-email` override; `NODE_ENV=development` and explicit confirmation required; existing courses and drafts preserved). Added `server/tests/seedCatalog.test.js`. (Not executed against MongoDB Atlas.)

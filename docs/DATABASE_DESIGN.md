@@ -52,6 +52,7 @@ All models use `mongoose.models.<Name> || mongoose.model(...)` to prevent model 
 - Compound unique indexes on `Enrollment` (`{ student: 1, course: 1 }`), `Progress` (`{ student: 1, course: 1 }`, `{ enrollment: 1 }`), and `Review` (`{ student: 1, course: 1 }`) enforce business integrity at the database level.
 - In Phase 7 Task 1, `enrollmentService` relies on `Enrollment`'s existing `{ student: 1, course: 1 }` unique index as the concurrency safeguard alongside an application-level pre-check, translating MongoDB `11000` duplicate-key errors into `409 ALREADY_ENROLLED`. No schema changes were made.
 - `Course` includes `{ category: 1, level: 1, isPublished: 1 }`, `{ tags: 1 }`, and a text index on `title`, `description`, and `tags` to support Phase 6 catalog filtering/search and Phase 8 recommendation candidate queries.
+- `categoryService.listPublicCategoriesService` uses a single correlated `$lookup` aggregation on `Category` (`isActive: true`, sorted by `name: 1`) joined with `Course` (`isPublished: true`) to compute `publishedCourseCount` without N+1 queries.
 
 ---
 

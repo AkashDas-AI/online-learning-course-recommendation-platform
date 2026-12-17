@@ -1,6 +1,6 @@
 # Testing Reports
 
-> **Status:** Phase 8 Data Readiness Task 1 Verified (Backend 108/108, Frontend 38/38)  
+> **Status:** Phase 8 Data Readiness Task 2 Verified (Backend 111/111, Frontend 41/41)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -70,6 +70,7 @@
 | 2026-12-17 | Phase 8 | Frontend Recommendations Integration (Task 3) | `npm run test:client` & `npm run build:client` | Passed | `6` test files (`+ recommendations.test.jsx` `5/5`), `38/38` tests passed in `9.41s` (`recommendationService`, ranking order, `<score>/100 Match`, expandable breakdown/reasons, cold-start, empty state, `401`/`403`/retry, stale-response guard, student-only RBAC); Vite build `145` modules (`29.85 kB` CSS & `351.71 kB` JS) in `4.24s` |
 | 2026-12-17 | Phase 8 | Formal Phase 8 Closure Audit (Antigravity) | `npm run test:server` (outside sandbox), `npm run test:client`, `npm run build:client` | Passed | Backend `11` suites / `103/103` tests passed (`6.468s`); Frontend `6` files / `38/38` tests passed (`13.51s`); Vite build `145` modules (`29.85 kB` CSS & `351.71 kB` JS) in `4.31s` |
 | 2026-12-17 | Phase 8 | Catalog Seeder Suite (Data Readiness Task 1) | `npm --prefix server test -- tests/seedCatalog.test.js` & `npm run test:server` (outside sandbox) | Passed | `seedCatalog.test.js` `5/5` passed in `1.226s` (CLI args, `NODE_ENV=development` + `--confirm` guards, 4 category upserts, 6 course inserts, default `instructor.test@example.com` + explicit override + missing/inactive/non-instructor failure without fallback, draft preservation, `finally` disconnect); PowerShell AST parse passed; full backend suite `12` suites / `108/108` tests passed in `5.345s` |
+| 2026-12-17 | Phase 8 | Public Categories API & Frontend Integration (Data Readiness Task 2) | `npm --prefix server test -- tests/categories.test.js`, `npm run test:server` (outside sandbox), `npm run test:client`, `npm run build:client` | Passed | Backend `categories.test.js` `3/3` passed (`1.623s`), full backend `13` suites / `111/111` passed (`5.261s`); Frontend `6` files / `41/41` passed (`8.09s`); Vite build `145` modules (`30.14 kB` CSS & `354.40 kB` JS) in `2.68s` |
 
 ### Checks Not Performed (Deferred to Later Phases)
 - Manual PowerShell verification of course creation (`POST /api/courses`), editing (`PATCH /api/courses/:id`), publishing (`PATCH /api/courses/:id/publish`), unpublishing (`PATCH /api/courses/:id/unpublish`), deletion (`DELETE /api/courses/:id`), `409` dependency blocking, and cross-instructor ownership denial remains unverified manually (a previous PowerShell manual run encountered `INVALID_CREDENTIALS` on an unconfirmed second instructor email; automated Jest/Supertest coverage is complete at `12/12` tests)

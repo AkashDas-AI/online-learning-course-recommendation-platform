@@ -99,6 +99,14 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 ### Common Middleware Error Responses
 - **Unauthorized (`401`):** `error.code = "UNAUTHORIZED"`
 - **Forbidden (`403`):** `error.code = "FORBIDDEN"` (authenticated user lacks required RBAC role)
+### Categories (`/api/categories`) — Phase 8 Data Readiness Task 2
+
+#### `GET /api/categories`
+- **Access:** Public (no authentication required). Read-only endpoint.
+- **Behavior:** Aggregates active categories (`isActive: true`) sorted by `name` ascending, with `publishedCourseCount` counting only `isPublished: true` courses (`0` when none exist; unpublished courses excluded).
+- **Success (`200 OK`):** `{ "success": true, "message": "Categories retrieved.", "data": { "categories": [{ "_id", "name", "slug", "description", "publishedCourseCount" }] } }`
+- **Frontend Consumer:** `courseService.getCategories` (`CoursesPage` filter tabs with real counts + `ManageCourseFormPage` category dropdown).
+
 ### Courses & Content (`/api/courses`)
 
 #### `GET /api/courses`
