@@ -141,6 +141,56 @@ describe('Student Enrollment Integration (Phase 7 Task 2)', () => {
         data: { code: 'ALREADY_ENROLLED' },
       });
     });
+
+    it('paginates findEnrollmentForCourse safely and respects AbortSignal', async () => {
+      const getSpy = vi
+        .spyOn(apiClient, 'get')
+        .mockResolvedValueOnce({
+          data: {
+            success: true,
+            data: {
+              enrollments: [{ _id: 'e1', course: 'other-course', status: 'active' }],
+              pagination: {
+                page: 1,
+                limit: 50,
+                totalItems: 51,
+                totalPages: 2,
+                hasNextPage: true,
+                hasPrevPage: false,
+              },
+            },
+          },
+        })
+        .mockResolvedValueOnce({
+          data: {
+            success: true,
+            data: {
+              enrollments: [{ _id: 'e51', course: 'target-course', status: 'active' }],
+              pagination: {
+                page: 2,
+                limit: 50,
+                totalItems: 51,
+                totalPages: 2,
+                hasNextPage: false,
+                hasPrevPage: true,
+              },
+            },
+          },
+        });
+
+      const match = await enrollmentService.findEnrollmentForCourse('target-course');
+      expect(getSpy).toHaveBeenCalledTimes(2);
+      expect(match?.id).toBe('e51');
+
+      const abortedController = new AbortController();
+      abortedController.abort();
+      const abortedResult = await enrollmentService.findEnrollmentForCourse(
+        'target-course',
+        abortedController.signal
+      );
+      expect(abortedResult).toBeNull();
+      expect(getSpy).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('CourseDetailsPage enrollment states', () => {

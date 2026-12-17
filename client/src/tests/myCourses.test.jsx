@@ -231,4 +231,70 @@ describe('MyCoursesPage Integration (Phase 7 Task 3)', () => {
     expect(screen.getByText('Student My Courses')).toBeTruthy();
     expect(screen.getAllByText('My Courses').length).toBeGreaterThan(0);
   });
+
+  it('prevents stale responses across rapid filter switches and renders Active/Completed empty states', async () => {
+    let resolveActive;
+    const activePromise = new Promise((resolve) => {
+      resolveActive = resolve;
+    });
+
+    const emptyPage = {
+      enrollments: [],
+      pagination: {
+        page: 1,
+        limit: 12,
+        totalItems: 0,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPrevPage: false,
+      },
+    };
+
+    vi.spyOn(enrollmentService, 'getMyEnrollments')
+      .mockResolvedValueOnce({
+        enrollments: [SAMPLE_ENROLLMENTS[0]],
+        pagination: { ...emptyPage.pagination, totalItems: 1 },
+      })
+      .mockImplementationOnce(() => activePromise) // slow Active request
+      .mockResolvedValueOnce({
+        enrollments: [SAMPLE_ENROLLMENTS[1]],
+        pagination: { ...emptyPage.pagination, totalItems: 1 },
+      }) // fast Completed request
+      .mockResolvedValueOnce(emptyPage) // Active empty
+      .mockResolvedValueOnce(emptyPage); // Completed empty
+
+    renderMyCourses();
+    await waitFor(() => {
+      expect(screen.getByText('Full-Stack MERN')).toBeTruthy();
+    });
+
+    // Switch to Active (slow), then immediately to Completed (fast)
+    fireEvent.click(screen.getByRole('tab', { name: 'Active' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Completed' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Database Design')).toBeTruthy();
+    });
+
+    // Resolve stale Active request late -> must NOT overwrite Completed result
+    resolveActive({
+      enrollments: [SAMPLE_ENROLLMENTS[0]],
+      pagination: { ...emptyPage.pagination, totalItems: 1 },
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Database Design')).toBeTruthy();
+    });
+    expect(screen.queryByText('Full-Stack MERN')).toBeNull();
+
+    // Verify Active & Completed empty state messages
+    fireEvent.click(screen.getByRole('tab', { name: 'Active' }));
+    await waitFor(() => {
+      expect(screen.getByText('No active enrollments')).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Completed' }));
+    await waitFor(() => {
+      expect(screen.getByText('No completed courses yet')).toBeTruthy();
+    });
+  });
 });
