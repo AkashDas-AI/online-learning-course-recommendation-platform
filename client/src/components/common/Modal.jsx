@@ -20,7 +20,7 @@ export function Modal({ isOpen, onClose, title, children, footer }) {
       aria-modal="true"
       aria-labelledby="modal-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-stone-200/80 bg-surface shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-stone-200/80 bg-surface shadow-xl">
         <div className="flex items-center justify-between border-b border-stone-200/80 px-5 py-4">
           <h2 id="modal-title" className="text-base font-semibold text-ink">
             {title}
@@ -36,7 +36,7 @@ export function Modal({ isOpen, onClose, title, children, footer }) {
         </div>
         <div className="px-5 py-4 text-sm text-slate-700">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-stone-200/80 px-5 py-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-stone-200/80 px-5 py-3">
             {footer}
           </div>
         )}

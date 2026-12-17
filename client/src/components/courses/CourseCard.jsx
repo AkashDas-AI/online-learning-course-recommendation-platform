@@ -35,7 +35,7 @@ export function CourseCard({ course, score }) {
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-          <span className="font-medium text-slate-700">{course.instructor}</span>
+          <span className="truncate font-medium text-slate-700">{course.instructor}</span>
           <span className="inline-flex items-center gap-1 font-medium text-amber-600">
             <StarIcon className="h-3.5 w-3.5" />
             {course.rating}
@@ -43,11 +43,11 @@ export function CourseCard({ course, score }) {
           </span>
         </div>
 
-        <h3 className="mt-2 line-clamp-2 text-base font-semibold text-slate-900">
+        <h3 className="mt-2 line-clamp-2 break-words text-base font-semibold text-slate-900">
           {course.title}
         </h3>
 
-        <p className="mt-2 line-clamp-2 text-sm text-slate-600">
+        <p className="mt-2 line-clamp-2 break-words text-sm text-slate-600">
           {course.description}
         </p>
 

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
@@ -29,6 +30,17 @@ const ADMIN_LINKS = [
 export function Sidebar({ isOpen, onClose }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onClose?.();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   const handleLogout = async () => {
     await logout();
@@ -171,7 +183,7 @@ export function Sidebar({ isOpen, onClose }) {
             onClick={onClose}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 bg-surface shadow-xl">
+          <aside className="relative z-10 w-64 max-w-[85vw] overflow-y-auto bg-surface shadow-xl">
             {navContent}
           </aside>
         </div>

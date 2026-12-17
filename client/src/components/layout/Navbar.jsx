@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
@@ -6,11 +6,26 @@ import { getInitials } from '../../utils/formatters';
 import { AcademicCapIcon, MenuIcon, XIcon } from '../common/Icons';
 import { Button } from '../common/Button';
 
-export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
+export function Navbar({
+  onToggleSidebar,
+  showSidebarToggle = false,
+  sidebarOpen = false,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
 
   const navLinks = [
     { label: 'Home', to: ROUTES.HOME },
@@ -53,6 +68,7 @@ export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
               onClick={onToggleSidebar}
               className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
               aria-label="Toggle dashboard sidebar"
+              aria-expanded={sidebarOpen}
             >
               <MenuIcon className="h-5 w-5" />
             </button>
@@ -79,7 +95,7 @@ export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
               to={item.to}
               end={item.to === ROUTES.HOME}
               className={({ isActive }) =>
-                `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                `whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-brand-50 text-brand-700'
                     : 'text-slate-600 hover:bg-surfaceMuted/70 hover:text-ink'
@@ -98,7 +114,7 @@ export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
                   {getInitials(user?.name)}
                 </span>
-                <span className="text-xs font-medium text-ink">
+                <span className="max-w-[120px] truncate text-xs font-medium text-ink">
                   {user?.name}
                 </span>
               </div>
@@ -133,13 +149,17 @@ export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
           className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-menu"
         >
           {mobileOpen ? <XIcon className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-stone-200/80 bg-surface px-4 py-3 md:hidden">
+        <div
+          id="mobile-nav-menu"
+          className="border-t border-stone-200/80 bg-surface px-4 py-3 md:hidden"
+        >
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             {navLinks.map((item) => (
               <NavLink
