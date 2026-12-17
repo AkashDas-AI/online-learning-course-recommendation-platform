@@ -1,6 +1,6 @@
 # Testing Reports
 
-> **Status:** Phase 7 Task 3 My Courses Integration Verified (Backend 88/88, Frontend 31/31)  
+> **Status:** Phase 7 Task 4 Integration & Testing Complete (Backend 88/88, Frontend 33/33)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -63,6 +63,7 @@
 | 2026-12-17 | Phase 7 | Backend Enrollment API Suite (Task 1) | `npm --prefix server test -- tests/enrollments.test.js` & `npm run test:server` (outside sandbox) | Passed | `enrollments.test.js` `14/14` passed (student-only RBAC, CSRF, published-course check, unexpected-field rejection, app + `11000` concurrency duplicate protection, ownership scoping, pagination, schema index/defaults); full backend suite `9` suites / `88/88` tests passed in `4.521s` |
 | 2026-12-17 | Phase 7 | Student Enrollment Frontend Integration (Task 2) | `npm run test:client`, `npm run build:client`, `npm run test:server` (outside sandbox) | Passed | Frontend `4` files (`auth.test.jsx` `8/8`, `enrollment.test.jsx` `5/5`, `courses.test.jsx` `8/8`, `courseManagement.test.jsx` `7/7`), `28/28` tests passed in `8.25s`; Vite build `142` modules (`29.38 kB` CSS & `340.80 kB` JS) in `2.53s`; Backend regression `9` suites / `88/88` tests passed in `4.775s` |
 | 2026-12-17 | Phase 7 | My Courses Frontend Integration (Task 3) | `npm run test:client`, `npm run build:client`, `npm run test:server` (outside sandbox) | Passed | Frontend `5` files (`+ myCourses.test.jsx` `3/3`), `31/31` tests passed in `7.87s` (authoritative `Active`/`Completed`/`Dropped` badges, defensive unavailable course, status filters + pagination, `401`/`403`/invalid-response/retry, student-only RBAC); Vite build `143` modules (`29.61 kB` CSS & `345.12 kB` JS) in `2.12s`; Backend regression `9` suites / `88/88` tests passed in `4.398s` |
+| 2026-12-17 | Phase 7 | Enrollment Integration & Comprehensive Testing (Task 4) | `npm run test:server` (outside sandbox), `npm run test:client`, `npm run build:client` | Passed | Added multi-page `findEnrollmentForCourse` + `AbortSignal` tests (`enrollment.test.jsx` `6/6`) and stale-response + `Active`/`Completed` empty-state tests (`myCourses.test.jsx` `4/4`). Backend `9` suites / `88/88` tests passed (`4.609s`); Frontend `5` files / `33/33` tests passed (`6.90s`); Vite build `143` modules (`29.61 kB` CSS & `345.19 kB` JS) in `2.41s` |
 
 ### Checks Not Performed (Deferred to Later Phases)
 - Manual PowerShell verification of course creation (`POST /api/courses`), editing (`PATCH /api/courses/:id`), publishing (`PATCH /api/courses/:id/publish`), unpublishing (`PATCH /api/courses/:id/unpublish`), deletion (`DELETE /api/courses/:id`), `409` dependency blocking, and cross-instructor ownership denial remains unverified manually (a previous PowerShell manual run encountered `INVALID_CREDENTIALS` on an unconfirmed second instructor email; automated Jest/Supertest coverage is complete at `12/12` tests)
