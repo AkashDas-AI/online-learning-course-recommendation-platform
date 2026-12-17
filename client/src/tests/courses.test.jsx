@@ -132,10 +132,61 @@ describe('Public Course Catalog Integration', () => {
         message: 'Catalog service unavailable.',
       });
     });
+
+    it('retrieves and normalizes active categories and rejects malformed responses', async () => {
+      const controller = new AbortController();
+      const getSpy = vi
+        .spyOn(apiClient, 'get')
+        .mockResolvedValueOnce({
+          data: {
+            success: true,
+            data: {
+              categories: [
+                {
+                  _id: 'cat-1',
+                  name: 'Web Development',
+                  slug: 'web-development',
+                  description: 'Web',
+                  publishedCourseCount: 2,
+                },
+              ],
+            },
+          },
+        })
+        .mockResolvedValueOnce({ data: { success: true, data: {} } });
+
+      const categories = await courseService.getCategories({
+        signal: controller.signal,
+      });
+      expect(getSpy).toHaveBeenCalledWith('/categories', {
+        signal: controller.signal,
+      });
+      expect(categories[0]).toMatchObject({
+        _id: 'cat-1',
+        name: 'Web Development',
+        slug: 'web-development',
+        publishedCourseCount: 2,
+      });
+
+      await expect(courseService.getCategories()).rejects.toThrow(
+        /unexpected categories response/i
+      );
+    });
   });
 
   describe('CoursesPage UI', () => {
+    const SAMPLE_CATEGORIES = [
+      {
+        _id: 'cat-web',
+        id: 'cat-web',
+        name: 'Web Development',
+        slug: 'web-development',
+        publishedCourseCount: 2,
+      },
+    ];
+
     it('renders loading state, courses, pagination, and handles filters and next page', async () => {
+      vi.spyOn(courseService, 'getCategories').mockResolvedValue(SAMPLE_CATEGORIES);
       const spy = vi
         .spyOn(courseService, 'getPublishedCourses')
         .mockResolvedValue({
@@ -211,6 +262,7 @@ describe('Public Course Catalog Integration', () => {
     });
 
     it('renders empty state with filter reset and error state with retry', async () => {
+      vi.spyOn(courseService, 'getCategories').mockResolvedValue(SAMPLE_CATEGORIES);
       const spy = vi
         .spyOn(courseService, 'getPublishedCourses')
         .mockRejectedValueOnce({ status: 500, message: 'Server unavailable.' })
@@ -244,6 +296,7 @@ describe('Public Course Catalog Integration', () => {
     });
 
     it('supports debounced search, category filtering, and pagination boundaries', async () => {
+      vi.spyOn(courseService, 'getCategories').mockResolvedValue(SAMPLE_CATEGORIES);
       const spy = vi
         .spyOn(courseService, 'getPublishedCourses')
         .mockImplementation(async ({ page = 1 } = {}) => ({
@@ -298,8 +351,10 @@ describe('Public Course Catalog Integration', () => {
       });
       expect(screen.getByRole('button', { name: 'Previous' }).disabled).toBe(true);
 
-      // Category filtering resets to page 1 and passes category slug
-      fireEvent.click(screen.getByRole('tab', { name: 'Web Development' }));
+      // Category filtering resets to page 1 and passes category slug (also displays real count)
+      const webTab = screen.getByRole('tab', { name: /Web Development/i });
+      expect(webTab.textContent).toContain('2');
+      fireEvent.click(webTab);
       await waitFor(() => {
         expect(spy).toHaveBeenLastCalledWith(
           expect.objectContaining({ category: 'web-development', page: 1 }),
@@ -317,6 +372,40 @@ describe('Public Course Catalog Integration', () => {
           expect.anything()
         );
       });
+    });
+
+    it('handles category loading error with retry and empty categories cleanly', async () => {
+      const catSpy = vi
+        .spyOn(courseService, 'getCategories')
+        .mockRejectedValueOnce({ status: 500, message: 'Categories failed.' })
+        .mockResolvedValueOnce([]);
+      vi.spyOn(courseService, 'getPublishedCourses').mockResolvedValue({
+        courses: [],
+        pagination: {
+          page: 1,
+          limit: 12,
+          totalItems: 0,
+          totalPages: 1,
+          hasNextPage: false,
+          hasPrevPage: false,
+        },
+      });
+
+      render(
+        <MemoryRouter>
+          <CoursesPage />
+        </MemoryRouter>
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Categories failed.')).toBeTruthy();
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Retry Categories' }));
+      await waitFor(() => {
+        expect(screen.getByText('No active categories available yet.')).toBeTruthy();
+      });
+      expect(catSpy).toHaveBeenCalledTimes(2);
     });
   });
 

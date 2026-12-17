@@ -281,6 +281,9 @@ describe('Instructor & Admin Course Management UI', () => {
   describe('ManageCourseFormPage create & edit', () => {
     it('validates required fields, manages lessons, prevents duplicate submissions, and creates a course', async () => {
       let resolveCreate;
+      vi.spyOn(courseService, 'getCategories').mockResolvedValue([
+        { _id: SAMPLE_CAT_ID, id: SAMPLE_CAT_ID, name: 'Backend Engineering', slug: 'backend-engineering' },
+      ]);
       const createSpy = vi.spyOn(courseService, 'createCourse').mockImplementation(
         () =>
           new Promise((resolve) => {
@@ -297,11 +300,16 @@ describe('Instructor & Admin Course Management UI', () => {
         [ROUTES.MANAGE_COURSE_NEW]
       );
 
+      // Wait for categories dropdown to populate
+      await waitFor(() => {
+        expect(screen.getByRole('option', { name: 'Backend Engineering' })).toBeTruthy();
+      });
+
       // Submit empty form -> client-side validation errors
       fireEvent.click(screen.getByRole('button', { name: 'Create Course' }));
       expect(screen.getByText('Course title is required.')).toBeTruthy();
       expect(screen.getByText('Course description is required.')).toBeTruthy();
-      expect(screen.getByText('Category ID is required.')).toBeTruthy();
+      expect(screen.getByText('Please select a category.')).toBeTruthy();
       expect(createSpy).not.toHaveBeenCalled();
 
       // Fill valid course fields
@@ -309,7 +317,7 @@ describe('Instructor & Admin Course Management UI', () => {
       fireEvent.change(screen.getByLabelText('Description'), {
         target: { value: 'Deep dive into scalable Node.js services and patterns.' },
       });
-      fireEvent.change(screen.getByLabelText('Category ID'), { target: { value: SAMPLE_CAT_ID } });
+      fireEvent.change(screen.getByLabelText('Category'), { target: { value: SAMPLE_CAT_ID } });
       fireEvent.change(screen.getByLabelText('Duration (hours)'), { target: { value: '14' } });
       fireEvent.change(screen.getByLabelText('Tags (comma-separated)'), { target: { value: 'node, api' } });
 
@@ -344,6 +352,9 @@ describe('Instructor & Admin Course Management UI', () => {
     });
 
     it('loads existing course for edit, displays API errors, and submits updated fields', async () => {
+      vi.spyOn(courseService, 'getCategories').mockResolvedValue([
+        { _id: SAMPLE_CAT_ID, id: SAMPLE_CAT_ID, name: 'Backend Engineering', slug: 'backend-engineering' },
+      ]);
       vi.spyOn(courseService, 'getManagedCourseById').mockResolvedValueOnce(SAMPLE_MANAGED_COURSE);
       const updateSpy = vi
         .spyOn(courseService, 'updateCourse')
@@ -361,6 +372,7 @@ describe('Instructor & Admin Course Management UI', () => {
       await waitFor(() => {
         expect(screen.getByDisplayValue('Express Security Patterns')).toBeTruthy();
       });
+      expect(screen.getByLabelText('Category').value).toBe(SAMPLE_CAT_ID);
 
       fireEvent.change(screen.getByLabelText('Title'), {
         target: { value: 'Updated Express Security' },
@@ -384,6 +396,34 @@ describe('Instructor & Admin Course Management UI', () => {
           ],
         })
       );
+    });
+
+    it('handles category loading, API error retry, and empty category list in ManageCourseFormPage', async () => {
+      const catSpy = vi
+        .spyOn(courseService, 'getCategories')
+        .mockRejectedValueOnce({ status: 500, message: 'Failed to load categories.' })
+        .mockResolvedValueOnce([]);
+
+      renderWithAuth(
+        <Routes>
+          <Route path={ROUTES.MANAGE_COURSE_NEW} element={<ManageCourseFormPage />} />
+        </Routes>,
+        {},
+        [ROUTES.MANAGE_COURSE_NEW]
+      );
+
+      expect(screen.getByRole('option', { name: 'Loading categories...' })).toBeTruthy();
+
+      await waitFor(() => {
+        expect(screen.getByText('Failed to load categories.')).toBeTruthy();
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+      await waitFor(() => {
+        expect(screen.getByText(/No active categories found/i)).toBeTruthy();
+      });
+      expect(screen.getByLabelText('Category').disabled).toBe(true);
+      expect(catSpy).toHaveBeenCalledTimes(2);
     });
   });
 
