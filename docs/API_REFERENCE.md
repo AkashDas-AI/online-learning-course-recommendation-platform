@@ -1,6 +1,6 @@
 # API Reference
 
-> **Status:** Phase 6 Complete — Course Management API & Frontend Integration Implemented (Health + Auth + Courses)  
+> **Status:** Phase 7 Task 1 Implemented (Health + Auth + Courses + Enrollments)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -136,7 +136,24 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 - **Dependency Policy:** Blocks hard deletion with `409 COURSE_HAS_DEPENDENCIES` if any `Enrollment` or `Progress` records reference the course (use `/unpublish` instead).
 - **Frontend Consumer:** `courseService.deleteCourse` (`ManageCoursesPage`, with permanent-deletion confirmation modal and explicit `409` dependency feedback).
 
+### Enrollments (`/api/enrollments`) — Phase 7 Task 1
+
+#### `POST /api/enrollments`
+- **Access:** Protected (`csrfProtection` + `protect` + `authorize('student')`). Assigns `student: req.user.id` and rejects unexpected/protected body fields (`400 VALIDATION_ERROR`).
+- **Body:** `{ "courseId": "<course ObjectId>" }`
+- **Behavior:** Requires an existing, published course (`404 COURSE_NOT_FOUND` otherwise) and prevents duplicate enrollments via pre-check + MongoDB `11000` unique index translation (`409 ALREADY_ENROLLED`).
+- **Success (`201 Created`):** `{ "success": true, "message": "Enrolled in course successfully.", "data": { "enrollment": { ... } } }`
+
+#### `GET /api/enrollments`
+- **Access:** Protected (`protect` + `authorize('student')`). Scoped strictly to `student: req.user.id`.
+- **Query Params:** `status?` (`active|completed|dropped`), `page?` (default `1`), `limit?` (1–50, default `12`)
+- **Success (`200 OK`):** `{ "success": true, "message": "Enrollments retrieved.", "data": { "enrollments": [...], "pagination": { "page", "limit", "totalItems", "totalPages", "hasNextPage", "hasPrevPage" } } }`
+- **Populated Course Fields:** `title`, `slug`, `description`, `level`, `durationHours`, `totalLessons`, `averageRating`, `reviewCount`, `isPublished`, `category`, `instructor` (never `lessons`).
+
+#### `GET /api/enrollments/:id`
+- **Access:** Protected (`protect` + `authorize('student')`). Queries `{ _id: req.params.id, student: req.user.id }` so other students' or nonexistent records return `404 ENROLLMENT_NOT_FOUND`.
+- **Errors:** `400 VALIDATION_ERROR` (invalid `ObjectId`), `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 ENROLLMENT_NOT_FOUND`
+
 ### Future Endpoint Groups (Not Implemented Yet)
-- **Enrollments:** Planned for Phase 7
 - **Recommendations:** Planned for Phase 8
 - **Progress Tracking:** Planned for Phase 9

@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 7 Task 1: Backend Enrollment API
+- **Phase:** Phase 7 — Enrollment Module (Task 1)
+- **Summary:** Implemented `server/validators/enrollmentValidator.js`, `server/services/enrollmentService.js`, `server/controllers/enrollmentController.js`, and `server/routes/enrollmentRoutes.js` (mounted at `/api/enrollments` in `server/routes/index.js`). Enforces `protect` + `authorize('student')`, `csrfProtection` on `POST`, published-course checks, unexpected-field rejection, application-level duplicate check + MongoDB `11000` concurrency error translation (`409 ALREADY_ENROLLED`), safe course field population (`SAFE_ENROLLMENT_COURSE_FIELDS`), and `{ _id, student }` ownership scoping. Added `server/tests/enrollments.test.js`.
+- **Validation:** `node --check` passed on all 5 enrollment/router modules; `npm --prefix server test -- tests/enrollments.test.js` passed (`14/14` tests); `npm run test:server` (outside sandbox) passed (`9` suites, `88/88` tests in `4.521s`).
+
 ### [2026-12-17] — Phase 6: Comprehensive Audit & Formal Closure Record
 - **Phase:** Phase 6 — Course Module (Tasks 1–3 Complete; Pending Architect Approval)
 - **Audit Scope:** Audited Task 1 (Backend Course API, RBAC, ownership, dependency checks, `promoteInstructor.js`), Task 2 (`courseService`, `CoursesPage`, `CourseDetailsPage`, `Pagination`), Task 3 (`ManageCoursesPage`, `ManageCourseFormPage`, `LessonEditor`, `ProtectedRoute`, `Sidebar`, `Navbar`), cross-phase contracts, all 12 `docs/` files, and Git history.
