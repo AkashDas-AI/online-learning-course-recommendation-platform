@@ -1,6 +1,6 @@
 # Online Learning and Course Recommendation Platform
 
-A full-stack MERN web application for online learning, structured course catalog management, student enrollment, lesson-level progress tracking, and deterministic personalized course recommendations. Built as an academic and portfolio engineering project by **Akash Das** (Phases 1 through 11 implemented and verified; Phase 12 repository preparation in progress).
+A full-stack MERN web application for online learning, structured course catalog management, student enrollment, lesson-level progress tracking, and deterministic personalized course recommendations. Built as an academic and portfolio engineering project by **Akash Das** (Phases 1 through 11 implemented and verified; public GitHub repository published with MIT license and verified GitHub Actions CI; production cloud deployment to Vercel and Render not yet completed, with `LIMIT-005` and the unperformed screen-reader check remaining disclosed).
 
 ![React 18](https://img.shields.io/badge/React-18.3-20232A?style=flat&logo=react&logoColor=61DAFB)
 ![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?style=flat&logo=vite&logoColor=white)
@@ -18,7 +18,7 @@ A full-stack MERN web application for online learning, structured course catalog
 ![Validation](https://img.shields.io/badge/Validation-Express_Validator-0F766E?style=flat)
 ![Backend Tests](https://img.shields.io/badge/Backend_Tests-Jest_%2B_Supertest_(Phase_11%3A_152)-C21325?style=flat&logo=jest&logoColor=white)
 ![Frontend Tests](https://img.shields.io/badge/Frontend_Tests-Vitest_%2B_RTL_(Phase_11%3A_89)-6E9F18?style=flat&logo=vitest&logoColor=white)
-![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 [![Backend CI](https://github.com/AkashDas-AI/online-learning-course-recommendation-platform/actions/workflows/backend-ci.yml/badge.svg?branch=main)](https://github.com/AkashDas-AI/online-learning-course-recommendation-platform/actions/workflows/backend-ci.yml)
 [![Frontend CI](https://github.com/AkashDas-AI/online-learning-course-recommendation-platform/actions/workflows/frontend-ci.yml/badge.svg?branch=main)](https://github.com/AkashDas-AI/online-learning-course-recommendation-platform/actions/workflows/frontend-ci.yml)
 
