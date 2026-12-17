@@ -117,6 +117,20 @@ describe('Public Course Catalog Integration', () => {
         courseService.getPublishedCourseById('missing')
       ).rejects.toMatchObject({ status: 404 });
     });
+
+    it('propagates API errors from getPublishedCourses', async () => {
+      vi.spyOn(apiClient, 'get').mockRejectedValueOnce({
+        status: 500,
+        message: 'Catalog service unavailable.',
+      });
+
+      await expect(
+        courseService.getPublishedCourses({ search: 'react', page: 1 })
+      ).rejects.toMatchObject({
+        status: 500,
+        message: 'Catalog service unavailable.',
+      });
+    });
   });
 
   describe('CoursesPage UI', () => {
@@ -227,6 +241,82 @@ describe('Public Course Catalog Integration', () => {
       });
       expect(spy).toHaveBeenCalledTimes(2);
     });
+
+    it('supports debounced search, category filtering, and pagination boundaries', async () => {
+      const spy = vi
+        .spyOn(courseService, 'getPublishedCourses')
+        .mockImplementation(async ({ page = 1 } = {}) => ({
+          courses: [
+            {
+              id: `c-${page}`,
+              title: `Catalog Course Page ${page}`,
+              description: 'Course description.',
+              category: 'Web Development',
+              categorySlug: 'web-development',
+              instructor: 'Ananya Sen',
+              level: 'Beginner',
+              tags: ['React'],
+              durationHours: 8,
+              totalLessons: 4,
+              rating: 4.7,
+              reviewCount: 15,
+            },
+          ],
+          pagination: {
+            page,
+            limit: 12,
+            totalItems: 20,
+            totalPages: 2,
+            hasNextPage: page < 2,
+            hasPrevPage: page > 1,
+          },
+        }));
+
+      render(
+        <MemoryRouter>
+          <CoursesPage />
+        </MemoryRouter>
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Catalog Course Page 1')).toBeTruthy();
+      });
+
+      // Navigate to last page and verify Next boundary is disabled
+      fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+      await waitFor(() => {
+        expect(screen.getByText('Catalog Course Page 2')).toBeTruthy();
+      });
+      expect(screen.getByRole('button', { name: 'Next' }).disabled).toBe(true);
+      expect(screen.getByRole('button', { name: 'Previous' }).disabled).toBe(false);
+
+      // Navigate back using Previous
+      fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
+      await waitFor(() => {
+        expect(screen.getByText('Catalog Course Page 1')).toBeTruthy();
+      });
+      expect(screen.getByRole('button', { name: 'Previous' }).disabled).toBe(true);
+
+      // Category filtering resets to page 1 and passes category slug
+      fireEvent.click(screen.getByRole('tab', { name: 'Web Development' }));
+      await waitFor(() => {
+        expect(spy).toHaveBeenLastCalledWith(
+          expect.objectContaining({ category: 'web-development', page: 1 }),
+          expect.anything()
+        );
+      });
+
+      // Debounced search triggers API call with trimmed search term and page 1
+      fireEvent.change(screen.getByLabelText('Search courses'), {
+        target: { value: 'React' },
+      });
+      await waitFor(() => {
+        expect(spy).toHaveBeenLastCalledWith(
+          expect.objectContaining({ search: 'React', page: 1 }),
+          expect.anything()
+        );
+      });
+    });
   });
 
   describe('CourseDetailsPage UI', () => {
@@ -284,6 +374,8 @@ describe('Public Course Catalog Integration', () => {
         </MemoryRouter>
       );
 
+      expect(screen.getByText('Loading course details...')).toBeTruthy();
+
       await waitFor(() => {
         expect(screen.getByRole('heading', { name: 'First Published Course' })).toBeTruthy();
       });
@@ -321,6 +413,57 @@ describe('Public Course Catalog Integration', () => {
       await waitFor(() => {
         expect(screen.getByText('Internal error.')).toBeTruthy();
       });
+    });
+
+    it('treats 400 malformed ID as not-found and recovers from API error on retry', async () => {
+      const spy = vi
+        .spyOn(courseService, 'getPublishedCourseById')
+        .mockRejectedValueOnce({ status: 400, message: 'Invalid course identifier.' })
+        .mockRejectedValueOnce({ status: 500, message: 'Temporary error.' })
+        .mockResolvedValueOnce({
+          id: 'course-ok',
+          title: 'Recovered Course',
+          description: 'Loaded after retry.',
+          category: 'Web Development',
+          categorySlug: 'web-development',
+          instructor: 'Instructor One',
+          level: 'Beginner',
+          tags: ['JS'],
+          durationHours: 4,
+          totalLessons: 0,
+          rating: 4.6,
+          reviewCount: 5,
+          lessons: [],
+        });
+
+      render(
+        <MemoryRouter initialEntries={['/courses/bad-id']}>
+          <Routes>
+            <Route path={ROUTES.COURSE_DETAILS} element={<CourseDetailsPage />} />
+          </Routes>
+        </MemoryRouter>
+      );
+      await waitFor(() => {
+        expect(screen.getByText('Course not found')).toBeTruthy();
+      });
+
+      cleanup();
+      render(
+        <MemoryRouter initialEntries={['/courses/course-ok']}>
+          <Routes>
+            <Route path={ROUTES.COURSE_DETAILS} element={<CourseDetailsPage />} />
+          </Routes>
+        </MemoryRouter>
+      );
+      await waitFor(() => {
+        expect(screen.getByText('Temporary error.')).toBeTruthy();
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+      await waitFor(() => {
+        expect(screen.getByRole('heading', { name: 'Recovered Course' })).toBeTruthy();
+      });
+      expect(spy).toHaveBeenCalledTimes(3);
     });
   });
 });
