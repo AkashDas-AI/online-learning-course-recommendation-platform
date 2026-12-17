@@ -36,6 +36,7 @@ export function ProgressPage() {
   const [page, setPage] = useState(1);
   const [progressItems, setProgressItems] = useState([]);
   const [unstartedEnrollments, setUnstartedEnrollments] = useState([]);
+  const [hasMoreEnrollments, setHasMoreEnrollments] = useState(false);
   const [pagination, setPagination] = useState({
     page: 1,
     limit: PAGE_LIMIT,
@@ -64,6 +65,9 @@ export function ProgressPage() {
 
       setIsLoading(true);
       setError(null);
+      setProgressItems([]);
+      setUnstartedEnrollments([]);
+      setHasMoreEnrollments(false);
 
       try {
         const progressPromise = progressService.getMyProgress(
@@ -100,11 +104,16 @@ export function ProgressPage() {
             (enr) =>
               enr.courseId &&
               !trackedCourseIds.has(String(enr.courseId)) &&
-              enr.status !== 'dropped'
+              enr.status === 'active' &&
+              (enr.progressPercentage ?? 0) === 0
           );
           setUnstartedEnrollments(unstarted);
+          setHasMoreEnrollments(
+            Boolean(enrollmentResult?.pagination?.hasNextPage)
+          );
         } else {
           setUnstartedEnrollments([]);
+          setHasMoreEnrollments(false);
         }
       } catch (err) {
         if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
@@ -209,7 +218,7 @@ export function ProgressPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             <Card>
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Tracked Courses
+                Tracked Courses (Total)
               </p>
               <p className="mt-1 text-2xl font-bold text-ink">
                 {pagination.totalItems}
@@ -336,9 +345,16 @@ export function ProgressPage() {
 
           {unstartedEnrollments.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-ink">
-                Enrolled Courses Not Started Yet (0% Progress)
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-ink">
+                  Enrolled Courses Not Started Yet (0% Progress)
+                </h2>
+                {hasMoreEnrollments && (
+                  <span className="text-xs text-slate-500">
+                    Showing unstarted courses from your first 50 enrollments
+                  </span>
+                )}
+              </div>
               <div className="space-y-3">
                 {unstartedEnrollments.map((enr) => {
                   const statusMeta =
