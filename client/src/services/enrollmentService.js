@@ -62,10 +62,12 @@ export const enrollmentService = {
 
   async findEnrollmentForCourse(courseId, signal) {
     if (!courseId) return null;
+    const MAX_LOOKUP_PAGES = 20;
     let page = 1;
     let hasNextPage = true;
 
-    while (hasNextPage) {
+    while (hasNextPage && page <= MAX_LOOKUP_PAGES) {
+      if (signal?.aborted) return null;
       const result = await enrollmentService.getMyEnrollments(
         { page, limit: 50 },
         signal
@@ -76,7 +78,9 @@ export const enrollmentService = {
       if (match) {
         return match;
       }
-      hasNextPage = Boolean(result.pagination?.hasNextPage);
+      hasNextPage =
+        Boolean(result.pagination?.hasNextPage) &&
+        result.enrollments.length > 0;
       page += 1;
     }
 
