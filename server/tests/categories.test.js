@@ -111,4 +111,15 @@ describe('Public Categories API (GET /api/categories)', () => {
     expect(response.body.success).toBe(false);
     expect(response.body.error.code).toBe('INTERNAL_SERVER_ERROR');
   });
+
+  it('ignores unexpected or spoofed query parameters such as isActive=false and still enforces active-only match', async () => {
+    const aggSpy = jest.spyOn(Category, 'aggregate').mockResolvedValueOnce([]);
+
+    const response = await request(app).get(
+      '/api/categories?isActive=false&includeInactive=true'
+    );
+
+    expect(response.status).toBe(200);
+    expect(aggSpy.mock.calls[0][0][0]).toEqual({ $match: { isActive: true } });
+  });
 });

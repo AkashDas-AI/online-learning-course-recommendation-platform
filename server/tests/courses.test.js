@@ -497,5 +497,42 @@ describe('Course Management API (/api/courses)', () => {
       expect(adminPatchRes.status).toBe(200);
       expect(saveMock).toHaveBeenCalledTimes(1);
     });
+
+    it('returns 404 COURSE_NOT_FOUND for missing managed course and 400 VALIDATION_ERROR for malformed IDs on management endpoints', async () => {
+      const admin = mockAuthUser('admin', '12');
+
+      const missingChain = { populate: jest.fn().mockReturnThis() };
+      missingChain.populate
+        .mockReturnValueOnce(missingChain)
+        .mockResolvedValueOnce(null);
+      jest.spyOn(Course, 'findById').mockReturnValueOnce(missingChain);
+
+      const notFoundRes = await request(app)
+        .get(`/api/courses/manage/${makeId('99')}`)
+        .set('Cookie', [admin.cookie]);
+      expect(notFoundRes.status).toBe(404);
+      expect(notFoundRes.body.error.code).toBe('COURSE_NOT_FOUND');
+
+      const badGet = await request(app)
+        .get('/api/courses/manage/not-an-id')
+        .set('Cookie', [admin.cookie]);
+      expect(badGet.status).toBe(400);
+      expect(badGet.body.error.code).toBe('VALIDATION_ERROR');
+
+      const badPatch = await request(app)
+        .patch('/api/courses/not-an-id')
+        .set('Cookie', [admin.cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE)
+        .send({ title: 'Valid Title' });
+      expect(badPatch.status).toBe(400);
+      expect(badPatch.body.error.code).toBe('VALIDATION_ERROR');
+
+      const badDelete = await request(app)
+        .delete('/api/courses/not-an-id')
+        .set('Cookie', [admin.cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE);
+      expect(badDelete.status).toBe(400);
+      expect(badDelete.body.error.code).toBe('VALIDATION_ERROR');
+    });
   });
 });
