@@ -10,6 +10,7 @@
     "dev": "node ./node_modules/nodemon/bin/nodemon.js server.js",
     "start": "node server.js",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+    "promote:admin": "node ./scripts/promoteAdmin.js",
     "promote:instructor": "node ./scripts/promoteInstructor.js",
     "seed:catalog": "node ./scripts/seedCatalog.js"
   },
