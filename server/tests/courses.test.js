@@ -225,6 +225,33 @@ describe('Course Management API (/api/courses)', () => {
         .set('Cookie', [admin.cookie]);
       expect(findAdminSpy.mock.calls[0][0].instructor).toBeUndefined();
     });
+
+    it('filters /api/courses/manage by boolean isPublished and rejects non-boolean values', async () => {
+      const admin = mockAuthUser('admin', '12');
+      const findSpy = jest
+        .spyOn(Course, 'find')
+        .mockReturnValue(buildQueryChain([]));
+      jest.spyOn(Course, 'countDocuments').mockResolvedValue(40);
+
+      const pubRes = await request(app)
+        .get('/api/courses/manage?page=1&limit=1&isPublished=true')
+        .set('Cookie', [admin.cookie]);
+      expect(pubRes.status).toBe(200);
+      expect(findSpy.mock.calls[0][0].isPublished).toBe(true);
+      expect(pubRes.body.data.pagination.totalItems).toBe(40);
+
+      const draftRes = await request(app)
+        .get('/api/courses/manage?page=1&limit=1&isPublished=false')
+        .set('Cookie', [admin.cookie]);
+      expect(draftRes.status).toBe(200);
+      expect(findSpy.mock.calls[1][0].isPublished).toBe(false);
+
+      const invalidRes = await request(app)
+        .get('/api/courses/manage?isPublished=not-a-boolean')
+        .set('Cookie', [admin.cookie]);
+      expect(invalidRes.status).toBe(400);
+      expect(invalidRes.body.error.code).toBe('VALIDATION_ERROR');
+    });
   });
 
   describe('Ownership, Updates, Publishing & Safe Deletion', () => {
