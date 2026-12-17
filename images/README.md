@@ -6,17 +6,17 @@ This folder stores genuine screenshots of the **Online Learning & Course Recomme
 
 | Filename | Represents | Page / Tool Captured | Date | Resolution & Format | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `01-register-page.png` | Registration form, skill-level & consent fields, password controls | `/register` (Chrome, unauthenticated context) | 2026-12-18 | `1925 × 873` PNG | Captured |
-| `02-login-page.png` | Login interface, email/password inputs, Show/Hide toggle | `/login` (Chrome, unauthenticated context) | 2026-12-18 | `1925 × 873` PNG | Captured |
-| `03-learner-dashboard.png` | Authenticated student dashboard, KPIs, enrolled courses, recommendations, recent activity | `/dashboard` (Chrome, demo student `akash@example.com`) | 2026-12-18 | `1925 × 873` PNG | Captured |
-| `04-course-listing.png` | Public course catalog, search bar, category tabs with counts, level/sort filters, course cards | `/courses` (Chrome) | 2026-12-18 | `1925 × 873` PNG | Captured |
-| `05-course-details.png` | Course header, instructor, description, syllabus with lesson completion state & progress bar | `/courses/6b242732ba12af2ef1704e04` (Chrome) | 2026-12-18 | `1925 × 873` PNG | Captured |
-| `06-recommended-courses.png` | Student recommendations ranked with match scores and explanation toggles | `/recommendations` (Chrome) | 2026-12-18 | `1925 × 873` PNG | Captured |
-| `07-enrolled-courses.png` | Student enrolled courses (`All`/`Active`/`Completed`/`Dropped` filters) and progress bars | `/my-courses` (Chrome) | 2026-12-18 | `1925 × 873` PNG | Captured |
-| `08-progress-tracking.png` | Student learning progress summary, completion percentages, completed lesson counts | `/progress` (Chrome) | 2026-12-18 | `1925 × 873` PNG | Captured |
+| `01-register-page.png` | Registration form, skill-level & consent fields, password controls | `/register` (Chrome DevTools `1920×1080`, unauthenticated context) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
+| `02-login-page.png` | Login interface, email/password inputs, Show/Hide toggle | `/login` (Chrome DevTools `1920×1080`, unauthenticated context) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
+| `03-learner-dashboard.png` | Authenticated student dashboard, KPIs, enrolled courses, recommendations, recent activity | `/dashboard` (Chrome DevTools `1920×1080`, demo student `akash@example.com`) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
+| `04-course-listing.png` | Public course catalog, search bar, category tabs with counts, level/sort filters, course cards | `/courses` (Chrome DevTools `1920×1080`) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
+| `05-course-details.png` | Course header, instructor, description, syllabus with lesson completion state & progress bar | `/courses/6b242732ba12af2ef1704e04` (Chrome DevTools `1920×1080`) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
+| `06-recommended-courses.png` | Student recommendations ranked with match scores and explanation toggles | `/recommendations` (Chrome DevTools `1920×1080`) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
+| `07-enrolled-courses.png` | Student enrolled courses (`All`/`Active`/`Completed`/`Dropped` filters) and progress bars | `/my-courses` (Chrome DevTools `1920×1080`) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
+| `08-progress-tracking.png` | Student learning progress summary, completion percentages, completed lesson counts | `/progress` (Chrome DevTools `1920×1080`) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
 | `09-mongodb-course-data.png` | MongoDB Atlas / Compass `courses` collection and representative documents | MongoDB Atlas / Compass | — | — | **Pending Manual Capture** (requires user-authenticated Atlas/Compass session) |
 | `10-api-testing.png` | API testing interface showing successful public `GET` request, HTTP `200`, and JSON response | Postman / API Client | — | — | **Pending Manual Capture** (requires user's local Postman/API workspace) |
 
 ## Notes
-- Chrome browser viewport captures measured `1925 × 873` PNG (`~2.205` aspect ratio) due to browser window toolbar height at `1920 × 1080` screen size.
+- All 8 application UI screenshots (`01`–`08`) were captured using Chrome DevTools viewport emulation at `1920 × 1080` (`16:9` aspect ratio) without stretching or distorting any image.
 - All captured screenshots were inspected for privacy: no real passwords, JWTs, cookies, CSRF tokens, or database connection strings appear; only the demo `@example.com` student account is shown.
