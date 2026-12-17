@@ -14,8 +14,8 @@ This folder stores genuine screenshots of the **Online Learning & Course Recomme
 | `06-recommended-courses.png` | Student recommendations ranked with match scores and explanation toggles | `/recommendations` (Chrome DevTools `1920×1080`) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
 | `07-enrolled-courses.png` | Student enrolled courses (`All`/`Active`/`Completed`/`Dropped` filters) and progress bars | `/my-courses` (Chrome DevTools `1920×1080`) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
 | `08-progress-tracking.png` | Student learning progress summary, completion percentages, completed lesson counts | `/progress` (Chrome DevTools `1920×1080`) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
-| `09-mongodb-course-data.png` | MongoDB Atlas / Compass `courses` collection and representative documents | MongoDB Atlas / Compass | — | — | **Pending Manual Capture** (requires user-authenticated Atlas/Compass session) |
-| `10-api-testing.png` | API testing interface showing successful public `GET` request, HTTP `200`, and JSON response | Postman / API Client | — | — | **Pending Manual Capture** (requires user's local Postman/API workspace) |
+| `09-mongodb-course-data.png` | MongoDB Atlas Data Explorer `online_learning_platform.courses` collection and representative course documents | MongoDB Atlas Data Explorer (user-captured) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
+| `10-api-testing.png` | Postman `GET http://localhost:5000/api/courses` request, `200 OK` status, and JSON response | Postman (user-captured, resized to `1920×1080`) | 2026-12-18 | `1920 × 1080` (16:9) PNG | Captured |
 
 ## Notes
 - All 8 application UI screenshots (`01`–`08`) were captured using Chrome DevTools viewport emulation at `1920 × 1080` (`16:9` aspect ratio) without stretching or distorting any image.
