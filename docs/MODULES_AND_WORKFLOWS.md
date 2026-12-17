@@ -51,7 +51,7 @@
 | `CourseDetailsPage` | `/courses/:id` | Live `GET /api/courses/:id` + live student enrollment status & `POST /api/enrollments` | Implemented (Phase 6 Task 2 & Phase 7 Task 2) |
 | `LoginPage` | `/login` | Live `POST /api/auth/login` via `AuthContext` | Implemented (Phase 5) |
 | `RegisterPage` | `/register` | Live `POST /api/auth/register` via `AuthContext` | Implemented (Phase 5) |
-| `DashboardPage` | `/dashboard` | Frontend mock data | Implemented (UI Preview) |
+| `DashboardPage` | `/dashboard` | Live `GET /api/enrollments` & `GET /api/recommendations` via `enrollmentService` & `recommendationService` (Phase 9 progress placeholders) | Implemented (Data Readiness Task 4) |
 | `RecommendationsPage` | `/recommendations` | Live `GET /api/recommendations` via `recommendationService` (match score, expandable breakdown/reasons, cold-start, limit selector) | Implemented (Phase 8 Task 3) |
 | `MyCoursesPage` | `/my-courses` | Live `GET /api/enrollments` via `enrollmentService` (status tabs, pagination, authoritative badges) | Implemented (Phase 7 Task 3) |
 | `ProgressPage` | `/progress` | Frontend mock data | Implemented (UI Preview) |

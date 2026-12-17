@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 8 Data Readiness Remediation (Task 4): Live Dashboard Integration
+- **Phase:** Phase 8 — Data Readiness Remediation (Task 4)
+- **Summary:** Replaced `MOCK_COURSES`, `MOCK_ENROLLMENTS`, `MOCK_RECOMMENDATIONS`, and `MOCK_ACTIVITIES` in `client/src/pages/DashboardPage.jsx` with live `enrollmentService.getMyEnrollments({ page: 1, limit: 50 })` and `recommendationService.getRecommendations({ limit: 2 })` calls for authenticated `student` users using `AbortController` + request sequence guards. Preserved the existing layout/KPI structure with authoritative `status === 'completed'` counts, `EnrollmentCard` and `courses/RecommendationCard`, honest `Pending Phase 9` placeholders for lesson progress tracking and Recent Learning Activity, loading/empty/error + `Retry` states, and role-safe skipping of student-only APIs for `instructor`/`admin` users. Added `client/src/tests/dashboardPage.test.jsx`.
+- **Validation:** `npm --prefix client test -- src/tests/dashboardPage.test.jsx` passed (`4/4` in `4.54s`, `249ms` test time); `npm run test:client` passed (`8` files, `49/49` tests in `12.49s`); `npm run build:client` passed (`142` modules in `2.82s`).
+
 ### [2026-12-17] — Phase 8 Data Readiness Remediation (Task 3): Live Homepage Integration
 - **Phase:** Phase 8 — Data Readiness Remediation (Task 3)
 - **Summary:** Replaced `MOCK_COURSES` and `MOCK_CATEGORIES` in `client/src/pages/HomePage.jsx` with live `courseService.getPublishedCourses({ sort: 'popular', limit: 3 })` and `courseService.getCategories` calls using `AbortController` + sequence guards while preserving the existing layout, hero, formula card, and highlights. Added loading, honest empty (`No published courses yet.` / `No active categories yet.`), and error + `Try Again` retry states with zero mock fallback. Added `client/src/tests/homePage.test.jsx`.
