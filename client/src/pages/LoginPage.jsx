@@ -1,31 +1,79 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../constants/routes';
-import { Badge } from '../components/common/Badge';
+import { useAuth } from '../hooks/useAuth';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
 
 export function LoginPage() {
+  const { login, isAuthenticated, isLoading, user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [notice, setNotice] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [apiError, setApiError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const destination =
+    location.state?.from?.pathname ||
+    (user?.role === 'admin' ? ROUTES.ADMIN_DASHBOARD : ROUTES.DASHBOARD);
+
+  if (!isLoading && isAuthenticated) {
+    return <Navigate to={destination} replace />;
+  }
+
+  const validate = () => {
+    const errors = {};
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      errors.email = 'Email is required.';
+    } else if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
+      errors.email = 'Please enter a valid email address.';
+    }
+    if (!password) {
+      errors.password = 'Password is required.';
+    }
+    return errors;
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setNotice(
-      'Login UI validated locally. Authentication API & JWT cookies will be connected in Phase 5.'
-    );
+    if (isSubmitting) return;
+
+    const errors = validate();
+    setFieldErrors(errors);
+    setApiError('');
+    if (Object.keys(errors).length > 0) return;
+
+    setIsSubmitting(true);
+    try {
+      const loggedInUser = await login({
+        email: email.trim(),
+        password,
+      });
+      const redirectTo =
+        location.state?.from?.pathname ||
+        (loggedInUser?.role === 'admin'
+          ? ROUTES.ADMIN_DASHBOARD
+          : ROUTES.DASHBOARD);
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      setApiError(err?.message || 'Unable to sign in. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div>
-      <Badge variant="info">Phase 5 Auth Placeholder</Badge>
-      <h1 className="mt-3 text-2xl font-bold text-slate-900">Sign in to LearnPath</h1>
+      <h1 className="text-2xl font-bold text-ink">Sign in to LearnPath</h1>
       <p className="mt-1 text-sm text-slate-600">
         Access your personalized recommendations and learning progress.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
         <Input
           id="login-email"
           name="email"
@@ -34,6 +82,8 @@ export function LoginPage() {
           placeholder="student@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          error={fieldErrors.email}
+          autoComplete="email"
           required
         />
         <Input
@@ -44,17 +94,22 @@ export function LoginPage() {
           placeholder="Enter your password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          error={fieldErrors.password}
+          autoComplete="current-password"
           required
         />
 
-        {notice && (
-          <div className="rounded-lg border border-brand-200 bg-brand-50 p-3 text-xs text-brand-800">
-            {notice}
+        {apiError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700"
+          >
+            {apiError}
           </div>
         )}
 
-        <Button type="submit" className="w-full">
-          Sign In (Preview)
+        <Button type="submit" className="w-full" isLoading={isSubmitting}>
+          {isSubmitting ? 'Signing In...' : 'Sign In'}
         </Button>
       </form>
 

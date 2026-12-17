@@ -14,7 +14,7 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProgressPage } from '../pages/ProgressPage';
 import { RecommendationsPage } from '../pages/RecommendationsPage';
 import { RegisterPage } from '../pages/RegisterPage';
-import { ProtectedRoutePlaceholder } from './ProtectedRoutePlaceholder';
+import { ProtectedRoute } from './ProtectedRoute';
 
 export function AppRouter() {
   return (
@@ -33,13 +33,19 @@ export function AppRouter() {
           <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
         </Route>
 
-        {/* Student & Administrative Pages (Placeholder Route Guard) */}
-        <Route element={<ProtectedRoutePlaceholder />}>
+        {/* Protected Student Pages */}
+        <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
             <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
             <Route path={ROUTES.RECOMMENDATIONS} element={<RecommendationsPage />} />
             <Route path={ROUTES.MY_COURSES} element={<MyCoursesPage />} />
             <Route path={ROUTES.PROGRESS} element={<ProgressPage />} />
+          </Route>
+        </Route>
+
+        {/* Protected Admin Pages */}
+        <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+          <Route element={<DashboardLayout />}>
             <Route path={ROUTES.ADMIN_DASHBOARD} element={<AdminDashboardPage />} />
           </Route>
         </Route>

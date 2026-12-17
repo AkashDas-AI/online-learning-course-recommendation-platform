@@ -1,5 +1,7 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
+import { useAuth } from '../../hooks/useAuth';
+import { Button } from '../common/Button';
 import {
   AcademicCapIcon,
   BookOpenIcon,
@@ -21,6 +23,15 @@ const ADMIN_LINKS = [
 ];
 
 export function Sidebar({ isOpen, onClose }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    onClose?.();
+    navigate(ROUTES.HOME, { replace: true });
+  };
+
   const navContent = (
     <div className="flex h-full flex-col justify-between p-4">
       <div className="space-y-6">
@@ -64,40 +75,46 @@ export function Sidebar({ isOpen, onClose }) {
           </nav>
         </div>
 
-        <div>
-          <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Administration
-          </p>
-          <nav className="mt-2 space-y-1" aria-label="Administration workspace">
-            {ADMIN_LINKS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  onClick={onClose}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-brand-50 text-brand-700'
-                        : 'text-slate-600 hover:bg-surfaceMuted/70 hover:text-ink'
-                    }`
-                  }
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
-                </NavLink>
-              );
-            })}
-          </nav>
-        </div>
+        {user?.role === 'admin' && (
+          <div>
+            <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Administration
+            </p>
+            <nav className="mt-2 space-y-1" aria-label="Administration workspace">
+              {ADMIN_LINKS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-brand-50 text-brand-700'
+                          : 'text-slate-600 hover:bg-surfaceMuted/70 hover:text-ink'
+                      }`
+                    }
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
+        )}
       </div>
 
-      <div className="rounded-xl border border-stone-200/80 bg-surfaceMuted/70 p-3 text-xs text-slate-600">
-        <p className="font-semibold text-ink">Frontend Preview Mode</p>
-        <p className="mt-1">
-          Auth &amp; role guards are placeholders until Phase 5 backend integration.
-        </p>
+      <div className="space-y-3 rounded-xl border border-stone-200/80 bg-surfaceMuted/70 p-3 text-xs text-slate-600">
+        <div>
+          <p className="truncate font-semibold text-ink">{user?.name || 'Learner'}</p>
+          <p className="truncate text-slate-500">{user?.email}</p>
+          <p className="mt-0.5 capitalize text-brand-700">Role: {user?.role}</p>
+        </div>
+        <Button variant="outline" size="sm" className="w-full" onClick={handleLogout}>
+          Log out
+        </Button>
       </div>
     </div>
   );
