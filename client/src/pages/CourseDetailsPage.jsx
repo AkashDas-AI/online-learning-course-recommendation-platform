@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ROUTES } from '../constants/routes';
+import { useAuth } from '../hooks/useAuth';
 import { courseService } from '../services/courseService';
+import { enrollmentService } from '../services/enrollmentService';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Card } from '../components/common/Card';
@@ -9,7 +11,6 @@ import { EmptyState } from '../components/common/EmptyState';
 import { ErrorState } from '../components/common/ErrorState';
 import { CheckCircleIcon, ClockIcon, StarIcon } from '../components/common/Icons';
 import { Loader } from '../components/common/Loader';
-import { Modal } from '../components/common/Modal';
 
 const CATEGORY_BAND_STYLES = {
   'web-dev': 'bg-brand-700',
@@ -21,14 +22,28 @@ const CATEGORY_BAND_STYLES = {
 
 export function CourseDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated, isLoading: isAuthLoading, user } = useAuth();
+  const isStudent = isAuthenticated && user?.role === 'student';
+  const isStaff =
+    isAuthenticated && (user?.role === 'instructor' || user?.role === 'admin');
+
   const [course, setCourse] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
-  const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
+
+  const [enrollment, setEnrollment] = useState(null);
+  const [isCheckingEnrollment, setIsCheckingEnrollment] = useState(false);
+  const [isEnrolling, setIsEnrolling] = useState(false);
+  const [enrollSuccess, setEnrollSuccess] = useState(null);
+  const [enrollError, setEnrollError] = useState(null);
 
   const requestSeqRef = useRef(0);
+  const enrollSeqRef = useRef(0);
+  const enrollLockRef = useRef(false);
 
   const fetchCourse = useCallback(async (signal) => {
     const seq = ++requestSeqRef.current;
@@ -71,6 +86,87 @@ export function CourseDetailsPage() {
     fetchCourse(controller.signal);
     return () => controller.abort();
   }, [fetchCourse]);
+
+  useEffect(() => {
+    const seq = ++enrollSeqRef.current;
+    setEnrollment(null);
+    setEnrollSuccess(null);
+    setEnrollError(null);
+
+    if (isAuthLoading || !isStudent || !course?.id) {
+      setIsCheckingEnrollment(false);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    setIsCheckingEnrollment(true);
+
+    enrollmentService
+      .findEnrollmentForCourse(course.id, controller.signal)
+      .then((existing) => {
+        if (seq === enrollSeqRef.current) {
+          setEnrollment(existing);
+        }
+      })
+      .catch((err) => {
+        if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+          return;
+        }
+        if (seq === enrollSeqRef.current && err?.status !== 401) {
+          setEnrollment(null);
+        }
+      })
+      .finally(() => {
+        if (seq === enrollSeqRef.current) {
+          setIsCheckingEnrollment(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [course?.id, isAuthLoading, isStudent]);
+
+  const handleGuestEnroll = () => {
+    navigate(ROUTES.LOGIN, { state: { from: location } });
+  };
+
+  const handleEnroll = async () => {
+    if (!course?.id || enrollLockRef.current || isEnrolling) return;
+    enrollLockRef.current = true;
+    setIsEnrolling(true);
+    setEnrollError(null);
+    setEnrollSuccess(null);
+
+    try {
+      const created = await enrollmentService.enrollInCourse(course.id);
+      setEnrollment(
+        created || { id: 'enrolled', courseId: course.id, status: 'active' }
+      );
+      setEnrollSuccess('You are now enrolled in this course!');
+    } catch (err) {
+      const code = err?.data?.code;
+      if (err?.status === 409 || code === 'ALREADY_ENROLLED') {
+        setEnrollment({ id: 'existing', courseId: course.id, status: 'active' });
+        setEnrollSuccess('You are already enrolled in this course.');
+      } else if (err?.status === 401) {
+        setEnrollError('Your session has expired. Please sign in again to enroll.');
+      } else if (err?.status === 403) {
+        setEnrollError(
+          code === 'CSRF_TOKEN_INVALID'
+            ? 'Security verification failed (CSRF token invalid). Please refresh and try again.'
+            : 'Only student accounts can enroll in courses.'
+        );
+      } else if (err?.status === 404 || code === 'COURSE_NOT_FOUND') {
+        setEnrollError('This course is no longer available for enrollment.');
+      } else {
+        setEnrollError(
+          err?.message || 'Unable to complete enrollment right now. Please try again.'
+        );
+      }
+    } finally {
+      enrollLockRef.current = false;
+      setIsEnrolling(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -210,13 +306,63 @@ export function CourseDetailsPage() {
               </div>
             </div>
 
-            <div className="mt-6">
-              <Button
-                className="w-full"
-                onClick={() => setIsEnrollModalOpen(true)}
-              >
-                Enroll in Course (Preview)
-              </Button>
+            <div className="mt-6 space-y-3">
+              {isAuthLoading || (isStudent && isCheckingEnrollment) ? (
+                <p className="rounded-xl border border-stone-200/80 bg-surfaceMuted/60 px-3 py-2.5 text-center text-xs font-medium text-slate-500">
+                  Checking enrollment status...
+                </p>
+              ) : !isAuthenticated ? (
+                <div className="space-y-2">
+                  <Button className="w-full" onClick={handleGuestEnroll}>
+                    Sign in to Enroll
+                  </Button>
+                  <p className="text-center text-xs text-slate-500">
+                    Sign in with a student account to enroll in this course.
+                  </p>
+                </div>
+              ) : isStaff ? (
+                <p className="rounded-xl border border-stone-200/80 bg-surfaceMuted/60 px-3 py-2.5 text-center text-xs text-slate-600">
+                  Enrollment is available for student accounts.
+                </p>
+              ) : enrollment ? (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-center gap-2 rounded-xl border border-sage-200 bg-sage-50 px-3 py-2 text-xs font-semibold text-sage-800">
+                    <CheckCircleIcon className="h-4 w-4 text-sage-700" />
+                    <span>Enrolled</span>
+                  </div>
+                  {enrollSuccess && (
+                    <p
+                      role="status"
+                      className="rounded-xl border border-sage-200 bg-sage-50/70 px-3 py-2 text-xs text-sage-800"
+                    >
+                      {enrollSuccess}
+                    </p>
+                  )}
+                  <Link to={ROUTES.MY_COURSES} className="block">
+                    <Button variant="primary" className="w-full">
+                      Go to My Courses
+                    </Button>
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <Button
+                    className="w-full"
+                    disabled={isEnrolling}
+                    onClick={handleEnroll}
+                  >
+                    {isEnrolling ? 'Enrolling...' : 'Enroll Now'}
+                  </Button>
+                  {enrollError && (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+                    >
+                      {enrollError}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           </Card>
 
@@ -232,26 +378,6 @@ export function CourseDetailsPage() {
           )}
         </div>
       </div>
-
-      <Modal
-        isOpen={isEnrollModalOpen}
-        onClose={() => setIsEnrollModalOpen(false)}
-        title="Enrollment Placeholder (Phase 7)"
-        footer={
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setIsEnrollModalOpen(false)}
-          >
-            Got it
-          </Button>
-        }
-      >
-        <p>
-          You selected <strong>{course.title}</strong>. Real enrollment persistence
-          and ownership validation will be connected to the backend API in Phase 7.
-        </p>
-      </Modal>
     </div>
   );
 }

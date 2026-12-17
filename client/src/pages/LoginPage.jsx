@@ -6,6 +6,19 @@ import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
 import { PasswordInput } from '../components/common/PasswordInput';
 
+const getSafeRedirectPath = (fromLocation, fallbackPath) => {
+  const pathname = fromLocation?.pathname;
+  if (
+    typeof pathname === 'string' &&
+    pathname.startsWith('/') &&
+    !pathname.startsWith('//')
+  ) {
+    const search = typeof fromLocation.search === 'string' ? fromLocation.search : '';
+    return `${pathname}${search}`;
+  }
+  return fallbackPath;
+};
+
 export function LoginPage() {
   const { login, isAuthenticated, isLoading, user } = useAuth();
   const navigate = useNavigate();
@@ -23,9 +36,12 @@ export function LoginPage() {
     };
   }, []);
 
-  const destination =
-    location.state?.from?.pathname ||
-    (user?.role === 'admin' ? ROUTES.ADMIN_DASHBOARD : ROUTES.DASHBOARD);
+  const fallbackDestination =
+    user?.role === 'admin' ? ROUTES.ADMIN_DASHBOARD : ROUTES.DASHBOARD;
+  const destination = getSafeRedirectPath(
+    location.state?.from,
+    fallbackDestination
+  );
 
   if (!isLoading && isAuthenticated) {
     return <Navigate to={destination} replace />;
@@ -61,11 +77,12 @@ export function LoginPage() {
         password,
       });
       setPassword('');
-      const redirectTo =
-        location.state?.from?.pathname ||
-        (loggedInUser?.role === 'admin'
+      const redirectTo = getSafeRedirectPath(
+        location.state?.from,
+        loggedInUser?.role === 'admin'
           ? ROUTES.ADMIN_DASHBOARD
-          : ROUTES.DASHBOARD);
+          : ROUTES.DASHBOARD
+      );
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setApiError(err?.message || 'Unable to sign in. Please try again.');
