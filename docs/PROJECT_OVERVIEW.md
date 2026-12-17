@@ -27,6 +27,8 @@ This document serves as the central entry point for the technical documentation 
 | [TESTING_REPORTS.md](./TESTING_REPORTS.md) | Verification results, test suites, and validation reports |
 | [DEBUGGING_AND_KNOWN_ISSUES.md](./DEBUGGING_AND_KNOWN_ISSUES.md) | Debugging notes, root-cause analyses, and known issues tracker |
 
+> **Note on Private Study Materials:** Personal interview-preparation guides live under `docs/interview-preparation/` and are excluded from Git tracking via `.gitignore` so they are never uploaded to the public GitHub repository.
+
 ---
 
 ## 3. Development Phases Tracker
