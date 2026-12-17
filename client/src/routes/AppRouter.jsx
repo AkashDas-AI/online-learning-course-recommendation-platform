@@ -9,6 +9,8 @@ import { CoursesPage } from '../pages/CoursesPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
+import { ManageCourseFormPage } from '../pages/ManageCourseFormPage';
+import { ManageCoursesPage } from '../pages/ManageCoursesPage';
 import { MyCoursesPage } from '../pages/MyCoursesPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProgressPage } from '../pages/ProgressPage';
@@ -40,6 +42,15 @@ export function AppRouter() {
             <Route path={ROUTES.RECOMMENDATIONS} element={<RecommendationsPage />} />
             <Route path={ROUTES.MY_COURSES} element={<MyCoursesPage />} />
             <Route path={ROUTES.PROGRESS} element={<ProgressPage />} />
+          </Route>
+        </Route>
+
+        {/* Protected Instructor & Admin Course Management Pages */}
+        <Route element={<ProtectedRoute allowedRoles={['instructor', 'admin']} />}>
+          <Route element={<DashboardLayout />}>
+            <Route path={ROUTES.MANAGE_COURSES} element={<ManageCoursesPage />} />
+            <Route path={ROUTES.MANAGE_COURSE_NEW} element={<ManageCourseFormPage />} />
+            <Route path={ROUTES.MANAGE_COURSE_EDIT} element={<ManageCourseFormPage />} />
           </Route>
         </Route>
 

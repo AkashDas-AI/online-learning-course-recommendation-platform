@@ -18,6 +18,10 @@ const STUDENT_LINKS = [
   { label: 'Progress', to: ROUTES.PROGRESS, icon: AcademicCapIcon },
 ];
 
+const MANAGEMENT_LINKS = [
+  { label: 'Manage Courses', to: ROUTES.MANAGE_COURSES, icon: BookOpenIcon },
+];
+
 const ADMIN_LINKS = [
   { label: 'Admin Dashboard', to: ROUTES.ADMIN_DASHBOARD, icon: ShieldIcon },
 ];
@@ -74,6 +78,36 @@ export function Sidebar({ isOpen, onClose }) {
             })}
           </nav>
         </div>
+
+        {(user?.role === 'instructor' || user?.role === 'admin') && (
+          <div>
+            <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Course Management
+            </p>
+            <nav className="mt-2 space-y-1" aria-label="Course management workspace">
+              {MANAGEMENT_LINKS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-brand-50 text-brand-700'
+                          : 'text-slate-600 hover:bg-surfaceMuted/70 hover:text-ink'
+                      }`
+                    }
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
+        )}
 
         {user?.role === 'admin' && (
           <div>
