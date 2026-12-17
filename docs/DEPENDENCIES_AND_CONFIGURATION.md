@@ -80,7 +80,7 @@
 | `VITE_API_BASE_URL` | Client | Backend API base URL | `http://localhost:5000/api` |
 
 ### Backend Environment Configuration (`server/config/env.js` & `server/.env.example`)
-- `server/config/env.js` loads `server/.env` explicitly via `dotenv` when `NODE_ENV !== 'test'` (keeping automated tests isolated from local Atlas credentials), validates `NODE_ENV` (`development` | `production` | `test`, default `development`), validates `PORT` (integer `1–65535`, default `5000`), parses comma-separated `CLIENT_URL` origins (default `http://localhost:5173` in development/test; required and non-wildcard in production), validates `RATE_LIMIT_WINDOW_MS` (default `900000`) and `RATE_LIMIT_MAX_REQUESTS` (default `100` in production, `200` in development/test), validates `MONGODB_URI` (required in development/production, optional `null` in test, must use `mongodb://` or `mongodb+srv://`), and validates `MONGODB_SERVER_SELECTION_TIMEOUT_MS` (`5000`) and `MONGODB_SOCKET_TIMEOUT_MS` (`45000`).
+- `server/config/env.js` loads `server/.env` explicitly via `dotenv` when `NODE_ENV !== 'test'` (keeping automated tests isolated from local Atlas credentials), validates `NODE_ENV` (`development` | `production` | `test`, default `development`), validates `PORT` (integer `1–65535`, default `5000`), parses comma-separated `CLIENT_URL` origins (default `http://localhost:5173` in development/test; required and non-wildcard in production), validates `RATE_LIMIT_WINDOW_MS` (default `900000`) and `RATE_LIMIT_MAX_REQUESTS` (default `100` in production, `200` in development/test), validates `MONGODB_URI` (required in development/production, optional `null` in test, must use `mongodb://` or `mongodb+srv://`), validates `MONGODB_SERVER_SELECTION_TIMEOUT_MS` (`5000`) and `MONGODB_SOCKET_TIMEOUT_MS` (`45000`), and parses optional `DNS_SERVERS` (comma-separated IPv4/IPv6 addresses validated via `node:net` `isIP()`, empty/disabled by default).
 - Local `server/.env` (untracked, ignored by `.gitignore:5:.env`) holds local development variables with `MONGODB_URI=` left blank for the project owner to populate privately; `server/.env.example` remains tracked with safe placeholders targeting database `online_learning_platform`. Live Atlas connectivity has not yet been verified.
 - `server/jest.config.js` & `server/tests/setupEnv.js`: Configures Jest for Node ESM tests and sets `NODE_ENV=test` prior to importing `server/app.js`.
 - `server/config/cors.js` configures `cors` using `env.clientOrigins` with `credentials: true` to support future HTTP-only cookie auth.
@@ -92,6 +92,7 @@
 | `MONGODB_URI` | Server | MongoDB Atlas connection string | `mongodb+srv://<username>:<password>@<cluster-address>/online_learning_platform?retryWrites=true&w=majority` |
 | `MONGODB_SERVER_SELECTION_TIMEOUT_MS` | Server | Mongoose server selection timeout in ms | `5000` |
 | `MONGODB_SOCKET_TIMEOUT_MS` | Server | Mongoose socket timeout in ms | `45000` |
+| `DNS_SERVERS` | Server | Optional comma-separated DNS resolver IPs (empty = Node default) | `` (unset/empty) |
 | `JWT_SECRET` | Server | Secret key for signing JWTs | `replace_with_a_strong_random_secret` |
 | `JWT_EXPIRES_IN` | Server | JWT expiration duration | `7d` |
 | `CLIENT_URL` | Server | Allowed frontend origin for CORS | `http://localhost:5173` |

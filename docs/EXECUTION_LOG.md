@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 4: Optional `DNS_SERVERS` & Live Atlas Verification
+- **Phase:** Phase 4 — MongoDB Connection (Stabilization)
+- **Summary:** Implemented Architect-approved optional `DNS_SERVERS` configuration in `server/config/env.js` (`parseDnsServers` using `node:net` `isIP`), `server/config/database.js` (`applyDnsServers`), and `server/.env.example`, plus 3 new unit tests in `server/tests/database.test.js`.
+- **Validation:** `node --check` passed; `npm run test:server` passed (`2` suites, `18/18` tests). Live Atlas diagnostic with `DNS_SERVERS=1.1.1.1,1.0.0.1` confirmed `readyState: 1`, `ping: {"ok": 1}`, and clean disconnection (`readyState: 0`); `database` was `test` due to `URI pathname: "/"` in local `server/.env`.
+
 ### [2026-12-17] — Phase 4: Authorized Live MongoDB Atlas Connection Diagnostics
 - **Phase:** Phase 4 — MongoDB Connection (Live Debugging)
 - **Summary:** Performed authorized read-only DNS, TLS, and Mongoose connection diagnostics against `server/.env` without exposing credentials or modifying `.env`. Identified two distinct failure stages: (1) Node.js `v22.23.2` `dns.getServers()` defaulted to `['127.0.0.1']` causing `querySrv ECONNREFUSED`; (2) after resolving SRV records via `1.1.1.1` / `1.0.0.1` in an isolated diagnostic process, Atlas rejected the TLS handshake (`ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` / `SSL alert number 80`), indicating the current public IP is not whitelisted on Atlas.

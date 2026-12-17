@@ -38,6 +38,9 @@
 | 2026-12-17 | Phase 4 | Env File Protection & Loader | `git check-ignore -v server/.env`, `git ls-files server/.env.example`, `npm run test:server` | Passed | `server/.env` ignored (`.gitignore:5:.env`), `server/.env.example` tracked, `2` suites / `15/15` tests passed |
 | 2026-12-17 | Phase 4 | Live Atlas DNS & TLS Diagnostics (Authorized) | Node `dns.resolveSrv`/`resolveTxt`, `node:tls`, `connectDatabase()` | Blocked at TLS | Isolated `dns.setServers(['1.1.1.1','1.0.0.1'])` resolved 3 SRV hosts + TXT; Atlas rejected TLS (`SSL alert number 80` / `MongooseServerSelectionError`), ping not reached |
 
+| 2026-12-17 | Phase 4 | `DNS_SERVERS` & Database Suite (Antigravity Automated) | `npm run test:server` (Jest + Supertest) | Passed | `2` suites (`apiFoundation.test.js`, `database.test.js`), `18/18` tests passed in `2.18s` |
+| 2026-12-17 | Phase 4 | Live Atlas Connection & Ping (`DNS_SERVERS=1.1.1.1,1.0.0.1`) | `connectDatabase()` + `admin().ping()` + `disconnectDatabase()` | Partial | Connected (`readyState: 1`), `ping: {"ok": 1}`, disconnected (`readyState: 0`); `mongoose.connection.name` was `test` (local `server/.env` URI pathname is `/`, not `/online_learning_platform`) |
+
 ### Checks Not Performed (Deferred to Later Phases)
 - Postman collection / screenshot verification (not used for Phase 3 functional testing)
 - MongoDB Atlas connectivity & schema validation (Phase 4)

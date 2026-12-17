@@ -7,11 +7,12 @@
 
 ## 1. Database Engine & ODM
 - **Database System:** MongoDB Atlas (intended database: `online_learning_platform`, configured via `MONGODB_URI` in untracked `server/.env`)
-- **Live Connection Status:** Local `server/.env` prepared with empty `MONGODB_URI=`; live Atlas connection verification is pending user credential entry.
+- **Live Connection Status:** Atlas SRV resolution, connection (`readyState: 1`), `admin().ping()` (`{"ok": 1}`), and clean disconnection (`readyState: 0`) succeeded with `DNS_SERVERS=1.1.1.1,1.0.0.1`; however, `mongoose.connection.name` reported `test` because local `server/.env` `MONGODB_URI` pathname is currently `/` (awaiting user adding `/online_learning_platform`).
 - **ODM:** Mongoose (`8.24.15`)
 - **Configuration Module:** `server/config/database.js`
 - **Connection Strategy:**
   - Uses Mongoose 8 native driver defaults (no deprecated `useNewUrlParser` / `useUnifiedTopology` flags).
+  - Applies `dns.setServers(env.dnsServers)` **only** when optional `DNS_SERVERS` is configured; preserves default Node.js DNS behavior when unset/empty.
   - Configures `serverSelectionTimeoutMS` (`5000` ms default via `MONGODB_SERVER_SELECTION_TIMEOUT_MS`) and `socketTimeoutMS` (`45000` ms default via `MONGODB_SOCKET_TIMEOUT_MS`).
   - Deduplicates concurrent `connectDatabase()` calls and skips `mongoose.connect()` when `readyState === 1`.
   - Registers lifecycle event listeners once (`connected`, `error`, `disconnected`, `reconnected`) without logging `MONGODB_URI` or credentials.
