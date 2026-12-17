@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 10 Task 2: Responsive UI Audit and Improvements
+- **Phase:** Phase 10 — Task 2
+- **Summary:** Conducted a responsive-layout audit across `320px`–`1280px+` and applied targeted, non-redesign fixes: added `min-w-0` to `<main>` in `DashboardLayout.jsx` and `MainLayout.jsx` to prevent flex-child horizontal overflow around tables/cards; added `sidebarOpen` `aria-expanded`, `aria-controls="mobile-nav-menu"`, `Escape` close, `whitespace-nowrap` nav links, and `max-w-[120px] truncate` user pill in `Navbar.jsx`; added `max-w-[85vw] overflow-y-auto` and `Escape` close to `Sidebar.jsx`; added `max-h-[90vh] overflow-y-auto` and `flex-wrap` footer to `Modal.jsx`; and added `break-words` / `truncate` safeguards in `CourseCard.jsx`. Added `client/src/tests/responsiveLayout.test.jsx`.
+- **Validation:** `npm --prefix client test -- src/tests/responsiveLayout.test.jsx` passed (`3/3` in `4.52s`, `165ms` test time); `npm run test:client` passed (`12` files, `70/70` tests in `18.72s`); `npm run build:client` passed (`142` modules, `31.17 kB` CSS & `370.32 kB` JS in `2.96s`).
+
 ### [2026-12-18] — Phase 10 Task 1: Admin Dashboard Integration and Live Data
 - **Phase:** Phase 10 — Task 1
 - **Summary:** Replaced static mock data in `client/src/pages/AdminDashboardPage.jsx` with live `courseService.getManagedCourses` (total, published, draft counts, newest 10 courses table with edit links, and level distribution) and `courseService.getCategories` (category breakdown with `publishedCourseCount`) for authenticated `admin` users only. Added explicit bounded labels (`First N of M courses`), honest note that user/enrollment/revenue analytics are not exposed by current backend endpoints, loading/empty/error + retry states, and `AbortController` + sequence-number guards. Added `client/src/tests/adminDashboard.test.jsx`.
