@@ -1,6 +1,6 @@
 # Enrollment and Progress Tracking
 
-> **Status:** Phase 9 Tasks 1–3 — Backend Progress API, Lesson Completion & Student Progress Page Implemented (Dashboard Integration Pending Task 4)  
+> **Status:** Phase 9 Tasks 1–4 — Backend Progress API, Lesson Completion, Student Progress Page & Live Dashboard Progress/Activity Implemented (Pending Architect Closure Approval)  
 > **Last Updated:** 2026-12-18
 
 ---
@@ -14,7 +14,7 @@
   - `client/src/services/enrollmentService.js` provides `enrollInCourse`, `getMyEnrollments`, and `findEnrollmentForCourse` (with `AbortController` `signal` support).
   - On `CourseDetailsPage`, guests see `Sign in to Enroll` (redirecting to `/login` with `state.from` preserved and validated against open redirects in `LoginPage`), authenticated students see `Checking enrollment status...` → `Enroll Now` (with pending lock) or `Enrolled` + `Go to My Courses` (`/my-courses`), and `409 ALREADY_ENROLLED` transitions cleanly to the enrolled state. Instructors and admins do not see student enrollment controls.
   - On `MyCoursesPage` (`/my-courses`, protected by `ProtectedRoute allowedRoles={['student']}`), students view live enrollments via `GET /api/enrollments`, filter by `All`, `Active`, `Completed`, or `Dropped` (resetting pagination to page 1), navigate pages via `Pagination`, see authoritative status badges (`Active` / `Completed` / `Dropped`) + informational `progressPercentage` without inferring status from progress, and navigate to `/courses/:id` when the course is available.
-- **Student Dashboard Integration (Phase 8 Data Readiness Task 4):** `DashboardPage` (`/dashboard`) loads live `GET /api/enrollments` (`limit: 50`) and `GET /api/recommendations` (`limit: 2`) data for authenticated `student` users (using `AbortController` + request sequence guards, authoritative `status === 'completed'` counts, and real MongoDB course IDs), skips student-only APIs for `instructor`/`admin` roles, and displays honest `Pending Phase 9` placeholders for lesson progress tracking and Recent Learning Activity.
+- **Student Dashboard Integration (Phase 8 Data Readiness Task 4 & Phase 9 Task 4):** `DashboardPage` (`/dashboard`) loads live `GET /api/enrollments` (`limit: 50`), `GET /api/progress` (`limit: 50`), and `GET /api/recommendations` (`limit: 2`) data for authenticated `student` users (using `AbortController` + request sequence guards, authoritative `active`/`completed` counts excluding `dropped`, `Lessons Completed` percentage/ratio, and `Recent Learning Activity` derived from real `Progress.lastCompletedAt` and `Enrollment.lastAccessedAt` timestamps with an honest `"No recent learning activity yet."` empty state), and skips student-only APIs for `instructor`/`admin` roles.
 - **Pending Tasks:** Phase 9 Progress Tracking (`Progress` mutations and lesson completion) and any Phase 7 closure/status-management enhancements remain deferred.
 
 ---

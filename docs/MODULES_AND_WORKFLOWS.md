@@ -1,6 +1,6 @@
 # Modules and Workflows
 
-> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module, Phase 7 Enrollment Module, Phase 8 Recommendation Logic & Phase 9 Tasks 1–3 Implemented  
+> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module, Phase 7 Enrollment Module, Phase 8 Recommendation Logic & Phase 9 Progress Tracking Implemented  
 > **Last Updated:** 2026-12-18
 
 ---
@@ -52,7 +52,7 @@
 | `CourseDetailsPage` | `/courses/:id` | Live `GET /api/courses/:id`, student enrollment status & `POST /api/enrollments`, plus student `GET /api/progress/:courseId` & lesson completion | Implemented (Phases 6, 7 & Phase 9 Task 2) |
 | `LoginPage` | `/login` | Live `POST /api/auth/login` via `AuthContext` | Implemented (Phase 5) |
 | `RegisterPage` | `/register` | Live `POST /api/auth/register` via `AuthContext` | Implemented (Phase 5) |
-| `DashboardPage` | `/dashboard` | Live `GET /api/enrollments` & `GET /api/recommendations` via `enrollmentService` & `recommendationService` (Phase 9 progress placeholders) | Implemented (Data Readiness Task 4) |
+| `DashboardPage` | `/dashboard` | Live `GET /api/enrollments`, `GET /api/progress`, & `GET /api/recommendations` via services (real KPIs & recent activity from `lastCompletedAt`/`lastAccessedAt`) | Implemented (Phase 8 Task 4 & Phase 9 Task 4) |
 | `RecommendationsPage` | `/recommendations` | Live `GET /api/recommendations` via `recommendationService` (match score, expandable breakdown/reasons, cold-start, limit selector) | Implemented (Phase 8 Task 3) |
 | `MyCoursesPage` | `/my-courses` | Live `GET /api/enrollments` via `enrollmentService` (status tabs, pagination, authoritative badges) | Implemented (Phase 7 Task 3) |
 | `ProgressPage` | `/progress` | Live `GET /api/progress` via `progressService` (+ `GET /api/enrollments` for 0% unstarted courses, student-only route) | Implemented (Phase 9 Task 3) |

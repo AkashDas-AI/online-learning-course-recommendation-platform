@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 9 Task 4: Dashboard Progress and Recent Learning Activity Integration
+- **Phase:** Phase 9 — Task 4
+- **Summary:** Replaced the remaining `Pending Phase 9` progress and recent-activity placeholders in `client/src/pages/DashboardPage.jsx` with live `progressService.getMyProgress({ page: 1, limit: 50 })` data alongside `enrollmentService.getMyEnrollments({ page: 1, limit: 50 })` and `recommendationService.getRecommendations({ limit: 2 })` for authenticated `student` users (using `AbortController` + sequence-number guards). Displays active (excluding `dropped`) and completed counts, `Lessons Completed` percentage and ratio, bounded pagination notices when `hasNextPage` is true, and `Recent Learning Activity` derived strictly from real `Progress.lastCompletedAt` and `Enrollment.lastAccessedAt` timestamps with an honest `"No recent learning activity yet."` empty state. Updated `client/src/tests/dashboardPage.test.jsx`.
+- **Validation:** `npm --prefix client test -- src/tests/dashboardPage.test.jsx` passed (`4/4` in `4.65s`, `254ms` test time); `npm run test:client` passed (`10` files, `62/62` tests in `15.89s`); `npm run build:client` passed (`143` modules, `30.61 kB` CSS & `368.48 kB` JS in `2.66s`).
+
 ### [2026-12-18] — Phase 9 Task 3: Student Progress Page Integration
 - **Phase:** Phase 9 — Task 3
 - **Summary:** Replaced mock data in `client/src/pages/ProgressPage.jsx` with live `progressService.getMyProgress({ page, limit: 10 })` (and page-1 `enrollmentService.getMyEnrollments` lookup to surface active enrolled courses with no `Progress` record yet as `0%` without inventing `Progress` records). Moved `/progress` under `ProtectedRoute allowedRoles={['student']}` in `client/src/routes/AppRouter.jsx` and guarded `isStudent` inside `ProgressPage`. Displays tracked course KPIs, authoritative `enrollment.status` badges, unique completed/total lesson counts, last activity date, course links, `Pagination`, loading/empty/error + retry states, and `AbortController` + sequence-number guards. Added `client/src/tests/progressPage.test.jsx`.
