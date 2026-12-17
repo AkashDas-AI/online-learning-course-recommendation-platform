@@ -1,6 +1,11 @@
 import { Button } from '../common/Button';
 
-export function Pagination({ pagination, onPageChange, disabled = false }) {
+export function Pagination({
+  pagination,
+  onPageChange,
+  disabled = false,
+  ariaLabel = 'Pagination',
+}) {
   if (!pagination || pagination.totalPages <= 1) {
     return null;
   }
@@ -9,7 +14,7 @@ export function Pagination({ pagination, onPageChange, disabled = false }) {
 
   return (
     <nav
-      aria-label="Course catalog pagination"
+      aria-label={ariaLabel}
       className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-stone-200/80 bg-surface px-4 py-3 shadow-card sm:flex-row"
     >
       <p className="text-xs font-medium text-slate-600">

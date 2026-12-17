@@ -1,14 +1,26 @@
-import { useEffect } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { XIcon } from './Icons';
 
 export function Modal({ isOpen, onClose, title, children, footer }) {
+  const titleId = useId();
+  const dialogRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
   useEffect(() => {
     if (!isOpen) return undefined;
+    previousFocusRef.current = document.activeElement;
+    dialogRef.current?.focus();
+
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') onClose?.();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+      }
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -18,11 +30,15 @@ export function Modal({ isOpen, onClose, title, children, footer }) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-title"
+      aria-labelledby={titleId}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-stone-200/80 bg-surface shadow-xl">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-stone-200/80 bg-surface shadow-xl focus:outline-none"
+      >
         <div className="flex items-center justify-between border-b border-stone-200/80 px-5 py-4">
-          <h2 id="modal-title" className="text-base font-semibold text-ink">
+          <h2 id={titleId} className="text-base font-semibold text-ink">
             {title}
           </h2>
           <button

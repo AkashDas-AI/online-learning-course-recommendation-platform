@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 export function Input({
   id,
   label,
@@ -7,7 +9,8 @@ export function Input({
   icon: Icon,
   ...props
 }) {
-  const inputId = id || props.name;
+  const generatedId = useId();
+  const inputId = id || props.name || generatedId;
 
   return (
     <div className="w-full">
@@ -46,7 +49,11 @@ export function Input({
         />
       </div>
       {error && (
-        <p id={`${inputId}-error`} className="mt-1 text-xs text-rose-600">
+        <p
+          id={`${inputId}-error`}
+          role="alert"
+          className="mt-1 text-xs text-rose-600"
+        >
           {error}
         </p>
       )}
