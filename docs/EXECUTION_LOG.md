@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 8 Data Readiness Remediation (Task 1): Catalog Seeder
+- **Phase:** Phase 8 — Data Readiness Remediation (Task 1)
+- **Summary:** Created root-level `seed-catalog.ps1` and `server/scripts/seedCatalog.js` (with `seed:catalog` script in `server/package.json`) to idempotently upsert 4 categories and insert 6 published courses using an existing active instructor account (`NODE_ENV=development` and explicit confirmation required; existing courses and drafts preserved). Added `server/tests/seedCatalog.test.js`. (Not executed against MongoDB Atlas.)
+- **Validation:** `node --check server/scripts/seedCatalog.js` and PowerShell AST parse on `seed-catalog.ps1` passed; `npm --prefix server test -- tests/seedCatalog.test.js` passed (`5/5` tests in `1.287s`); `npm run test:server` (outside sandbox) passed (`12` suites, `108/108` tests in `6.905s`).
+
 ### [2026-12-17] — Phase 8: Recommendation Logic Audit & Formal Closure Record
 - **Phase:** Phase 8 — Recommendation Logic (Tasks 1–3 Complete; Pending Architect Approval)
 - **Audit Scope:** Audited backend engine (`recommendationService.js`, `recommendations.test.js`), API (`recommendationValidator.js`, `recommendationController.js`, `recommendationRoutes.js`, `routes/index.js`, `recommendationRoutes.test.js`), frontend (`recommendationService.js`, `RecommendationCard.jsx`, `RecommendationsPage.jsx`, `AppRouter.jsx`, `Sidebar.jsx`, `Navbar.jsx`, `recommendations.test.jsx`), all 12 `docs/` files, `LIMIT-009`, and Phase 8 Git history.

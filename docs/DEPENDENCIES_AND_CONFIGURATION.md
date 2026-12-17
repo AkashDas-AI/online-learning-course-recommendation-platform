@@ -68,6 +68,7 @@
 - `.editorconfig`: UTF-8 encoding, LF line endings, 2-space indentation, final newline insertion.
 - `.gitattributes`: LF normalization for text files, CRLF for `.bat`/`.cmd`, binary handling for media/font assets.
 - `package.json`: Root orchestration scripts (`install:client`, `install:server`, `install:all`, `dev:client`, `dev:server`, `build:client`, `test:client`, `test:server`).
+- `seed-catalog.ps1` & `server/package.json` (`seed:catalog`): Root PowerShell catalog seeder delegating to `server/scripts/seedCatalog.js` (requires `NODE_ENV=development` and `MONGODB_URI` in `server/.env`; never runs automatically at startup or in tests).
 - `LICENSE`: MIT License (Copyright 2026 Akash Das).
 - `README.md`: Project overview, roadmap, structure, and setup instructions.
 

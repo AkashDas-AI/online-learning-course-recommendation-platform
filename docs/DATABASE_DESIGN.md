@@ -52,3 +52,10 @@ All models use `mongoose.models.<Name> || mongoose.model(...)` to prevent model 
 - Compound unique indexes on `Enrollment` (`{ student: 1, course: 1 }`), `Progress` (`{ student: 1, course: 1 }`, `{ enrollment: 1 }`), and `Review` (`{ student: 1, course: 1 }`) enforce business integrity at the database level.
 - In Phase 7 Task 1, `enrollmentService` relies on `Enrollment`'s existing `{ student: 1, course: 1 }` unique index as the concurrency safeguard alongside an application-level pre-check, translating MongoDB `11000` duplicate-key errors into `409 ALREADY_ENROLLED`. No schema changes were made.
 - `Course` includes `{ category: 1, level: 1, isPublished: 1 }`, `{ tags: 1 }`, and a text index on `title`, `description`, and `tags` to support Phase 6 catalog filtering/search and Phase 8 recommendation candidate queries.
+
+---
+
+## 5. Catalog Seed Utility (`seed-catalog.ps1` / `server/scripts/seedCatalog.js`)
+- **Command:** `.\seed-catalog.ps1` (root PowerShell wrapper invoking `node ./server/scripts/seedCatalog.js --confirm [--instructor-email=<email>]`; npm script `npm --prefix server run seed:catalog`).
+- **Scope:** Upserts 4 `Category` documents (`web-development`, `data-science`, `cloud-devops`, `ui-ux`) using `$setOnInsert` and idempotently inserts 6 published `Course` records (2 Web Development, 2 Data Science and ML, 1 Cloud and DevOps, 1 UI/UX Design) only when their `slug` does not already exist.
+- **Safety & Safeguards:** Restricted to `NODE_ENV=development`, requires explicit confirmation, preserves existing courses and unpublished drafts without modification, never alters user roles, and uses an existing active `instructor` account (auto-selected only when exactly one exists, or via `--instructor-email`). Note: Implementing the utility does not execute it against MongoDB Atlas.
