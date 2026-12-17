@@ -647,5 +647,309 @@ describe('Progress Tracking API (/api/progress)', () => {
       expect(res.body.error.code).toBe('INTERNAL_SERVER_ERROR');
       expect(res.body.stack).toBeUndefined();
     });
+
+    it('re-reads latest Progress when concurrent completion alters completedLessonIds size so Enrollment is not overwritten with a stale percentage', async () => {
+      const { userId, cookie } = mockAuthUser('student', '24');
+      const courseId = makeId('2b');
+      const enrollmentId = makeId('5b');
+      const progressId = makeId('4b');
+      const l1 = makeId('31');
+      const l2 = makeId('32');
+
+      jest.spyOn(Course, 'findById').mockReturnValue({
+        select: jest.fn().mockResolvedValue({
+          _id: courseId,
+          title: 'Concurrent Course',
+          slug: 'concurrent-course',
+          level: 'Beginner',
+          durationHours: 4,
+          lessons: [{ _id: l1 }, { _id: l2 }],
+          totalLessons: 2,
+          isPublished: true,
+        }),
+      });
+      jest.spyOn(Enrollment, 'findOne').mockResolvedValue({
+        _id: enrollmentId,
+        student: userId,
+        course: courseId,
+        status: 'active',
+        progressPercentage: 0,
+        enrolledAt: new Date(),
+        completedAt: null,
+      });
+      jest.spyOn(Progress, 'findOne').mockReturnValue({
+        select: jest.fn().mockResolvedValue(null),
+      });
+      jest
+        .spyOn(Progress, 'findOneAndUpdate')
+        .mockResolvedValueOnce({
+          _id: progressId,
+          completedLessonIds: [l1],
+        })
+        // Conditional $size update returns null because a concurrent request added l2
+        .mockResolvedValueOnce(null);
+      jest.spyOn(Progress, 'findById').mockResolvedValue({
+        _id: progressId,
+        completedLessonIds: [l1, l2],
+        lastCompletedAt: new Date(),
+      });
+      const enrUpdateSpy = jest
+        .spyOn(Enrollment, 'findOneAndUpdate')
+        .mockResolvedValue({
+          _id: enrollmentId,
+          status: 'completed',
+          progressPercentage: 100,
+          enrolledAt: new Date(),
+          completedAt: new Date(),
+          lastAccessedAt: new Date(),
+        });
+
+      const res = await request(app)
+        .post(`/api/progress/${courseId}/lessons/${l1}/complete`)
+        .set('Cookie', [cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.progress.uniqueCompletedLessons).toBe(2);
+      expect(res.body.data.progress.progressPercentage).toBe(100);
+      expect(enrUpdateSpy).toHaveBeenCalledWith(
+        { _id: enrollmentId, student: userId },
+        expect.objectContaining({
+          $set: expect.objectContaining({
+            progressPercentage: 100,
+            status: 'completed',
+          }),
+        }),
+        { new: true }
+      );
+    });
+
+    it('recovers Enrollment synchronization when a partial Enrollment failure is followed by a repeated completion request', async () => {
+      const { userId, cookie } = mockAuthUser('student', '25');
+      const courseId = makeId('2c');
+      const enrollmentId = makeId('5c');
+      const progressId = makeId('4c');
+      const l1 = makeId('31');
+
+      jest.spyOn(Course, 'findById').mockReturnValue({
+        select: jest.fn().mockResolvedValue({
+          _id: courseId,
+          title: 'Recovery Course',
+          slug: 'recovery-course',
+          level: 'Beginner',
+          durationHours: 3,
+          lessons: [{ _id: l1 }],
+          totalLessons: 1,
+          isPublished: true,
+        }),
+      });
+      jest.spyOn(Enrollment, 'findOne').mockResolvedValue({
+        _id: enrollmentId,
+        student: userId,
+        course: courseId,
+        status: 'active',
+        progressPercentage: 0,
+        enrolledAt: new Date(),
+        completedAt: null,
+      });
+      jest
+        .spyOn(Progress, 'findOne')
+        .mockReturnValueOnce({ select: jest.fn().mockResolvedValue(null) })
+        .mockReturnValueOnce({
+          select: jest.fn().mockResolvedValue({
+            completedLessonIds: [l1],
+            lastCompletedAt: new Date(),
+          }),
+        });
+      jest.spyOn(Progress, 'findOneAndUpdate').mockResolvedValue({
+        _id: progressId,
+        completedLessonIds: [l1],
+        uniqueCompletedLessons: 1,
+        totalLessonsSnapshot: 1,
+        progressPercentage: 100,
+        lastCompletedAt: new Date(),
+      });
+      jest
+        .spyOn(Enrollment, 'findOneAndUpdate')
+        .mockRejectedValueOnce(new Error('Transient Enrollment write failure'))
+        .mockResolvedValueOnce({
+          _id: enrollmentId,
+          status: 'completed',
+          progressPercentage: 100,
+          enrolledAt: new Date(),
+          completedAt: new Date(),
+          lastAccessedAt: new Date(),
+        });
+
+      const firstAttempt = await request(app)
+        .post(`/api/progress/${courseId}/lessons/${l1}/complete`)
+        .set('Cookie', [cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE);
+      expect(firstAttempt.status).toBe(500);
+
+      const retryAttempt = await request(app)
+        .post(`/api/progress/${courseId}/lessons/${l1}/complete`)
+        .set('Cookie', [cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE);
+      expect(retryAttempt.status).toBe(200);
+      expect(retryAttempt.body.data.alreadyCompleted).toBe(true);
+      expect(retryAttempt.body.data.progress.progressPercentage).toBe(100);
+      expect(retryAttempt.body.data.progress.enrollment.status).toBe('completed');
+    });
+
+    it('preserves existing completed status and completedAt when a completed enrollment receives another completion', async () => {
+      const { userId, cookie } = mockAuthUser('student', '26');
+      const courseId = makeId('2d');
+      const enrollmentId = makeId('5d');
+      const progressId = makeId('4d');
+      const l1 = makeId('31');
+      const l2 = makeId('32');
+      const originalCompletedAt = new Date('2026-12-10T12:00:00.000Z');
+
+      jest.spyOn(Course, 'findById').mockReturnValue({
+        select: jest.fn().mockResolvedValue({
+          _id: courseId,
+          title: 'Completed Course',
+          slug: 'completed-course',
+          level: 'Intermediate',
+          durationHours: 5,
+          lessons: [{ _id: l1 }, { _id: l2 }],
+          totalLessons: 2,
+          isPublished: true,
+        }),
+      });
+      jest.spyOn(Enrollment, 'findOne').mockResolvedValue({
+        _id: enrollmentId,
+        student: userId,
+        course: courseId,
+        status: 'completed',
+        progressPercentage: 100,
+        enrolledAt: new Date('2026-12-01T00:00:00.000Z'),
+        completedAt: originalCompletedAt,
+      });
+      jest.spyOn(Progress, 'findOne').mockReturnValue({
+        select: jest.fn().mockResolvedValue({
+          completedLessonIds: [l1],
+          lastCompletedAt: new Date(),
+        }),
+      });
+      jest.spyOn(Progress, 'findOneAndUpdate').mockResolvedValue({
+        _id: progressId,
+        completedLessonIds: [l1, l2],
+        uniqueCompletedLessons: 2,
+        totalLessonsSnapshot: 2,
+        progressPercentage: 100,
+        lastCompletedAt: new Date(),
+      });
+      const enrUpdateSpy = jest
+        .spyOn(Enrollment, 'findOneAndUpdate')
+        .mockResolvedValue({
+          _id: enrollmentId,
+          status: 'completed',
+          progressPercentage: 100,
+          enrolledAt: new Date('2026-12-01T00:00:00.000Z'),
+          completedAt: originalCompletedAt,
+          lastAccessedAt: new Date(),
+        });
+
+      const res = await request(app)
+        .post(`/api/progress/${courseId}/lessons/${l2}/complete`)
+        .set('Cookie', [cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE);
+
+      expect(res.status).toBe(200);
+      expect(enrUpdateSpy).toHaveBeenCalledWith(
+        { _id: enrollmentId, student: userId },
+        expect.objectContaining({
+          $set: expect.objectContaining({
+            status: 'completed',
+            completedAt: originalCompletedAt,
+          }),
+        }),
+        { new: true }
+      );
+    });
+
+    it('recalculates progress from authoritative course lessons when lessons are added or removed', async () => {
+      const { userId, cookie } = mockAuthUser('student', '27');
+      const courseId = makeId('2e');
+      const enrollmentId = makeId('5e');
+      const progressId = makeId('4e');
+      const l1 = makeId('31');
+      const l2 = makeId('32');
+      const removedLesson = makeId('98');
+
+      // Course now has [l1, l2] (l2 added, removedLesson deleted), stale snapshot was 1
+      jest.spyOn(Course, 'findById').mockReturnValue({
+        select: jest.fn().mockResolvedValue({
+          _id: courseId,
+          title: 'Evolving Course',
+          slug: 'evolving-course',
+          level: 'Beginner',
+          durationHours: 4,
+          lessons: [{ _id: l1 }, { _id: l2 }],
+          totalLessons: 2,
+          isPublished: true,
+        }),
+      });
+      jest.spyOn(Enrollment, 'findOne').mockResolvedValue({
+        _id: enrollmentId,
+        student: userId,
+        course: courseId,
+        status: 'active',
+        progressPercentage: 100,
+        enrolledAt: new Date(),
+        completedAt: null,
+      });
+      jest.spyOn(Progress, 'findOne').mockReturnValue({
+        select: jest.fn().mockResolvedValue({
+          completedLessonIds: [l1, removedLesson],
+          lastCompletedAt: new Date(),
+        }),
+      });
+      const progressUpdateSpy = jest
+        .spyOn(Progress, 'findOneAndUpdate')
+        .mockResolvedValueOnce({
+          _id: progressId,
+          completedLessonIds: [l1, removedLesson],
+        })
+        .mockResolvedValueOnce({
+          _id: progressId,
+          completedLessonIds: [l1],
+        })
+        .mockResolvedValueOnce({
+          _id: progressId,
+          completedLessonIds: [l1],
+          uniqueCompletedLessons: 1,
+          totalLessonsSnapshot: 2,
+          progressPercentage: 50,
+          lastCompletedAt: new Date(),
+        });
+      jest.spyOn(Enrollment, 'findOneAndUpdate').mockResolvedValue({
+        _id: enrollmentId,
+        status: 'active',
+        progressPercentage: 50,
+        enrolledAt: new Date(),
+        completedAt: null,
+        lastAccessedAt: new Date(),
+      });
+
+      const res = await request(app)
+        .post(`/api/progress/${courseId}/lessons/${l1}/complete`)
+        .set('Cookie', [cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.progress.completedLessonIds).toEqual([String(l1)]);
+      expect(res.body.data.progress.uniqueCompletedLessons).toBe(1);
+      expect(res.body.data.progress.totalLessonsSnapshot).toBe(2);
+      expect(res.body.data.progress.progressPercentage).toBe(50);
+      expect(progressUpdateSpy).toHaveBeenNthCalledWith(
+        2,
+        { _id: progressId },
+        { $pull: { completedLessonIds: { $nin: [l1, l2] } } },
+        { new: true }
+      );
+    });
   });
 });
