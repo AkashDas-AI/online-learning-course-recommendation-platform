@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 10 Supporting Task: Development Admin Promotion Utility
+- **Phase:** Phase 10 — Supporting Setup
+- **Summary:** Implemented `server/scripts/promoteAdmin.js` (`npm --prefix server run promote:admin`) following `promoteInstructor.js` conventions to safely promote an existing active account to `admin` in `NODE_ENV=development` with explicit `--confirm`, `--email=` / `PROMOTE_ADMIN_EMAIL` support, `isActive` check, secret-free JSON output, and `finally` DB cleanup. Added `server/tests/promoteAdmin.test.js` (`8` tests) and documented execution and rollback commands in `docs/AUTHENTICATION_AND_AUTHORIZATION.md`. (Not executed against Atlas yet.)
+- **Validation:** `npm --prefix server test -- tests/promoteAdmin.test.js` passed (`1/1` suite, `8/8` tests in `1.646s`); `npm run test:server` (outside sandbox) passed (`15/15` suites, `140/140` tests in `6.162s`).
+
 ### [2026-12-18] — Phase 10 Task 4: Integration Regression Testing and Formal Phase Audit
 - **Phase:** Phase 10 — Task 4 (Formal Closure Audit)
 - **Audit Scope:** Audited all Phase 10 deliverables across `AdminDashboardPage.jsx`, `DashboardLayout.jsx`, `MainLayout.jsx`, `Navbar.jsx`, `Sidebar.jsx`, `CourseCard.jsx`, `Input.jsx`, `Button.jsx`, `Loader.jsx`, `Modal.jsx`, `Pagination.jsx`, and all 12 `docs/` files. Identified and fixed a modal keyboard focus-containment gap in `Modal.jsx` by trapping `Tab`/`Shift+Tab` within focusable dialog elements so background controls cannot receive keyboard focus while a modal is open, and added a regression test in `client/src/tests/accessibility.test.jsx`.

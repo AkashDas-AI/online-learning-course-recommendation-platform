@@ -99,3 +99,20 @@ Implemented in Phase 3:
 - **CORS (`server/config/cors.js`):** Allowlists `env.clientOrigins` with `credentials: true` and rejects wildcard `*` or disallowed browser origins (`403 CORS_ORIGIN_DENIED`).
 - **Rate Limiting (`server/middleware/rateLimiter.js`):** General `/api` rate limiter using `express-rate-limit` (`standardHeaders: true`, `legacyHeaders: false`).
 - **Request & Cookie Parsing (`server/app.js`):** `express.json` / `express.urlencoded` with `10kb` limit and `cookie-parser` foundation (auth cookies themselves are deferred to Phase 5).
+
+---
+
+## 6. Development-Only Admin Promotion Utility (`server/scripts/promoteAdmin.js`)
+- **Purpose:** Safely promotes an existing, active registered account to `admin` for development verification without creating a new user or modifying passwords/profiles.
+- **Safeguards:** Restricted to `NODE_ENV=development`, requires explicit `--confirm`, validates email format, verifies the account exists and has `isActive !== false`, rejects arbitrary `--role` flags, and always closes the MongoDB connection in `finally`.
+- **Execution Command:**
+  ```powershell
+  npm --prefix server run promote:admin -- --email=<target-email> --confirm
+  ```
+  *(Or via environment variable `PROMOTE_ADMIN_EMAIL=<target-email>` with `--confirm`.)*
+- **Rollback Procedure (Restore Previous Role):**
+  - Record the `previousRole` printed in the JSON output (e.g. `instructor` or `student`).
+  - To restore `instructor` (or `student`) in development without modifying any other fields:
+    ```powershell
+    node --input-type=module -e "import { connectDatabase, disconnectDatabase } from './server/config/database.js'; import User from './server/models/User.js'; await connectDatabase(); try { const u = await User.findOne({ email: '<target-email>' }); if (u) { u.role = '<previousRole>'; await u.save(); } } finally { await disconnectDatabase(); }"
+    ```
