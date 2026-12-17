@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 9 Task 2: Frontend Lesson Completion and Progress Interaction
+- **Phase:** Phase 9 — Task 2
+- **Summary:** Created `client/src/services/progressService.js` (`getMyProgress`, `getCourseProgress`, `completeLesson`, `normalizeProgress`, exported via `client/src/services/index.js`) reusing the shared `apiClient` with `withCredentials: true`, in-memory `X-CSRF-Token`, and `AbortSignal` support. Integrated live course progress and per-lesson completion into `client/src/pages/CourseDetailsPage.jsx` for enrolled students only (authoritative progress bar, completed/total counts, `Completed` lesson badges, `Mark Complete` buttons with per-lesson pending locks, idempotent repeat-completion feedback, `401`/`403`/`404`/`409 ENROLLMENT_DROPPED` handling, `Retry Progress`, and `AbortController` + sequence-number race guards). Preserved existing read-only syllabus for guests, non-enrolled students, and staff. Added `client/src/tests/progress.test.jsx`.
+- **Validation:** `npm --prefix client test -- src/tests/progress.test.jsx` passed (`7/7` in `4.37s`, `375ms` test time); `npm run test:client` passed (`9` files, `56/56` tests in `14.20s`); `npm run build:client` passed (`143` modules, `30.44 kB` CSS & `360.38 kB` JS in `3.45s`).
+
 ### [2026-12-18] — Phase 9 Task 1: Backend Progress Tracking API and Business Logic
 - **Phase:** Phase 9 — Task 1
 - **Summary:** Implemented student-only Progress Tracking backend (`server/validators/progressValidator.js`, `server/services/progressService.js`, `server/controllers/progressController.js`, `server/routes/progressRoutes.js`, mounted at `/api/progress` in `server/routes/index.js`). Supports `GET /api/progress`, `GET /api/progress/:courseId`, and CSRF-protected `POST /api/progress/:courseId/lessons/:lessonId/complete`. Enforces `protect` + `authorize('student')`, derives identity strictly from `req.user.id`, requires non-dropped enrollment and valid course lesson membership, computes `(uniqueCompletedLessons / totalLessons) * 100` (capped at `100`, `0` for zero-lesson courses), uses atomic `$addToSet` upserts with `11000` duplicate-key recovery, treats duplicate completions idempotently, and synchronizes `Enrollment.progressPercentage`, `lastAccessedAt`, and `status: 'completed'` + `completedAt` at `100%`. Added `server/tests/progress.test.js` (`14` tests).

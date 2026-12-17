@@ -185,12 +185,14 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 - **Access:** Protected (`protect` + `authorize('student')`). Requires an existing `Enrollment` for `(req.user.id, courseId)`.
 - **Success (`200 OK`):** `{ "success": true, "message": "Course progress retrieved.", "data": { "progress": { "_id", "student", "course", "enrollment", "completedLessonIds", "uniqueCompletedLessons", "totalLessonsSnapshot", "progressPercentage", "lastCompletedAt" } } }` (returns a derived `0%` representation when enrolled with no completed lessons yet).
 - **Errors:** `400 VALIDATION_ERROR` (invalid `courseId`), `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 COURSE_NOT_FOUND`, `404 ENROLLMENT_NOT_FOUND`
+- **Frontend Consumer:** `progressService.getCourseProgress` (`CourseDetailsPage` for enrolled students only).
 
 #### `POST /api/progress/:courseId/lessons/:lessonId/complete`
 - **Access:** Protected (`csrfProtection` + `protect` + `authorize('student')`). Rejects any unexpected request body fields (`400 VALIDATION_ERROR`).
 - **Behavior:** Requires an existing non-dropped `Enrollment` (`404 ENROLLMENT_NOT_FOUND` / `409 ENROLLMENT_DROPPED`) and verifies `lessonId` belongs to `Course.lessons` (`404 LESSON_NOT_FOUND`). Atomically upserts `Progress` via `$addToSet`, recalculates `(uniqueCompletedLessons / totalLessons) × 100` (capped at `100`, `0` for zero-lesson courses), and synchronizes `Enrollment.progressPercentage`, `Enrollment.lastAccessedAt`, and `Enrollment.status = 'completed'` + `completedAt` at `100%`. Idempotent on repeated completion (`alreadyCompleted: true`).
 - **Success (`200 OK`):** `{ "success": true, "message": "Lesson marked as completed." | "Lesson was already marked as completed.", "data": { "alreadyCompleted": Boolean, "progress": { ... } } }`
 - **Errors:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN` (non-student or CSRF), `404 COURSE_NOT_FOUND`, `404 ENROLLMENT_NOT_FOUND`, `404 LESSON_NOT_FOUND`, `409 ENROLLMENT_DROPPED`
+- **Frontend Consumer:** `progressService.completeLesson` (`CourseDetailsPage` syllabus `Mark Complete` action).
 
 ### Future Endpoint Groups (Not Implemented Yet)
 - **Reviews & Admin Analytics:** Planned for Phase 10+

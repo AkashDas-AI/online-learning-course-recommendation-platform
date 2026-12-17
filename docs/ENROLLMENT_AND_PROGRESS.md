@@ -1,6 +1,6 @@
 # Enrollment and Progress Tracking
 
-> **Status:** Phase 9 Task 1 — Backend Progress Tracking API Implemented (Frontend Progress Integration Pending Task 2)  
+> **Status:** Phase 9 Tasks 1–2 — Backend Progress API & Course Details Lesson Completion Implemented (ProgressPage & Dashboard Integration Pending Tasks 3–4)  
 > **Last Updated:** 2026-12-18
 
 ---
@@ -26,6 +26,10 @@
   - `POST /api/progress/:courseId/lessons/:lessonId/complete` — idempotent, CSRF-protected lesson completion.
 - **Authorization & Ownership:** Strictly `protect` + `authorize('student')`; student identity always comes from `req.user.id`; requires an existing non-dropped `Enrollment` (`404 ENROLLMENT_NOT_FOUND` / `409 ENROLLMENT_DROPPED`) and verifies `lessonId` exists in `Course.lessons` (`404 LESSON_NOT_FOUND`).
 - **Concurrency & Consistency Strategy:** Uses atomic `$addToSet` upsert on `Progress` (`{ student, course }`) with MongoDB `11000` duplicate-key recovery, `$size`-guarded metrics updates (with `Progress.findById` re-read on concurrent additions), `$pull` pruning of removed lessons, and conditional `Enrollment` synchronization (`progressPercentage: { $lte: metrics.progressPercentage }` when the course lesson count has not changed, preventing stale concurrent requests from lowering `progressPercentage` or reverting `completed` status, while still allowing downward recalculation when lessons are added). Multi-document MongoDB transactions are not required/assumed so the service works identically across Atlas replica sets and standalone/mocked environments (`LIMIT-010`).
+
+- **Frontend Lesson Completion (`CourseDetailsPage` — Phase 9 Task 2):**
+  - `client/src/services/progressService.js` provides `getMyProgress`, `getCourseProgress`, and `completeLesson` (reusing `apiClient`, `withCredentials: true`, in-memory `X-CSRF-Token`, and `AbortSignal` support).
+  - On `CourseDetailsPage`, only enrolled students (`isStudent && enrollment`) fetch `GET /api/progress/:courseId` and see the live progress bar (`role="progressbar"`), authoritative completed/total count, `Completed` lesson badges, and per-lesson `Mark Complete` buttons (with per-lesson pending locks, `409 ENROLLMENT_DROPPED` / `401` / `403` / `404` / retry handling, and `AbortController` race guards). Guests, non-enrolled students, and staff (`instructor`/`admin`) never see lesson completion controls.
 
 ### Progress Calculation Formula
 ```text

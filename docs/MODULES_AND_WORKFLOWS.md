@@ -1,6 +1,6 @@
 # Modules and Workflows
 
-> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module, Phase 7 Enrollment Module, Phase 8 Recommendation Logic & Phase 9 Task 1 Backend Progress Tracking Complete  
+> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module, Phase 7 Enrollment Module, Phase 8 Recommendation Logic & Phase 9 Tasks 1–2 Implemented  
 > **Last Updated:** 2026-12-18
 
 ---
@@ -49,7 +49,7 @@
 | :--- | :--- | :--- | :--- |
 | `HomePage` | `/` | Live `GET /api/courses` (`sort: popular`, `limit: 3`) & `GET /api/categories` via `courseService` | Implemented (Data Readiness Task 3) |
 | `CoursesPage` | `/courses` | Live `GET /api/courses` & `GET /api/categories` via `courseService` (debounced search, category/level/sort, pagination) | Implemented (Phase 6 Task 2 & Data Readiness Task 2) |
-| `CourseDetailsPage` | `/courses/:id` | Live `GET /api/courses/:id` + live student enrollment status & `POST /api/enrollments` | Implemented (Phase 6 Task 2 & Phase 7 Task 2) |
+| `CourseDetailsPage` | `/courses/:id` | Live `GET /api/courses/:id`, student enrollment status & `POST /api/enrollments`, plus student `GET /api/progress/:courseId` & lesson completion | Implemented (Phases 6, 7 & Phase 9 Task 2) |
 | `LoginPage` | `/login` | Live `POST /api/auth/login` via `AuthContext` | Implemented (Phase 5) |
 | `RegisterPage` | `/register` | Live `POST /api/auth/register` via `AuthContext` | Implemented (Phase 5) |
 | `DashboardPage` | `/dashboard` | Live `GET /api/enrollments` & `GET /api/recommendations` via `enrollmentService` & `recommendationService` (Phase 9 progress placeholders) | Implemented (Data Readiness Task 4) |
@@ -68,7 +68,7 @@
 - **Dashboard (`dashboard/`):** `StatisticsCard`, `ProgressCard`, `RecommendationCard`, `RecentLearningActivity`
 
 ### Services, Context, Hooks & Utilities
-- `src/services/apiClient.js`, `src/services/authService.js`, `src/services/courseService.js`, `src/services/enrollmentService.js` & `src/services/recommendationService.js`: Centralized Axios instance (`VITE_API_BASE_URL`, `withCredentials: true`, in-memory `X-CSRF-Token`), auth calls, public & managed course calls, student enrollment calls, and student recommendation calls (`getRecommendations`).
+- `src/services/apiClient.js`, `src/services/authService.js`, `src/services/courseService.js`, `src/services/enrollmentService.js`, `src/services/progressService.js` & `src/services/recommendationService.js`: Centralized Axios instance (`VITE_API_BASE_URL`, `withCredentials: true`, in-memory `X-CSRF-Token`), auth calls, public & managed course calls, student enrollment calls, student progress calls (`getMyProgress`, `getCourseProgress`, `completeLesson`), and student recommendation calls (`getRecommendations`).
 - `src/context/AuthContext.jsx` & `src/hooks/useAuth.js`: Full authentication state, session restoration via `GET /api/auth/me`, and `login`/`register`/`logout`/`refreshUser` actions (`isAuthImplemented: true`).
 - `src/utils/formatters.js`: `calculateProgressPercent`, `formatDurationHours`, `getInitials`.
 - `src/constants/routes.js` & `src/constants/mockData.js`: Route constants and clearly marked frontend-only mock data.
