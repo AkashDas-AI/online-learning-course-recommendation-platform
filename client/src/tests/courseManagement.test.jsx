@@ -542,4 +542,101 @@ describe('Instructor & Admin Course Management UI', () => {
       expect(screen.getByLabelText('Lesson 3 Title').value).toBe('Lesson A');
     });
   });
+
+  describe('ManageCoursesPage filters, pagination & permitted update contract', () => {
+    it('applies status filter and pagination navigation on ManageCoursesPage', async () => {
+      const getManagedSpy = vi
+        .spyOn(courseService, 'getManagedCourses')
+        .mockResolvedValue({
+          courses: [SAMPLE_MANAGED_COURSE],
+          pagination: {
+            page: 1,
+            limit: 12,
+            totalItems: 14,
+            totalPages: 2,
+            hasNextPage: true,
+            hasPrevPage: false,
+          },
+        });
+
+      renderWithAuth(<ManageCoursesPage />);
+
+      await waitFor(() => {
+        expect(screen.getByText('Express Security Patterns')).toBeTruthy();
+      });
+
+      fireEvent.change(screen.getByLabelText('Publication status'), {
+        target: { value: 'false' },
+      });
+
+      await waitFor(() => {
+        expect(getManagedSpy).toHaveBeenCalledWith(
+          expect.objectContaining({ isPublished: 'false', page: 1 }),
+          expect.any(AbortSignal)
+        );
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+      await waitFor(() => {
+        expect(getManagedSpy).toHaveBeenCalledWith(
+          expect.objectContaining({ isPublished: 'false', page: 2 }),
+          expect.any(AbortSignal)
+        );
+      });
+    });
+
+    it('sends only permitted fields on ManageCourseFormPage update', async () => {
+      vi.spyOn(courseService, 'getCategories').mockResolvedValue([
+        {
+          _id: SAMPLE_CAT_ID,
+          id: SAMPLE_CAT_ID,
+          name: 'Backend Engineering',
+          slug: 'backend-engineering',
+          publishedCourseCount: 1,
+        },
+      ]);
+      vi.spyOn(courseService, 'getManagedCourseById').mockResolvedValue(
+        SAMPLE_MANAGED_COURSE
+      );
+      const updateSpy = vi
+        .spyOn(courseService, 'updateCourse')
+        .mockResolvedValue(SAMPLE_MANAGED_COURSE);
+
+      renderWithAuth(
+        <Routes>
+          <Route
+            path={ROUTES.MANAGE_COURSE_EDIT}
+            element={<ManageCourseFormPage />}
+          />
+        </Routes>,
+        {},
+        [`/manage/courses/${SAMPLE_COURSE_ID}/edit`]
+      );
+
+      await waitFor(() => {
+        expect(screen.getByDisplayValue('Express Security Patterns')).toBeTruthy();
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+
+      await waitFor(() => {
+        expect(updateSpy).toHaveBeenCalledTimes(1);
+      });
+
+      const submittedPayload = updateSpy.mock.calls[0][1];
+      expect(Object.keys(submittedPayload).sort()).toEqual([
+        'category',
+        'description',
+        'durationHours',
+        'lessons',
+        'level',
+        'tags',
+        'title',
+      ]);
+      expect(submittedPayload).not.toHaveProperty('isPublished');
+      expect(submittedPayload).not.toHaveProperty('instructor');
+      expect(submittedPayload).not.toHaveProperty('rating');
+    });
+  });
 });
