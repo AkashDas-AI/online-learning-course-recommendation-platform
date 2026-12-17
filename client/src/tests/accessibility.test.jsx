@@ -130,6 +130,36 @@ describe('Phase 10 Task 3: UI Consistency & Accessibility Polish', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it('contains Tab and Shift+Tab focus within an open Modal so background controls cannot be focused', () => {
+    render(
+      <div>
+        <button type="button">Background Button</button>
+        <Modal
+          isOpen
+          onClose={vi.fn()}
+          title="Confirm Delete"
+          footer={<button type="button">Confirm Action</button>}
+        >
+          <p>Are you sure?</p>
+        </Modal>
+      </div>
+    );
+
+    const closeBtn = screen.getByRole('button', { name: 'Close modal' });
+    const confirmBtn = screen.getByRole('button', { name: 'Confirm Action' });
+    const backgroundBtn = screen.getByRole('button', { name: 'Background Button' });
+
+    // Shift+Tab from first focusable element wraps to last focusable element inside Modal
+    closeBtn.focus();
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(confirmBtn);
+
+    // Tab from last focusable element wraps to first focusable element inside Modal
+    fireEvent.keyDown(window, { key: 'Tab' });
+    expect(document.activeElement).toBe(closeBtn);
+    expect(document.activeElement).not.toBe(backgroundBtn);
+  });
+
   it('provides Skip to main content links targeting #main-content in MainLayout and DashboardLayout', () => {
     renderLayout(<MainLayout />);
     expect(screen.getByRole('link', { name: 'Skip to main content' }).getAttribute('href')).toBe('#main-content');
