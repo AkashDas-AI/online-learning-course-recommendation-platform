@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 10 Task 1: Admin Dashboard Integration and Live Data
+- **Phase:** Phase 10 — Task 1
+- **Summary:** Replaced static mock data in `client/src/pages/AdminDashboardPage.jsx` with live `courseService.getManagedCourses` (total, published, draft counts, newest 10 courses table with edit links, and level distribution) and `courseService.getCategories` (category breakdown with `publishedCourseCount`) for authenticated `admin` users only. Added explicit bounded labels (`First N of M courses`), honest note that user/enrollment/revenue analytics are not exposed by current backend endpoints, loading/empty/error + retry states, and `AbortController` + sequence-number guards. Added `client/src/tests/adminDashboard.test.jsx`.
+- **Validation:** `npm --prefix client test -- src/tests/adminDashboard.test.jsx` passed (`5/5` in `29.18s`, `317ms` test time); `npm run test:client` passed (`11` files, `67/67` tests in `18.78s`); `npm run build:client` passed (`142` modules, `30.67 kB` CSS & `369.71 kB` JS in `2.88s`).
+
 ### [2026-12-18] — Phase 9 Closure Audit & Integration Review
 - **Phase:** Phase 9 — Comprehensive Audit, Integration Review & Formal Closure
 - **Audit Scope:** Audited all 4 Phase 9 tasks across `progressService.js`, `progressController.js`, `progressRoutes.js`, `progressValidator.js`, `progressService.js` client, `CourseDetailsPage.jsx`, `ProgressPage.jsx`, `DashboardPage.jsx`, `AppRouter.jsx`, and all 12 `docs/` files. Confirmed RBAC (`protect` + `authorize('student')`), CSRF enforcement, atomic `$addToSet` + `$size` + `$pull` concurrency guards, conditional `Enrollment` sync (`progressPercentage: { $lte }`), `LIMIT-001` / `LIMIT-010` accuracy, and refined zero-progress presentation in `ProgressPage.jsx` and `DashboardPage.jsx` so untracked/not-started enrollments never display misleading `0 / 0` lesson totals.

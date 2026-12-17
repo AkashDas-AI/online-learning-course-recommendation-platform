@@ -1,6 +1,6 @@
 # Modules and Workflows
 
-> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module, Phase 7 Enrollment Module, Phase 8 Recommendation Logic & Phase 9 Progress Tracking Implemented  
+> **Status:** Phase 2–9 Complete & Phase 10 Task 1 Live Admin Dashboard Implemented  
 > **Last Updated:** 2026-12-18
 
 ---
@@ -58,7 +58,7 @@
 | `ProgressPage` | `/progress` | Live `GET /api/progress` via `progressService` (+ `GET /api/enrollments` for 0% unstarted courses, student-only route) | Implemented (Phase 9 Task 3) |
 | `ManageCoursesPage` | `/manage/courses` | Live `GET /api/courses/manage`, publish/unpublish, delete | Implemented (Phase 6 Task 3) |
 | `ManageCourseFormPage` | `/manage/courses/new`, `/manage/courses/:id/edit` | Live `POST /api/courses`, `GET /api/courses/manage/:id`, `PATCH /api/courses/:id`, & `GET /api/categories` dropdown | Implemented (Phase 6 Task 3 & Data Readiness Task 2) |
-| `AdminDashboardPage` | `/admin` | Frontend mock data | Implemented (UI Preview) |
+| `AdminDashboardPage` | `/admin` | Live `GET /api/courses/manage` (total, published, draft, recent courses, level breakdown) & `GET /api/categories` (admin-only) | Implemented (Phase 10 Task 1) |
 | `NotFoundPage` | `*` | Static 404 view | Implemented |
 
 ### Reusable Components (`src/components/`)
