@@ -322,7 +322,7 @@ describe('Course Management API (/api/courses)', () => {
       expect(emptyLessonsCourse.isPublished).toBe(false);
     });
 
-    it('blocks deletion with 409 when enrollments/progress exist and deletes when none exist', async () => {
+    it('blocks deletion with 409 when enrollments or progress exist and deletes when none exist', async () => {
       const admin = mockAuthUser('admin', '12');
       const courseId = makeId('53');
 
@@ -334,13 +334,25 @@ describe('Course Management API (/api/courses)', () => {
       jest.spyOn(Progress, 'exists').mockResolvedValue(null);
       const deleteSpy = jest.spyOn(Course, 'findByIdAndDelete').mockResolvedValue(null);
 
-      const blockedRes = await request(app)
+      const blockedByEnrollment = await request(app)
         .delete(`/api/courses/${courseId}`)
         .set('Cookie', [admin.cookie, CSRF_COOKIE])
         .set('X-CSRF-Token', CSRF_VALUE);
 
-      expect(blockedRes.status).toBe(409);
-      expect(blockedRes.body.error.code).toBe('COURSE_HAS_DEPENDENCIES');
+      expect(blockedByEnrollment.status).toBe(409);
+      expect(blockedByEnrollment.body.error.code).toBe('COURSE_HAS_DEPENDENCIES');
+      expect(deleteSpy).not.toHaveBeenCalled();
+
+      jest.spyOn(Enrollment, 'exists').mockResolvedValue(null);
+      jest.spyOn(Progress, 'exists').mockResolvedValue({ _id: makeId('71') });
+
+      const blockedByProgress = await request(app)
+        .delete(`/api/courses/${courseId}`)
+        .set('Cookie', [admin.cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE);
+
+      expect(blockedByProgress.status).toBe(409);
+      expect(blockedByProgress.body.error.code).toBe('COURSE_HAS_DEPENDENCIES');
       expect(deleteSpy).not.toHaveBeenCalled();
 
       jest.spyOn(Enrollment, 'exists').mockResolvedValue(null);
@@ -354,6 +366,109 @@ describe('Course Management API (/api/courses)', () => {
 
       expect(okDel.status).toBe(200);
       expect(deleteSpy).toHaveBeenCalledWith(String(courseId));
+    });
+
+    it('enforces ownership on GET /manage/:id, publish, unpublish, and DELETE while allowing admin access', async () => {
+      const instructorAId = makeId('11');
+      const courseId = makeId('54');
+
+      // Instructor A retrieves own managed course
+      const instructorA = mockAuthUser('instructor', '11');
+      const ownChain = { populate: jest.fn().mockReturnThis() };
+      ownChain.populate
+        .mockReturnValueOnce(ownChain)
+        .mockResolvedValueOnce({
+          _id: courseId,
+          title: 'Owner Course',
+          instructor: { _id: instructorAId, name: 'Instructor A' },
+        });
+      jest.spyOn(Course, 'findById').mockReturnValueOnce(ownChain);
+
+      const ownerGetRes = await request(app)
+        .get(`/api/courses/manage/${courseId}`)
+        .set('Cookie', [instructorA.cookie]);
+      expect(ownerGetRes.status).toBe(200);
+      expect(ownerGetRes.body.data.course.title).toBe('Owner Course');
+
+      // Instructor B denied GET /manage/:id, publish, unpublish, and DELETE
+      jest.restoreAllMocks();
+      const instructorB = mockAuthUser('instructor', '22');
+      const otherGetChain = { populate: jest.fn().mockReturnThis() };
+      otherGetChain.populate
+        .mockReturnValueOnce(otherGetChain)
+        .mockResolvedValueOnce({
+          _id: courseId,
+          title: 'Owner Course',
+          instructor: { _id: instructorAId, name: 'Instructor A' },
+        });
+      jest.spyOn(Course, 'findById').mockReturnValueOnce(otherGetChain);
+
+      const bGetRes = await request(app)
+        .get(`/api/courses/manage/${courseId}`)
+        .set('Cookie', [instructorB.cookie]);
+      expect(bGetRes.status).toBe(403);
+      expect(bGetRes.body.error.code).toBe('FORBIDDEN');
+
+      jest.spyOn(Course, 'findById').mockResolvedValue({
+        _id: courseId,
+        instructor: instructorAId,
+        lessons: [{ title: 'L1', durationMinutes: 10, order: 1 }],
+        isPublished: false,
+      });
+      const deleteSpy = jest.spyOn(Course, 'findByIdAndDelete').mockResolvedValue(null);
+
+      const bPublishRes = await request(app)
+        .patch(`/api/courses/${courseId}/publish`)
+        .set('Cookie', [instructorB.cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE);
+      const bUnpublishRes = await request(app)
+        .patch(`/api/courses/${courseId}/unpublish`)
+        .set('Cookie', [instructorB.cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE);
+      const bDeleteRes = await request(app)
+        .delete(`/api/courses/${courseId}`)
+        .set('Cookie', [instructorB.cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE);
+
+      expect(bPublishRes.status).toBe(403);
+      expect(bUnpublishRes.status).toBe(403);
+      expect(bDeleteRes.status).toBe(403);
+      expect(deleteSpy).not.toHaveBeenCalled();
+
+      // Admin retains elevated access to view and update another instructor's course
+      jest.restoreAllMocks();
+      const admin = mockAuthUser('admin', '12');
+      const adminGetChain = { populate: jest.fn().mockReturnThis() };
+      adminGetChain.populate
+        .mockReturnValueOnce(adminGetChain)
+        .mockResolvedValueOnce({
+          _id: courseId,
+          title: 'Owner Course',
+          instructor: { _id: instructorAId, name: 'Instructor A' },
+        });
+      jest.spyOn(Course, 'findById').mockReturnValueOnce(adminGetChain);
+
+      const adminGetRes = await request(app)
+        .get(`/api/courses/manage/${courseId}`)
+        .set('Cookie', [admin.cookie]);
+      expect(adminGetRes.status).toBe(200);
+
+      const saveMock = jest.fn().mockResolvedValue(true);
+      jest.spyOn(Course, 'findById').mockResolvedValueOnce({
+        _id: courseId,
+        title: 'Owner Course',
+        instructor: instructorAId,
+        isPublished: false,
+        save: saveMock,
+      });
+      const adminPatchRes = await request(app)
+        .patch(`/api/courses/${courseId}`)
+        .set('Cookie', [admin.cookie, CSRF_COOKIE])
+        .set('X-CSRF-Token', CSRF_VALUE)
+        .send({ title: 'Admin Moderated Title' });
+
+      expect(adminPatchRes.status).toBe(200);
+      expect(saveMock).toHaveBeenCalledTimes(1);
     });
   });
 });
