@@ -1,4 +1,9 @@
 import { body } from 'express-validator';
+import {
+  evaluatePasswordPolicy,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from '../utils/passwordPolicy.js';
 
 export const registerValidation = [
   body('name')
@@ -17,12 +22,36 @@ export const registerValidation = [
   body('password')
     .isString()
     .withMessage('Password is required.')
-    .isLength({ min: 8, max: 128 })
-    .withMessage('Password must be between 8 and 128 characters.')
-    .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/)
+    .isLength({ min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })
     .withMessage(
-      'Password must include at least one uppercase letter, one lowercase letter, and one number.'
-    ),
+      `Password must be between ${PASSWORD_MIN_LENGTH} and ${PASSWORD_MAX_LENGTH} characters.`
+    )
+    .custom((value) => {
+      const { isValid, checks } = evaluatePasswordPolicy(value);
+      if (!checks.notCommon) {
+        throw new Error('This password is too common. Choose a stronger password.');
+      }
+      if (!isValid) {
+        throw new Error(
+          'Password must include uppercase, lowercase, a number, and a special character.'
+        );
+      }
+      return true;
+    }),
+  body('confirmPassword')
+    .isString()
+    .withMessage('Password confirmation is required.')
+    .notEmpty()
+    .withMessage('Password confirmation is required.')
+    .custom((value, { req }) => {
+      if (value !== req.body.password) {
+        throw new Error('Passwords do not match.');
+      }
+      return true;
+    }),
+  body('acceptedTerms')
+    .custom((value) => value === true)
+    .withMessage('You must accept the Terms of Service and Privacy Policy.'),
   body('skillLevel')
     .optional()
     .isIn(['Beginner', 'Intermediate', 'Advanced'])

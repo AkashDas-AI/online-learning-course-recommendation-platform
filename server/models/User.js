@@ -55,6 +55,20 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    termsAcceptedAt: {
+      type: Date,
+      default: null,
+    },
+    policyVersion: {
+      type: String,
+      default: null,
+      trim: true,
+    },
   },
   {
     timestamps: true,

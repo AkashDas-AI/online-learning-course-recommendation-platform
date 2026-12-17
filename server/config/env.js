@@ -181,10 +181,11 @@ const jwtSecret = parseJwtSecret(process.env.JWT_SECRET, nodeEnv);
 const jwtExpiresIn = (process.env.JWT_EXPIRES_IN || '7d').trim();
 const bcryptSaltRounds = parsePositiveInt(
   process.env.BCRYPT_SALT_ROUNDS,
-  nodeEnv === 'test' ? 4 : 10,
+  nodeEnv === 'test' ? 4 : 12,
   'BCRYPT_SALT_ROUNDS'
 );
 const cookieName = (process.env.COOKIE_NAME || 'auth_token').trim();
+const csrfCookieName = (process.env.CSRF_COOKIE_NAME || 'csrf_token').trim();
 const cookieSecure = parseBoolean(
   process.env.COOKIE_SECURE,
   nodeEnv === 'production'
@@ -198,6 +199,23 @@ const cookieMaxAgeMs = parsePositiveInt(
   7 * 24 * 60 * 60 * 1000,
   'COOKIE_MAX_AGE_MS'
 );
+const sessionIdleTimeoutMs = parsePositiveInt(
+  process.env.SESSION_IDLE_TIMEOUT_MS,
+  30 * 60 * 1000,
+  'SESSION_IDLE_TIMEOUT_MS'
+);
+const loginRateLimitWindowMs = parsePositiveInt(
+  process.env.LOGIN_RATE_LIMIT_WINDOW_MS,
+  15 * 60 * 1000,
+  'LOGIN_RATE_LIMIT_WINDOW_MS'
+);
+const loginRateLimitMaxAttempts = parsePositiveInt(
+  process.env.LOGIN_RATE_LIMIT_MAX_ATTEMPTS,
+  5,
+  'LOGIN_RATE_LIMIT_MAX_ATTEMPTS'
+);
+const trustProxy = parseBoolean(process.env.TRUST_PROXY, false);
+const policyVersion = (process.env.POLICY_VERSION || '2026-12-v1').trim();
 
 export const env = Object.freeze({
   nodeEnv,
@@ -213,9 +231,15 @@ export const env = Object.freeze({
   jwtExpiresIn,
   bcryptSaltRounds,
   cookieName,
+  csrfCookieName,
   cookieSecure,
   cookieSameSite,
   cookieMaxAgeMs,
+  sessionIdleTimeoutMs,
+  loginRateLimitWindowMs,
+  loginRateLimitMaxAttempts,
+  trustProxy,
+  policyVersion,
   isProduction: nodeEnv === 'production',
   isDevelopment: nodeEnv === 'development',
   isTest: nodeEnv === 'test',
