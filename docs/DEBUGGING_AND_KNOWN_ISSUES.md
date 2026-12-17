@@ -1,7 +1,7 @@
 # Debugging and Known Issues
 
 > **Status:** Active  
-> **Last Updated:** 2026-12-16
+> **Last Updated:** 2026-12-17
 
 ---
 
@@ -10,7 +10,7 @@
 
 | ISSUE-001 | Windows Shell / Workspace Path | Workspace folder name contains `&` (`Online Learning & Course Recommendation Platform`), causing `cmd.exe /d /s /c` and `node_modules/.bin/*.cmd` shims (`npx`, `npm rebuild`, default `.bin` scripts) to split the path at `&`. | Low (Mitigated) | Package scripts in `client/package.json` and `server/package.json` now invoke `node ./node_modules/...` directly; for ad-hoc CLI tools, invoke `node` directly from PowerShell rather than `.cmd` shims. |
 | LIMIT-001 | Frontend Remaining Mock Views | `HomePage`, `CoursesPage`, `CourseDetailsPage`, `ManageCoursesPage`, `ManageCourseFormPage`, `MyCoursesPage`, `RecommendationsPage`, and `DashboardPage` now use live backend APIs (with honest Phase 9 progress placeholders on `DashboardPage`), while `ProgressPage` and `AdminDashboardPage` still use static frontend mock data (`client/src/constants/mockData.js`). | Expected (Phases 9–10 Scope) | Remaining views will be migrated to live APIs in Phases 9–10. |
-| LIMIT-002 | Phase 3/4 Backend Scope | `GET /api/health` confirms Express API process availability only; auth/course/enrollment/recommendation/progress APIs remain deferred to Phases 5–9. (MongoDB Atlas live connection to `online_learning_platform` is now verified and resolved.) | Expected (Phase 4 Scope) | Feature endpoints will be added in Phases 5–9. |
+| LIMIT-002 | Pending Phase 9–10 Backend Scope | `GET /api/health`, `/api/auth`, `/api/courses`, `/api/categories`, `/api/enrollments`, and `/api/recommendations` are implemented; Progress tracking APIs (Phase 9) and Admin analytics APIs (Phase 10) remain deferred. (MongoDB Atlas live connection to `online_learning_platform` is verified.) | Expected (Phases 9–10 Scope) | Remaining feature endpoints will be added in Phases 9–10. |
 | LIMIT-003 | Single-Instance Login Throttle | `server/middleware/loginThrottle.js` stores failed-login counters in-memory (`Map`), which is suitable for single-instance deployment only; multi-instance production requires a shared store such as Redis. | Deployment Constraint | Provision Redis-backed store before horizontal scaling. |
 | LIMIT-004 | Terms & Privacy Policy Text | Registration enforces explicit `acceptedTerms` consent and stores `termsAcceptedAt` + `policyVersion`, but legal policy text/pages are not yet authored. | Content Pending | Add finalized Terms of Service and Privacy Policy documents before public launch. |
 | LIMIT-005 | Production Cookie & Email Follow-Ups | Cross-origin Vercel/Render HTTPS cookie behavior (`SameSite=None; Secure=true`) and email-provider setup for verification/password recovery are not yet tested in production deployment. | Deployment / Deferred | Verify in Phase 12 deployment and configure email provider before adding recovery flows. |
