@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 12 Task 4: Public GitHub Repository Creation, Publishing, and Verification
+- **Phase:** Phase 12 — Task 4 (Public GitHub Publication & Verification)
+- **Summary:** Passed mandatory pre-publication security gate (zero secrets in current tree or 174-commit history; `.env` and `docs/interview-preparation/` excluded). Added root MIT `LICENSE` (`2026`, `Online Learning and Course Recommendation Platform contributors`), created public GitHub repository `https://github.com/AkashDas-AI/online-learning-course-recommendation-platform` (`main` default branch, 20 verified topics), configured `origin`, pushed `main`, added `workflow_dispatch:` (`a6df19f`), and verified live GitHub Actions CI execution. Updated `README.md` with MIT/CI badges and repository URL, plus `docs/TESTING_REPORTS.md`.
+- **Validation:** GitHub-hosted Backend CI (`50183350161`) passed (`17/17` suites, `152/152` tests in `6.202 s`); GitHub-hosted Frontend CI (`50183350154`) passed (`15/15` files, `89/89` tests in `7.31s`; Vite build `142` modules in `1.43s`).
+
 ### [2026-12-18] — Phase 12 Task 3: GitHub Actions and Continuous Integration Preparation
 - **Phase:** Phase 12 — Task 3 (GitHub Actions & CI Preparation)
 - **Summary:** Created `.github/workflows/backend-ci.yml` and `.github/workflows/frontend-ci.yml` targeting `main` pushes and PRs with path filters (`server/**`, `client/**`), Node.js `22`, `npm ci`, least-privilege `permissions: {}` (job-level `contents: read`), `persist-credentials: false`, SHA-pinned official actions (`actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683`, `actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af`), and zero required repository secrets. Updated `README.md`, `docs/DEPENDENCIES_AND_CONFIGURATION.md`, and `docs/TESTING_REPORTS.md` without adding a CI badge (no remote/GitHub run yet).

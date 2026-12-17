@@ -19,6 +19,8 @@ A full-stack MERN web application for online learning, structured course catalog
 ![Backend Tests](https://img.shields.io/badge/Backend_Tests-Jest_%2B_Supertest_(Phase_11%3A_152)-C21325?style=flat&logo=jest&logoColor=white)
 ![Frontend Tests](https://img.shields.io/badge/Frontend_Tests-Vitest_%2B_RTL_(Phase_11%3A_89)-6E9F18?style=flat&logo=vitest&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat)
+[![Backend CI](https://github.com/AkashDas-AI/online-learning-course-recommendation-platform/actions/workflows/backend-ci.yml/badge.svg?branch=main)](https://github.com/AkashDas-AI/online-learning-course-recommendation-platform/actions/workflows/backend-ci.yml)
+[![Frontend CI](https://github.com/AkashDas-AI/online-learning-course-recommendation-platform/actions/workflows/frontend-ci.yml/badge.svg?branch=main)](https://github.com/AkashDas-AI/online-learning-course-recommendation-platform/actions/workflows/frontend-ci.yml)
 
 ## Table of Contents
 
@@ -271,8 +273,8 @@ Online Learning & Course Recommendation Platform/
 
 1. **Clone the repository:**
    ```powershell
-   git clone <repository-url>
-   cd "Online Learning & Course Recommendation Platform"
+   git clone https://github.com/AkashDas-AI/online-learning-course-recommendation-platform.git
+   cd online-learning-course-recommendation-platform
    ```
 2. **Install dependencies** (installs both `client/` and `server/` packages):
    ```powershell
@@ -373,9 +375,12 @@ npm run build:client
 ```
 
 ### Continuous Integration (GitHub Actions)
-- **Workflows:** `.github/workflows/backend-ci.yml` (`server/**` pushes/PRs to `main`) and `.github/workflows/frontend-ci.yml` (`client/**` pushes/PRs to `main`).
+- **Workflows:** `.github/workflows/backend-ci.yml` (`server/**` pushes/PRs to `main` and `workflow_dispatch`) and `.github/workflows/frontend-ci.yml` (`client/**` pushes/PRs to `main` and `workflow_dispatch`).
 - **Runtime and Commands:** Uses `ubuntu-latest` with Node.js `22`, `npm ci` against `server/package-lock.json` and `client/package-lock.json`, runs `npm test` on backend and frontend, and runs `npm run build` on frontend.
-- **Secrets and Scope:** Both workflows run with `permissions: {}` (job-level `contents: read`), pinned SHA actions, and zero repository secrets or live MongoDB Atlas connections (using mocked/isolated test configurations). GitHub-hosted runs have not occurred yet because no remote repository is configured.
+- **Secrets and Scope:** Both workflows run with `permissions: {}` (job-level `contents: read`), pinned SHA actions, and zero repository secrets or live MongoDB Atlas connections (using mocked/isolated test configurations).
+- **Verified GitHub-Hosted Runs (Commit `a6df19f`):**
+  - Backend CI: Passed (`17/17` Jest suites, `152/152` tests in `6.202 s`) - [Run #50183350161](https://github.com/AkashDas-AI/online-learning-course-recommendation-platform/actions/runs/50183350161)
+  - Frontend CI: Passed (`15/15` Vitest files, `89/89` tests in `7.31s`; Vite build `142` modules in `1.43s`) - [Run #50183350154](https://github.com/AkashDas-AI/online-learning-course-recommendation-platform/actions/runs/50183350154)
 
 See [docs/TESTING_REPORTS.md](docs/TESTING_REPORTS.md) for full execution logs.
 
