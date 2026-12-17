@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 11 Task 1: Backend API and Integration Testing
+- **Phase:** Phase 11 — Task 1 (Backend API and Integration Testing)
+- **Summary:** Conducted a gap-driven audit of all `15` backend test suites covering authentication, CSRF/throttling/revocation hardening, RBAC, courses, categories, enrollments, recommendations, lesson progress, admin/instructor utilities, and infrastructure/database error handling. Confirmed zero backend production defects and closed 2 genuine test coverage gaps: `GET /api/categories` ignoring unexpected/spoofed query parameters such as `?isActive=false` (`server/tests/categories.test.js`), and `GET /api/courses/manage/:id` `404 COURSE_NOT_FOUND` plus malformed ID `400 VALIDATION_ERROR` checks across `GET /api/courses/manage/:id`, `PATCH /api/courses/:id`, and `DELETE /api/courses/:id` (`server/tests/courses.test.js`).
+- **Validation:** `npm --prefix server test -- tests/categories.test.js tests/courses.test.js` (outside sandbox) passed (`2/2` suites, `18/18` tests in `2.968 s`); `npm run test:server` (outside sandbox) passed (`15/15` suites, `142/142` tests in `6.323 s`).
+
 ### [2026-12-18] — Phase 10 Task 5: Formal Phase Closure and Handover
 - **Phase:** Phase 10 — Task 5 (Formal Closure & Handover)
 - **Summary:** Formally closed Phase 10 after Project Architect approval of Tasks 1–4 (Admin Dashboard Integration, Responsive UI Audit and Improvements, UI Consistency and Accessibility Polish, and Integration Regression Testing and Audit) and user confirmation of the consolidated manual verification checklist (admin dashboard, mobile/tablet/desktop responsive layouts, navigation/sidebar/`Escape`/table overflow, skip links/keyboard navigation, modal focus containment/`Escape`/restoration, form validation/password controls, and focus/contrast/accessibility checks). Verified automated baseline (`76/76` frontend tests, Vite production build `142` modules, `140/140` backend tests including `promoteAdmin.js`). Carried forward known limitations (`LIMIT-001` deferred admin user/enrollment/revenue analytics endpoints and bounded 50-course level distribution). Phase 11 (Testing) remains `Not Started` as the next planned phase.

@@ -1,7 +1,7 @@
 # Testing Reports
 
-> **Status:** Phase 8 Data Readiness Task 3 Verified (Backend 111/111, Frontend 43/43)  
-> **Last Updated:** 2026-12-17
+> **Status:** Phase 11 Task 1 Verified (Backend 15/15 suites, 142/142 tests; Frontend 13/13 files, 76/76 tests)  
+> **Last Updated:** 2026-12-18
 
 ---
 
@@ -85,6 +85,7 @@
 | 2026-12-18 | Phase 10 | Formal Phase 10 Closure Audit & Modal Focus Trap (Task 4) | `npm --prefix client test -- src/tests/accessibility.test.jsx src/tests/responsiveLayout.test.jsx src/tests/adminDashboard.test.jsx`, `npm run test:client`, `npm run build:client` | Passed | Focused Phase 10 suites `3` files / `14/14` passed (`891ms`, including `Modal` `Tab`/`Shift+Tab` focus containment); full frontend `13` files / `76/76` passed (`17.04s`); Vite build `142` modules (`32.19 kB` CSS & `371.73 kB` JS) in `2.73s` |
 | 2026-12-18 | Phase 10 | Development Admin Promotion Utility (`promoteAdmin.js`) | `npm --prefix server test -- tests/promoteAdmin.test.js`, `npm run test:server` (outside sandbox) | Passed | `promoteAdmin.test.js` `8/8` passed (`1.646s`) covering CLI/env parsing, `--role` rejection, `NODE_ENV=development` + `--confirm` guards, missing/inactive account rejection, field-preserving promotion, idempotency, and `finally` DB disconnect; full backend `15` suites / `140/140` passed (`6.162s`) |
 | 2026-12-18 | Phase 10 | User-Confirmed Manual Verification Checklist (Task 5 Closure) | Manual browser verification (user-confirmed) | Passed (User-Confirmed) | User confirmed completion of the consolidated Phase 10 manual checklist: admin dashboard access/metrics, responsive layouts across mobile/tablet/desktop, navbar/sidebar/`Escape`/table overflow, skip links & keyboard navigation, modal focus containment/`Escape`/restoration, form validation & password visibility toggles, and visible focus/contrast/accessibility checks |
+| 2026-12-18 | Phase 11 | Backend API and Integration Testing Audit (Task 1) | `npm --prefix server test -- tests/categories.test.js tests/courses.test.js`, `npm run test:server` (outside sandbox) | Passed | Gap-driven audit across all `15` backend suites; closed 2 test gaps (`GET /api/categories` unexpected/spoofed query parameter isolation in `categories.test.js`, `GET /api/courses/manage/:id` `404 COURSE_NOT_FOUND` + malformed ID `400 VALIDATION_ERROR` on `GET /api/courses/manage/:id`, `PATCH /api/courses/:id`, and `DELETE /api/courses/:id` in `courses.test.js`). Focused run `2/2` suites / `18/18` tests (`2.968 s`); full backend suite `15/15` suites / `142/142` tests (`6.323 s`); zero backend defects found |
 
 ### Checks Not Performed (Deferred to Later Phases)
 - Manual PowerShell verification of course creation (`POST /api/courses`), editing (`PATCH /api/courses/:id`), publishing (`PATCH /api/courses/:id/publish`), unpublishing (`PATCH /api/courses/:id/unpublish`), deletion (`DELETE /api/courses/:id`), `409` dependency blocking, and cross-instructor ownership denial remains unverified manually (a previous PowerShell manual run encountered `INVALID_CREDENTIALS` on an unconfirmed second instructor email; automated Jest/Supertest coverage is complete at `12/12` tests)
