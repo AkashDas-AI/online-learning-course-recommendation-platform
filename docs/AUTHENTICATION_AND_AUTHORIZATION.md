@@ -60,6 +60,14 @@ Implemented in `server/middleware/authMiddleware.js`:
 
 *Course Management Authorization (Phase 6 Task 1):* `/api/courses/manage`, `POST /api/courses`, `PATCH /api/courses/:id*`, and `DELETE /api/courses/:id` require `protect` + `authorize('instructor', 'admin')` (and `csrfProtection` on mutations). Instructors may only view/modify courses where `course.instructor === req.user.id`; admins may manage all courses. Public `GET /api/courses` and `GET /api/courses/:id` return published courses only. Route-specific policies for Enrollments, Recommendations, and Progress will be wired in Phases 7–9.
 
+### Development-Only Instructor Setup Utility (`server/scripts/promoteInstructor.js`)
+- **Purpose:** Local development CLI to promote a normally registered `student` test account to `instructor` for manual Course API/UI verification without exposing any public role-promotion HTTP endpoint.
+- **Prerequisites:** `NODE_ENV=development` in `server/.env`, valid `MONGODB_URI`, and an existing registered `student` account.
+- **Command Syntax:**
+  - From repo root: `node server/scripts/promoteInstructor.js --email=<registered-email> --confirm`
+  - Or via npm script: `npm --prefix server run promote:instructor -- --email=<registered-email> --confirm`
+- **Safeguards:** Refuses to run when `NODE_ENV !== 'development'`, requires `--confirm`, rejects arbitrary `--role` flags, never alters `admin` accounts, is idempotent for existing `instructor` accounts, preserves all other user fields, never logs secrets/hashes, and always closes the DB connection.
+
 ---
 
 ## 5. Frontend Authentication Integration (Phase 5 Task 3)

@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 6 Supporting Task: Development Instructor Promotion Utility
+- **Phase:** Phase 6 — Course Module (Supporting Tooling)
+- **Summary:** Created local development-only CLI `server/scripts/promoteInstructor.js` and `promote:instructor` script in `server/package.json` to promote a registered `student` account to `instructor` with `--email` and `--confirm` safeguards. Removed `server/scripts/.gitkeep` and added `server/tests/promoteInstructor.test.js`.
+- **Validation:** `node --check server/scripts/promoteInstructor.js` passed; `npm run test:server` passed (`8` suites, `73/73` tests).
+
 ### [2026-12-17] — Phase 6 Task 1: Backend Course Management API
 - **Phase:** Phase 6 — Course Module (Task 1)
 - **Summary:** Implemented `server/validators/courseValidator.js`, `server/services/courseService.js`, `server/controllers/courseController.js`, and `server/routes/courseRoutes.js` (mounted at `/api/courses` in `server/routes/index.js`). Supports public published-course browsing/search/filtering/sorting/pagination, published course details, RBAC + ownership-enforced management listing/detail/creation/updates/publish/unpublish, and dependency-safe deletion (`409 COURSE_HAS_DEPENDENCIES` when enrollments or progress exist). Added `server/tests/courses.test.js`.
