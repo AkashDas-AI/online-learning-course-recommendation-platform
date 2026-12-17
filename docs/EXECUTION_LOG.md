@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 6 Task 1: Remaining Ownership & Dependency Verification
+- **Phase:** Phase 6 — Course Module (Task 1 Final Automated Verification)
+- **Summary:** Audited `authService.js`/`authValidator.js` regarding the earlier manual PowerShell `INVALID_CREDENTIALS` failure and confirmed no application defect (unresolved manual-environment credential/email mismatch for the second test account). Expanded `server/tests/courses.test.js` with full ownership tests (`GET /manage/:id`, `publish`, `unpublish`, `DELETE` for Instructor A, Instructor B `403`, and Admin `200`) plus `Progress`-only `409 COURSE_HAS_DEPENDENCIES` deletion blocking.
+- **Validation:** `npm --prefix server test -- tests/courses.test.js` passed (`12/12` tests); `npm run test:server` passed (`8` suites, `74/74` tests in `5.149s`).
+
 ### [2026-12-17] — Phase 6 Task 1: Dedicated Closure Review
 - **Phase:** Phase 6 — Course Module (Task 1 Closure, Pending Architect Approval)
 - **Summary:** Completed final consistency review of `courseValidator.js`, `courseService.js`, `courseController.js`, `courseRoutes.js`, and `promoteInstructor.js` against Phase 4 models and Phase 5 auth/CSRF/RBAC architecture. Recorded all 8 user-completed manual checks in `TESTING_REPORTS.md` and explicitly noted that manual verification of course creation, editing, publishing, unpublishing, deletion, and cross-instructor ownership remains outstanding.

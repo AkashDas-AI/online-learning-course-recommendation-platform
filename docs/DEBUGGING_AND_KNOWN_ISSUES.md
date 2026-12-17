@@ -14,6 +14,7 @@
 | LIMIT-003 | Single-Instance Login Throttle | `server/middleware/loginThrottle.js` stores failed-login counters in-memory (`Map`), which is suitable for single-instance deployment only; multi-instance production requires a shared store such as Redis. | Deployment Constraint | Provision Redis-backed store before horizontal scaling. |
 | LIMIT-004 | Terms & Privacy Policy Text | Registration enforces explicit `acceptedTerms` consent and stores `termsAcceptedAt` + `policyVersion`, but legal policy text/pages are not yet authored. | Content Pending | Add finalized Terms of Service and Privacy Policy documents before public launch. |
 | LIMIT-005 | Production Cookie & Email Follow-Ups | Cross-origin Vercel/Render HTTPS cookie behavior (`SameSite=None; Secure=true`) and email-provider setup for verification/password recovery are not yet tested in production deployment. | Deployment / Deferred | Verify in Phase 12 deployment and configure email provider before adding recovery flows. |
+| LIMIT-006 | Unverified Manual Course Lifecycle & Second-Account Login | Earlier PowerShell manual run returned `INVALID_CREDENTIALS` for an unconfirmed second instructor email (no code defect found in `authService.js`); live manual course CRUD, publish/unpublish, deletion, and cross-instructor checks remain unverified manually (all covered by automated Jest/Supertest `74/74` tests). | Manual Environment | Covered by automated tests; re-verify manually later if desired. |
 
 ---
 
