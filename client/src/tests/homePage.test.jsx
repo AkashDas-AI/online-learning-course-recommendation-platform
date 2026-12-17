@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   cleanup,
@@ -197,5 +198,79 @@ describe('HomePage Live Integration (Data Readiness Task 3)', () => {
 
     // Resolving/rejecting aborted promise after unmount must not throw or crash
     rejectFirstCourse({ name: 'CanceledError', code: 'ERR_CANCELED' });
+  });
+
+  it('ignores stale initial featured-course and category responses when a newer request resolves first', async () => {
+    let resolveOldCourses;
+    let resolveNewCourses;
+    let resolveOldCategories;
+    let resolveNewCategories;
+
+    const coursesSpy = vi
+      .spyOn(courseService, 'getPublishedCourses')
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveOldCourses = resolve;
+          })
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveNewCourses = resolve;
+          })
+      );
+
+    const categoriesSpy = vi
+      .spyOn(courseService, 'getCategories')
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveOldCategories = resolve;
+          })
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveNewCategories = resolve;
+          })
+      );
+
+    render(
+      <StrictMode>
+        <MemoryRouter>
+          <HomePage />
+        </MemoryRouter>
+      </StrictMode>
+    );
+
+    expect(coursesSpy).toHaveBeenCalledTimes(2);
+    expect(categoriesSpy).toHaveBeenCalledTimes(2);
+
+    // Resolve newer requests first
+    resolveNewCourses({
+      courses: [SAMPLE_COURSES[1]],
+      pagination: { page: 1, limit: 3, totalItems: 1, totalPages: 1 },
+    });
+    resolveNewCategories([SAMPLE_CATEGORIES[1]]);
+
+    await waitFor(() => {
+      expect(screen.getByText('Live Machine Learning')).toBeTruthy();
+    });
+    expect(screen.getByText('Cloud and DevOps')).toBeTruthy();
+
+    // Resolve older requests afterward -> must NOT overwrite newer state
+    resolveOldCourses({
+      courses: [SAMPLE_COURSES[0]],
+      pagination: { page: 1, limit: 3, totalItems: 1, totalPages: 1 },
+    });
+    resolveOldCategories([SAMPLE_CATEGORIES[0]]);
+
+    await waitFor(() => {
+      expect(screen.getByText('Live Machine Learning')).toBeTruthy();
+    });
+    expect(screen.queryByText('Live MERN Engineering')).toBeNull();
+    expect(screen.getByText('Cloud and DevOps')).toBeTruthy();
+    expect(screen.queryByText('Web Development')).toBeNull();
   });
 });
