@@ -214,7 +214,7 @@ export const completeLessonService = async (studentId, courseId, lessonId) => {
     Course.findById(courseId).select(SAFE_PROGRESS_COURSE_DETAIL_FIELDS),
     Enrollment.findOne({ student: studentId, course: courseId }),
     Progress.findOne({ student: studentId, course: courseId }).select(
-      'completedLessonIds lastCompletedAt'
+      'completedLessonIds lastCompletedAt totalLessonsSnapshot'
     ),
   ]);
 
@@ -323,8 +323,20 @@ export const completeLessonService = async (studentId, courseId, lessonId) => {
   const nextCompletedAt =
     nextStatus === 'completed' ? (enrollment.completedAt ?? now) : enrollment.completedAt;
 
-  const syncedEnrollment = await Enrollment.findOneAndUpdate(
-    { _id: enrollment._id, student: studentId },
+  const lessonCountChanged =
+    typeof existingBefore?.totalLessonsSnapshot === 'number' &&
+    existingBefore.totalLessonsSnapshot !== courseLessons.length;
+
+  const enrollmentFilter = lessonCountChanged
+    ? { _id: enrollment._id, student: studentId }
+    : {
+        _id: enrollment._id,
+        student: studentId,
+        progressPercentage: { $lte: metrics.progressPercentage },
+      };
+
+  let syncedEnrollment = await Enrollment.findOneAndUpdate(
+    enrollmentFilter,
     {
       $set: {
         progressPercentage: metrics.progressPercentage,
@@ -335,6 +347,27 @@ export const completeLessonService = async (studentId, courseId, lessonId) => {
     },
     { new: true }
   );
+
+  // If a newer concurrent request already wrote a higher percentage,
+  // read the latest Enrollment & Progress so we never return stale state.
+  if (!syncedEnrollment) {
+    if (typeof Enrollment.findById === 'function') {
+      const latestEnrollment = await Enrollment.findById(enrollment._id);
+      if (latestEnrollment) {
+        syncedEnrollment = latestEnrollment;
+      }
+    }
+    if (typeof Progress.findById === 'function') {
+      const latestProgress = await Progress.findById(upserted._id);
+      if (latestProgress) {
+        metrics = computeProgressMetrics(
+          latestProgress.completedLessonIds || [],
+          courseLessons
+        );
+        syncedProgress = latestProgress;
+      }
+    }
+  }
 
   return {
     alreadyCompleted,
