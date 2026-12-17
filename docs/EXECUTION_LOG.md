@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 9 Task 3: Student Progress Page Integration
+- **Phase:** Phase 9 — Task 3
+- **Summary:** Replaced mock data in `client/src/pages/ProgressPage.jsx` with live `progressService.getMyProgress({ page, limit: 10 })` (and page-1 `enrollmentService.getMyEnrollments` lookup to surface active enrolled courses with no `Progress` record yet as `0%` without inventing `Progress` records). Moved `/progress` under `ProtectedRoute allowedRoles={['student']}` in `client/src/routes/AppRouter.jsx` and guarded `isStudent` inside `ProgressPage`. Displays tracked course KPIs, authoritative `enrollment.status` badges, unique completed/total lesson counts, last activity date, course links, `Pagination`, loading/empty/error + retry states, and `AbortController` + sequence-number guards. Added `client/src/tests/progressPage.test.jsx`.
+- **Validation:** `npm --prefix client test -- src/tests/progressPage.test.jsx` passed (`5/5` in `6.04s`, `468ms` test time); `npm run test:client` passed (`10` files, `61/61` tests in `25.46s`); `npm run build:client` passed (`143` modules, `30.42 kB` CSS & `364.76 kB` JS in `3.32s`).
+
 ### [2026-12-18] — Phase 9 Task 2: Frontend Lesson Completion and Progress Interaction
 - **Phase:** Phase 9 — Task 2
 - **Summary:** Created `client/src/services/progressService.js` (`getMyProgress`, `getCourseProgress`, `completeLesson`, `normalizeProgress`, exported via `client/src/services/index.js`) reusing the shared `apiClient` with `withCredentials: true`, in-memory `X-CSRF-Token`, and `AbortSignal` support. Integrated live course progress and per-lesson completion into `client/src/pages/CourseDetailsPage.jsx` for enrolled students only (authoritative progress bar, completed/total counts, `Completed` lesson badges, `Mark Complete` buttons with per-lesson pending locks, idempotent repeat-completion feedback, `401`/`403`/`404`/`409 ENROLLMENT_DROPPED` handling, `Retry Progress`, and `AbortController` + sequence-number race guards). Preserved existing read-only syllabus for guests, non-enrolled students, and staff. Added `client/src/tests/progress.test.jsx`.
