@@ -71,17 +71,21 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 
 ### Authentication (`/api/auth`) — Integrated with `client/src/services/authService.js`
 
+#### `GET /api/auth/csrf`
+- **Access:** Public (`no-store` cache headers)
+- **Success (`200 OK`):** Sets `csrf_token` cookie and returns `{ "success": true, "message": "CSRF token issued.", "data": { "csrfToken": "<hex>" } }`.
+
 #### `POST /api/auth/register`
-- **Access:** Public
-- **Request Body:** `{ "name": "Akash Das", "email": "akash@example.com", "password": "Password123", "skillLevel?": "Beginner|Intermediate|Advanced", "interests?": ["MERN"] }`
-- **Success (`201 Created`):** Sets `HttpOnly` JWT cookie (`auth_token`) and returns `{ "success": true, "message": "Registration successful.", "data": { "user": { "id", "name", "email", "role": "student", "skillLevel", "interests", "isActive", "createdAt" } } }`.
-- **Errors:** `400 VALIDATION_ERROR` (with `error.details`), `409 EMAIL_ALREADY_EXISTS`.
+- **Access:** Public (requires `X-CSRF-Token` header matching `csrf_token` cookie)
+- **Request Body:** `{ "name": "Akash Das", "email": "akash@example.com", "password": "<12+ chars strong>", "confirmPassword": "<matching>", "acceptedTerms": true, "skillLevel?": "Beginner|Intermediate|Advanced", "interests?": ["MERN"] }`
+- **Success (`201 Created`):** Sets `HttpOnly` JWT cookie (`auth_token`), rotates `csrf_token`, and returns `{ "success": true, "message": "Registration successful.", "data": { "user": { ... }, "csrfToken": "<hex>" } }`.
+- **Errors:** `400 VALIDATION_ERROR` (with `error.details`), `403 CSRF_TOKEN_INVALID`, `409 EMAIL_ALREADY_EXISTS`.
 
 #### `POST /api/auth/login`
-- **Access:** Public
-- **Request Body:** `{ "email": "akash@example.com", "password": "Password123" }`
-- **Success (`200 OK`):** Sets `HttpOnly` JWT cookie (`auth_token`) and returns `{ "success": true, "message": "Login successful.", "data": { "user": { ... } } }`.
-- **Errors:** `400 VALIDATION_ERROR`, `401 INVALID_CREDENTIALS`.
+- **Access:** Public (requires `X-CSRF-Token` header; protected by `loginThrottleMiddleware`)
+- **Request Body:** `{ "email": "akash@example.com", "password": "<password>" }`
+- **Success (`200 OK`):** Sets `HttpOnly` JWT cookie (`auth_token`), rotates `csrf_token`, and returns `{ "success": true, "message": "Login successful.", "data": { "user": { ... }, "csrfToken": "<hex>" } }`.
+- **Errors:** `400 VALIDATION_ERROR`, `401 INVALID_CREDENTIALS`, `403 CSRF_TOKEN_INVALID`, `429 LOGIN_THROTTLED`.
 
 #### `POST /api/auth/logout`
 - **Access:** Public

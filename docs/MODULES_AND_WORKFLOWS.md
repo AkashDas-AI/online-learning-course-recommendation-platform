@@ -22,7 +22,8 @@
 | `models` | `models/*.js`, `models/index.js` | `User`, `Category`, `Course`, `Enrollment`, `Progress`, `Review` Mongoose schemas | Implemented |
 | `authMiddleware` | `middleware/authMiddleware.js` | `protect` JWT verification + DB user check and `authorize(...roles)` RBAC guard | Implemented (Task 2) |
 | `authService`, `authController`, `authRoutes`, `authValidator` | `services/authService.js`, `controllers/authController.js`, `routes/authRoutes.js`, `validators/authValidator.js` | Student registration, login, logout, and `GET /api/auth/me` with bcrypt + HTTP-only JWT cookies | Implemented (Tasks 1–2) |
-| `validateRequest`, `password`, `token`, `cookie` | `middleware/validateRequest.js`, `utils/password.js`, `utils/token.js`, `utils/cookie.js` | Express-validator error formatting, bcrypt helpers, HS256 JWT, and cookie helpers | Implemented (Task 1) |
+| `validateRequest`, `password`, `passwordPolicy`, `token`, `cookie`, `securityLogger` | `middleware/validateRequest.js`, `utils/*.js` | Request validation, bcrypt (12 rounds), 12-char password policy + blocklist, HS256 JWT (`tv`), cookies, redacted security logger | Implemented (Tasks 1–4) |
+| `csrfProtection`, `loginThrottleMiddleware`, `noStoreHeaders` | `middleware/csrfMiddleware.js`, `middleware/loginThrottle.js`, `middleware/cacheControl.js` | Double-submit CSRF protection, failed-login throttling (5/15m), `no-store` cache headers | Implemented (Task 4) |
 | Feature Services & Routes | `services/`, `controllers/`, `routes/` | Auth Guard/RBAC (Phase 5 Task 2), Courses, Enrollments, Recommendations, Progress | Pending Phase 5.2–9 |
 
 ---

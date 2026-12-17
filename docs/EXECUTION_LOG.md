@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 5 Task 4: Authentication UX & Security Hardening
+- **Phase:** Phase 5 — Authentication (Task 4)
+- **Summary:** Strengthened backend password policy (12+ chars, special char, common-password blocklist, `confirmPassword` equality, `bcrypt` 12 rounds), added explicit Terms/Privacy consent (`acceptedTerms`, `termsAcceptedAt`, `policyVersion`), added failed-login throttling (`loginThrottle.js`), Double-Submit Cookie CSRF protection (`csrfMiddleware.js` + `GET /api/auth/csrf`), `tokenVersion` all-session revocation on logout, `no-store` cache headers (`cacheControl.js`), and redacted structured security logging (`securityLogger.js`). Upgraded frontend `LoginPage`, `RegisterPage`, `PasswordInput`, `passwordStrength.js`, `apiClient`, and `authService`.
+- **Validation:** `npm run test:server` passed (`6` suites, `54/54` tests); `npm run test:client` passed (`8/8` tests); `npm run build:client` passed (`136` modules in `2.56s`).
+
 ### [2026-12-17] — Phase 5 Task 3: Frontend Authentication Integration
 - **Phase:** Phase 5 — Authentication (Task 3)
 - **Summary:** Implemented `client/src/services/authService.js`, full `AuthContext` session restoration and auth actions (`client/src/context/AuthContext.jsx`), integrated `LoginPage.jsx`, `RegisterPage.jsx`, `ProtectedRoute.jsx` (replacing `ProtectedRoutePlaceholder.jsx`), `AppRouter.jsx`, `Navbar.jsx`, and `Sidebar.jsx`. Added `jsdom` and `@testing-library/react` devDependencies for Vitest, configured `client/vite.config.js`, and added `client/src/tests/auth.test.jsx`.

@@ -1,17 +1,23 @@
 # Authentication and Authorization
 
-> **Status:** Phase 5 Complete — Backend & Frontend Authentication Integrated (Pending Architect Review)  
+> **Status:** Phase 5 Task 4 Security Hardening Implemented (Pending Architect Review & User Verification)  
 > **Last Updated:** 2026-12-17
 
 ---
 
 ## 1. Authentication Mechanism
 - **Strategy:** Signed JWT (`HS256`) stored in an `HttpOnly` cookie (`auth_token` by default).
-- **Password Hashing:** `bcrypt` (`server/utils/password.js`) with configurable `BCRYPT_SALT_ROUNDS` (`10` default in dev/prod, `4` in `test`).
+- **Password Hashing:** `bcrypt` (`server/utils/password.js`) with configurable `BCRYPT_SALT_ROUNDS` (`12` default in dev/prod, `4` in `test`).
+- **Password Policy (`server/utils/passwordPolicy.js`):** Minimum `12` characters (max `128`), requires uppercase, lowercase, number, special character, `confirmPassword` equality, and rejects blocklisted common passwords.
 - **Token Lifecycle (`server/utils/token.js`):**
-  - Claims: `{ sub: String(user._id), role: user.role }`
-  - Expiration: `JWT_EXPIRES_IN` (default `'7d'`)
-  - Secret: `JWT_SECRET` (required `>= 32` chars in `production`; safe dev/test fallbacks when unset)
+  - Claims: `{ sub: String(user._id), role: user.role, tv: user.tokenVersion }`
+  - Expiration: `JWT_EXPIRES_IN` (default `'7d'`); `SESSION_IDLE_TIMEOUT_MS` (`1800000` ms)
+  - Server-Side Revocation: `logout` increments `User.tokenVersion` (`$inc: { tokenVersion: 1 }`), revoking **all** active sessions for that user (not per-device).
+- **CSRF Protection (`server/middleware/csrfMiddleware.js`):** Double-submit cookie (`csrf_token`, `httpOnly: false`, `SameSite`, `Secure` in prod) matched against `X-CSRF-Token` header via `crypto.timingSafeEqual` on `POST`/`PUT`/`PATCH`/`DELETE`.
+- **Login Abuse Protection (`server/middleware/loginThrottle.js`):** Tracks failed logins by IP and normalized email (`5` attempts per `15` min window) with progressive bounded delay and `429 LOGIN_THROTTLED` + `Retry-After` (in-memory single-instance store; multi-instance production requires Redis).
+- **Security Logging (`server/utils/securityLogger.js`):** Structured JSON logs (`AUTH_REGISTER_SUCCESS`, `AUTH_LOGIN_SUCCESS`, `AUTH_LOGIN_FAILURE`, `AUTH_LOGIN_THROTTLED`, `AUTH_LOGOUT`, `AUTH_SESSION_REVOKED`, `AUTH_CSRF_REJECTED`) with strict redaction of passwords, hashes, tokens, cookies, and `Authorization` headers.
+- **Terms & Privacy Consent:** Registration requires explicit `acceptedTerms: true` (unchecked by default on UI) and persists `termsAcceptedAt` + `policyVersion` (`2026-12-v1`). Legal policy text content is a technical placeholder.
+- **Deferred Functionality:** OAuth (Google/GitHub), TOTP/SMS MFA, passkeys/WebAuthn, CAPTCHA, email/phone OTP, forgot/reset-password delivery workflows, active-device management, alert emails/SMS, and full account deletion remain deferred to future tasks.
 - **Cookie Attributes (`server/utils/cookie.js`):** `httpOnly: true`, `secure: COOKIE_SECURE` (`true` by default in production), `sameSite: COOKIE_SAME_SITE` (`'lax'` default), `path: '/'`, `maxAge: COOKIE_MAX_AGE_MS` (`604800000` ms).
 
 ---

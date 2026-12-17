@@ -45,6 +45,9 @@
 | 2026-12-17 | Phase 5 | Auth Middleware, `/api/auth/me` & RBAC Suite | `npm run test:server` (Jest + Supertest) | Passed | `5` suites (`apiFoundation`, `database`, `models`, `auth`, `authMiddleware`), `48/48` tests passed in `3.057s` |
 | 2026-12-17 | Phase 5 | Frontend Auth Integration Suite (Vitest + RTL) | `npm run test:client` | Passed | `1` test file (`auth.test.jsx`), `8/8` tests passed (`AuthContext`, `LoginPage`, `RegisterPage`, `ProtectedRoute`, `HomePage` regression) |
 | 2026-12-17 | Phase 5 | Frontend Production Build | `npm run build:client` | Passed | `134` modules transformed; `27.43 kB` CSS & `298.34 kB` JS built in `6.37s` |
+| 2026-12-17 | Phase 5 | Backend Security Hardening Suite (Task 4) | `npm run test:server` (Jest + Supertest) | Passed | `6` suites (`apiFoundation`, `database`, `models`, `auth`, `authMiddleware`, `authHardening`), `54/54` tests passed in `6.782s` |
+| 2026-12-17 | Phase 5 | Frontend Hardening Suite (Task 4) | `npm run test:client` (Vitest + RTL) | Passed | `1` file (`auth.test.jsx`), `8/8` tests passed in `317ms` (`PasswordInput`, strength, confirmPassword, consent, `aria-live`) |
+| 2026-12-17 | Phase 5 | Post-Hardening Frontend Build | `npm run build:client` | Passed | `136` modules transformed; `28.23 kB` CSS & `304.23 kB` JS built in `2.56s` |
 
 ### Checks Not Performed (Deferred to Later Phases)
 - Postman collection / screenshot verification (not used for Phase 3 functional testing)

@@ -98,7 +98,13 @@
 | `DNS_SERVERS` | Server | Optional comma-separated DNS resolver IPs (empty = Node default) | `` (unset/empty) |
 | `JWT_SECRET` | Server | Secret key for signing JWTs (`>= 32` chars in prod) | `replace_with_a_strong_random_secret_at_least_32_chars` |
 | `JWT_EXPIRES_IN` | Server | JWT expiration duration | `7d` |
-| `BCRYPT_SALT_ROUNDS` | Server | bcrypt work factor | `10` (`4` in test) |
+| `BCRYPT_SALT_ROUNDS` | Server | bcrypt work factor | `12` (`4` in test) |
+| `LOGIN_RATE_LIMIT_WINDOW_MS` | Server | Failed-login throttle window in ms | `900000` (15 min) |
+| `LOGIN_RATE_LIMIT_MAX_ATTEMPTS` | Server | Max failed logins per IP/account per window | `5` |
+| `SESSION_IDLE_TIMEOUT_MS` | Server | Session idle timeout configuration in ms | `1800000` (30 min) |
+| `CSRF_COOKIE_NAME` | Server | Double-submit CSRF cookie name | `csrf_token` |
+| `TRUST_PROXY` | Server | Express `trust proxy` setting behind reverse proxy | `false` |
+| `POLICY_VERSION` | Server | Terms & Privacy consent version identifier | `2026-12-v1` |
 | `CLIENT_URL` | Server | Allowed frontend origin for CORS | `http://localhost:5173` |
 | `COOKIE_NAME` | Server | Auth cookie name | `auth_token` |
 | `COOKIE_SECURE` | Server | HTTPS-only cookie flag | `false` |
