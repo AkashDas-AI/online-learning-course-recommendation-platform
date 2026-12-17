@@ -1,6 +1,6 @@
 # Modules and Workflows
 
-> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth & Phase 6 Tasks 1–2 Implemented (Task 3 & Phases 7–9 Pending)  
+> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth & Phase 6 Course Module (Tasks 1–3) Implemented (Phases 7–9 Pending)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -52,17 +52,19 @@
 | `RecommendationsPage` | `/recommendations` | Frontend mock data | Implemented (UI Preview) |
 | `MyCoursesPage` | `/my-courses` | Frontend mock data | Implemented (UI Preview) |
 | `ProgressPage` | `/progress` | Frontend mock data | Implemented (UI Preview) |
+| `ManageCoursesPage` | `/manage/courses` | Live `GET /api/courses/manage`, publish/unpublish, delete | Implemented (Phase 6 Task 3) |
+| `ManageCourseFormPage` | `/manage/courses/new`, `/manage/courses/:id/edit` | Live `POST /api/courses`, `GET /api/courses/manage/:id`, `PATCH /api/courses/:id` | Implemented (Phase 6 Task 3) |
 | `AdminDashboardPage` | `/admin` | Frontend mock data | Implemented (UI Preview) |
 | `NotFoundPage` | `*` | Static 404 view | Implemented |
 
 ### Reusable Components (`src/components/`)
 - **Common (`common/`):** `Icons`, `Button`, `Input`, `PasswordInput`, `Card`, `Badge`, `Loader`, `EmptyState`, `ErrorState`, `Modal`, `Pagination`
 - **Layout (`layout/`):** `Navbar`, `Footer`, `Sidebar`
-- **Courses (`courses/`):** `CourseCard`, `CourseGrid`, `CourseSearch`, `CourseFilters`, `CourseCategoryDisplay`
+- **Courses (`courses/`):** `CourseCard`, `CourseGrid`, `CourseSearch`, `CourseFilters`, `CourseCategoryDisplay`, `LessonEditor`
 - **Dashboard (`dashboard/`):** `StatisticsCard`, `ProgressCard`, `RecommendationCard`, `RecentLearningActivity`
 
 ### Services, Context, Hooks & Utilities
-- `src/services/apiClient.js`, `src/services/authService.js` & `src/services/courseService.js`: Centralized Axios instance (`VITE_API_BASE_URL`, `withCredentials: true`), auth API calls (`register`, `login`, `logout`, `getCurrentUser`), and public course catalog calls (`getPublishedCourses`, `getPublishedCourseById`, `buildCourseQueryParams`, `normalizeCourse` with `AbortController` support).
+- `src/services/apiClient.js`, `src/services/authService.js` & `src/services/courseService.js`: Centralized Axios instance (`VITE_API_BASE_URL`, `withCredentials: true`, in-memory `X-CSRF-Token`), auth API calls (`register`, `login`, `logout`, `getCurrentUser`), public course catalog calls (`getPublishedCourses`, `getPublishedCourseById`), and instructor/admin management calls (`getManagedCourses`, `getManagedCourseById`, `createCourse`, `updateCourse`, `publishCourse`, `unpublishCourse`, `deleteCourse`).
 - `src/context/AuthContext.jsx` & `src/hooks/useAuth.js`: Full authentication state, session restoration via `GET /api/auth/me`, and `login`/`register`/`logout`/`refreshUser` actions (`isAuthImplemented: true`).
 - `src/utils/formatters.js`: `calculateProgressPercent`, `formatDurationHours`, `getInitials`.
 - `src/constants/routes.js` & `src/constants/mockData.js`: Route constants and clearly marked frontend-only mock data.

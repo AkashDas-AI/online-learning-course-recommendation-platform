@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 6 Task 3: Instructor/Admin Course Management UI
+- **Phase:** Phase 6 — Course Module (Task 3)
+- **Summary:** Extended `client/src/services/courseService.js` with `getManagedCourses`, `getManagedCourseById`, `createCourse`, `updateCourse`, `publishCourse`, `unpublishCourse`, and `deleteCourse` (preserving `categoryId` and lesson `_id`s). Added `ROUTES.MANAGE_COURSES`, `ROUTES.MANAGE_COURSE_NEW`, and `ROUTES.MANAGE_COURSE_EDIT` in `routes.js` and `AppRouter.jsx` under `ProtectedRoute allowedRoles={['instructor', 'admin']}`, and updated `Sidebar.jsx` and `Navbar.jsx` with role-aware navigation. Built `LessonEditor.jsx`, `ManageCourseFormPage.jsx` (create/edit, validation, lesson add/remove/reorder, publish/unpublish), and `ManageCoursesPage.jsx` (dashboard, status/level/search filters, pagination, publish/unpublish/delete confirmation modals, `409` dependency conflict handling). Added `client/src/tests/courseManagement.test.jsx`.
+- **Validation:** `npm run test:client` passed (`3` files, `22/22` tests: `auth.test.jsx` `8/8`, `courses.test.jsx` `8/8`, `courseManagement.test.jsx` `6/6`); `npm run build:client` passed (`141` modules in `2.56s`).
+
 ### [2026-12-17] — Phase 6 Task 2: Focused Automated Test Coverage Completion
 - **Phase:** Phase 6 — Course Module (Task 2 Follow-up)
 - **Summary:** Audited `client/src/tests/courses.test.jsx` against Phase 6 Task 2 requirements and added targeted tests for missing scenarios without modifying application code: `courseService.getPublishedCourses` API error propagation, `CoursesPage` debounced search, category filtering, `Previous`/last-page pagination boundaries, and `CourseDetailsPage` loading indicator, `400` malformed-ID not-found handling, and error-retry recovery.

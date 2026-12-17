@@ -79,8 +79,8 @@ Implemented in `server/middleware/authMiddleware.js`:
   - `logout()` calls `POST /api/auth/logout` and always clears `user` state reliably.
 - **Pages & Route Guards (`LoginPage`, `RegisterPage`, `ProtectedRoute`, `AppRouter`):**
   - `LoginPage` (`POST /api/auth/login`) and `RegisterPage` (`POST /api/auth/register`) perform client validation, show loading/error states, prevent duplicate submits, and redirect upon success.
-  - `ProtectedRoute` waits for `isLoading` before redirecting unauthenticated users to `/login` (preserving `state.from`), and supports `allowedRoles={['admin']}` for `/admin`.
-  - `Navbar` and `Sidebar` render authenticated user info and working logout navigation to `/`.
+  - `ProtectedRoute` waits for `isLoading` before redirecting unauthenticated users to `/login` (preserving `state.from`), enforces `allowedRoles={['instructor', 'admin']}` for `/manage/courses*` (`ManageCoursesPage`, `ManageCourseFormPage`), and enforces `allowedRoles={['admin']}` for `/admin`.
+  - `Navbar` and `Sidebar` render role-appropriate links (`Manage Courses` for `instructor` and `admin`, `Admin Dashboard` for `admin` only) and working logout navigation to `/`. Backend RBAC and ownership checks remain authoritative.
 
 | Role | Permissions | Status |
 | :--- | :--- | :--- |

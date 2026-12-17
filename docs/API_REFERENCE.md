@@ -115,21 +115,26 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 #### `GET /api/courses/manage` & `GET /api/courses/manage/:id`
 - **Access:** Protected (`protect` + `authorize('instructor', 'admin')`). Instructors see/access only courses they own; admins access all.
 - **Query Params (`/manage`):** Same as `GET /api/courses` plus `isPublished?` (`true|false`).
+- **Frontend Consumer:** `courseService.getManagedCourses` (`ManageCoursesPage`) and `courseService.getManagedCourseById` (`ManageCourseFormPage`).
 
 #### `POST /api/courses`
 - **Access:** Protected (`csrfProtection` + `protect` + `authorize('instructor', 'admin')`). Assigns `instructor: req.user.id` and `isPublished: false`; generates unique `slug`.
 - **Body:** `{ "title", "description", "category", "level?", "durationHours", "tags?", "lessons?" }`
 - **Errors:** `400 VALIDATION_ERROR`, `400 INVALID_CATEGORY`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `403 CSRF_TOKEN_INVALID`
+- **Frontend Consumer:** `courseService.createCourse` (`ManageCourseFormPage` create mode; navigates to `/manage/courses/:id/edit` on success).
 
 #### `PATCH /api/courses/:id`
 - **Access:** Protected (`csrfProtection` + `protect` + `authorize('instructor', 'admin')` + ownership check). Allowlists `title`, `description`, `category`, `level`, `tags`, `durationHours`, `lessons`.
+- **Frontend Consumer:** `courseService.updateCourse` (`ManageCourseFormPage` edit mode; preserves lesson `_id` on existing lessons).
 
 #### `PATCH /api/courses/:id/publish` & `PATCH /api/courses/:id/unpublish`
 - **Access:** Protected (`csrfProtection` + `protect` + `authorize('instructor', 'admin')` + ownership check). Publishing requires `lessons.length >= 1` (`400 PUBLISH_REQUIREMENTS_NOT_MET`).
+- **Frontend Consumer:** `courseService.publishCourse` and `courseService.unpublishCourse` (`ManageCoursesPage` and `ManageCourseFormPage`, with unpublish confirmation modal).
 
 #### `DELETE /api/courses/:id`
 - **Access:** Protected (`csrfProtection` + `protect` + `authorize('instructor', 'admin')` + ownership check).
 - **Dependency Policy:** Blocks hard deletion with `409 COURSE_HAS_DEPENDENCIES` if any `Enrollment` or `Progress` records reference the course (use `/unpublish` instead).
+- **Frontend Consumer:** `courseService.deleteCourse` (`ManageCoursesPage`, with permanent-deletion confirmation modal and explicit `409` dependency feedback).
 
 ### Future Endpoint Groups (Not Implemented Yet)
 - **Enrollments:** Planned for Phase 7
