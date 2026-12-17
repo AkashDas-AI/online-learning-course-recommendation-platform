@@ -1,6 +1,6 @@
 # API Reference
 
-> **Status:** Phase 5 Task 1 Authentication Endpoints Implemented (Health + Auth)  
+> **Status:** Phase 5 Tasks 1–2 Implemented (Health + Auth + Current User)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -87,8 +87,14 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 - **Access:** Public
 - **Success (`200 OK`):** Clears `auth_token` cookie and returns `{ "success": true, "message": "Logout successful.", "data": null }`.
 
-### Future Endpoint Groups (Not Implemented Yet)
-- **Current User / RBAC (`GET /api/auth/me`):** Planned for Phase 5 Task 2
+#### `GET /api/auth/me`
+- **Access:** Protected (`protect` middleware via `auth_token` HTTP-only cookie or `Authorization: Bearer <token>`)
+- **Success (`200 OK`):** Returns `{ "success": true, "message": "Authenticated user retrieved.", "data": { "user": { "id", "name", "email", "role", "skillLevel", "interests", "isActive", "createdAt" } } }`.
+- **Errors:** `401 UNAUTHORIZED` (missing/malformed/expired/invalid token, deleted user, or inactive account).
+
+### Common Middleware Error Responses
+- **Unauthorized (`401`):** `error.code = "UNAUTHORIZED"`
+- **Forbidden (`403`):** `error.code = "FORBIDDEN"` (authenticated user lacks required RBAC role)
 - **Users & Profiles:** Planned for Phase 5
 - **Courses & Content:** Planned for Phase 6
 - **Enrollments:** Planned for Phase 7

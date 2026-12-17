@@ -1,6 +1,6 @@
 # Authentication and Authorization
 
-> **Status:** Phase 5 Task 1 Authentication Backend Foundation Implemented (Authorization Middleware & Frontend Integration Pending Task 2–3)  
+> **Status:** Phase 5 Tasks 1–2 Implemented (Frontend Integration Pending Task 3)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -28,10 +28,30 @@
 3. **Logout (`POST /api/auth/logout`):**
    - Clears the auth cookie using matching `httpOnly`, `secure`, `sameSite`, and `path` attributes and returns `200`.
 
+4. **Current User (`GET /api/auth/me`):**
+   - Protected by `protect` middleware; returns `200` with `{ success: true, message: "Authenticated user retrieved.", data: { user: req.user } }`.
+   - Reflects the user's current database status and role (not stale JWT role claims) and never exposes `passwordHash`.
+
 ---
 
 ## 3. Authorization & Role-Based Access Control (RBAC)
-*Authentication verification middleware (`protect` / `/api/auth/me`), RBAC role guards (`authorize`), and frontend `AuthContext` integration are NOT implemented yet — scheduled for Phase 5 Task 2 and Task 3.*
+Implemented in `server/middleware/authMiddleware.js`:
+- **`protect` Middleware:**
+  - Extracts JWT from `req.cookies[env.cookieName]` (with `Authorization: Bearer <token>` fallback when cookie is absent).
+  - Verifies HS256 signature, expiration, and required claims (`sub` valid `ObjectId`, `role` in `ALLOWED_ROLES`).
+  - Loads the user via `getAuthenticatedUserById(decoded.sub)` (`User.findById`), rejecting missing or inactive (`isActive: false`) accounts with `401 UNAUTHORIZED`.
+  - Attaches trusted DB user (`formatSafeUser`) to `req.user`; ignores any client-supplied role headers or body fields.
+- **`authorize(...allowedRoles)` Middleware:**
+  - Validates permitted roles (`student`, `instructor`, `admin`) at middleware registration time (throws on empty or invalid roles).
+  - Returns `401 UNAUTHORIZED` if `req.user` is missing, and `403 FORBIDDEN` if `req.user.role` is not in `allowedRoles`.
+
+| Role | Scope / Status |
+| :--- | :--- |
+| `student` | Default public registration role; permitted on `student` routes |
+| `instructor` | Elevated role (non-public); permitted on `instructor` routes |
+| `admin` | Administrative role (non-public); permitted on `admin` routes |
+
+*Note: Route-specific authorization policies for Courses, Enrollments, Recommendations, and Progress will be wired in Phases 6–9. Frontend `AuthContext` integration is scheduled for Phase 5 Task 3.*
 
 | Role | Permissions | Status |
 | :--- | :--- | :--- |

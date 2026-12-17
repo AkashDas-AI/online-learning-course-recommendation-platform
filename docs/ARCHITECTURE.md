@@ -1,6 +1,6 @@
 # System Architecture
 
-> **Status:** Phase 5 Task 1 Authentication Backend Foundation Implemented (RBAC & Frontend Auth Pending Tasks 2–3)  
+> **Status:** Phase 5 Tasks 1–2 Backend Auth & RBAC Implemented (Frontend Auth Integration Pending Task 3)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -19,7 +19,7 @@ The project follows a decoupled MERN stack architecture where the React + Vite f
 - **API Base Path:** Configured via `VITE_API_BASE_URL` (defaults to `http://localhost:5000/api`) in `client/src/services/apiClient.js`.
 - **Credential Handling:** `withCredentials: true` enabled on the centralized Axios client for future HTTP-only cookie authentication (Phase 5).
 - **Error Normalization:** Axios response interceptor normalizes HTTP/network errors into `{ status, message, data }`.
-- **Current State:** Express application (`server/app.js`), middleware pipeline, `GET /api/health`, `/api/auth` (`register`, `login`, `logout`), environment validation (`server/config/env.js`), MongoDB connection lifecycle (`server/config/database.js`, `server/server.js`), and all 6 Mongoose models (`server/models/`) are implemented. Authorization/RBAC middleware and frontend auth integration remain planned for Phase 5 Tasks 2–3; domain modules remain planned for Phases 6–9; frontend pages still render from `client/src/constants/mockData.js`.
+- **Current State:** Express application (`server/app.js`), middleware pipeline, `GET /api/health`, `/api/auth` (`register`, `login`, `logout`, `me`), `protect` and `authorize` RBAC middleware (`server/middleware/authMiddleware.js`), environment validation (`server/config/env.js`), MongoDB connection lifecycle (`server/config/database.js`, `server/server.js`), and all 6 Mongoose models (`server/models/`) are implemented. Frontend auth integration remains planned for Phase 5 Task 3; domain modules remain planned for Phases 6–9; frontend pages still render from `client/src/constants/mockData.js`.
 
 ### Backend Bootstrap & Startup Lifecycle
 - `server/config/env.js`: Loads `.env` via `dotenv`, validates `NODE_ENV`, `PORT` (`1..65535`), `CLIENT_URL`, rate-limit values, `MONGODB_URI` (required in `development`/`production`, optional `null` in `test`; must use `mongodb://` or `mongodb+srv://`), and MongoDB timeout settings.

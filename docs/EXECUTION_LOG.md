@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 5 Task 2: Auth Middleware, `/api/auth/me` & RBAC
+- **Phase:** Phase 5 — Authentication (Task 2)
+- **Summary:** Implemented `protect` and `authorize(...allowedRoles)` middleware in `server/middleware/authMiddleware.js`, added `getAuthenticatedUserById` in `server/services/authService.js`, added `getCurrentUser` in `server/controllers/authController.js`, and mounted `GET /api/auth/me` in `server/routes/authRoutes.js`. Added 15 automated security & RBAC tests in `server/tests/authMiddleware.test.js`.
+- **Validation:** `node --check` passed on all modified/created modules; `npm run test:server` passed (`5` suites, `48/48` tests).
+
 ### [2026-12-17] — Phase 5 Task 1: Authentication Backend Foundation
 - **Phase:** Phase 5 — Authentication (Task 1)
 - **Summary:** Added JWT, bcrypt, and HTTP-only cookie configuration in `server/config/env.js` and `server/.env.example`; created `password.js`, `token.js`, and `cookie.js` helpers; added `validateRequest.js` + `ApiError` details support; implemented `authValidator.js`, `authService.js`, `authController.js`, and `authRoutes.js` (`POST /api/auth/register`, `/login`, `/logout`), mounted at `/api/auth` in `server/routes/index.js`; added `server/tests/auth.test.js`.

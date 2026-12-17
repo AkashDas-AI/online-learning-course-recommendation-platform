@@ -20,7 +20,8 @@
 | `apiRouter` / `healthRoutes` | `routes/index.js`, `routes/healthRoutes.js` | Centralized `/api` route mounting | Implemented |
 | `database` | `config/database.js` | Mongoose 8 connection, optional `DNS_SERVERS`, deduplication, graceful disconnect | Implemented |
 | `models` | `models/*.js`, `models/index.js` | `User`, `Category`, `Course`, `Enrollment`, `Progress`, `Review` Mongoose schemas | Implemented |
-| `authService`, `authController`, `authRoutes`, `authValidator` | `services/authService.js`, `controllers/authController.js`, `routes/authRoutes.js`, `validators/authValidator.js` | Student registration, login, and logout with bcrypt + HTTP-only JWT cookies | Implemented (Task 1) |
+| `authMiddleware` | `middleware/authMiddleware.js` | `protect` JWT verification + DB user check and `authorize(...roles)` RBAC guard | Implemented (Task 2) |
+| `authService`, `authController`, `authRoutes`, `authValidator` | `services/authService.js`, `controllers/authController.js`, `routes/authRoutes.js`, `validators/authValidator.js` | Student registration, login, logout, and `GET /api/auth/me` with bcrypt + HTTP-only JWT cookies | Implemented (Tasks 1–2) |
 | `validateRequest`, `password`, `token`, `cookie` | `middleware/validateRequest.js`, `utils/password.js`, `utils/token.js`, `utils/cookie.js` | Express-validator error formatting, bcrypt helpers, HS256 JWT, and cookie helpers | Implemented (Task 1) |
 | Feature Services & Routes | `services/`, `controllers/`, `routes/` | Auth Guard/RBAC (Phase 5 Task 2), Courses, Enrollments, Recommendations, Progress | Pending Phase 5.2–9 |
 

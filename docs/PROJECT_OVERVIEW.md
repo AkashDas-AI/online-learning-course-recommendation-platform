@@ -1,6 +1,6 @@
 # Project Overview — Online Learning & Course Recommendation Platform
 
-> **Status:** Phase 5 — Authentication (Task 1 Completed, Tasks 2–3 Pending)  
+> **Status:** Phase 5 — Authentication (Tasks 1–2 Completed, Task 3 Pending)  
 > **Last Updated:** 2026-12-17
 > **Author:** Akash Das
 
@@ -37,7 +37,7 @@ This document serves as the central entry point for the technical documentation 
 | Phase 2 | Frontend Creation (React pages, components, styling, navigation) | Completed |
 | Phase 3 | Backend Setup (Express server, routes, controllers, middleware) | Completed |
 | Phase 4 | MongoDB Connection (Database configuration and Mongoose models) | Completed |
-| Phase 5 | Authentication (Registration, login, JWT, authorization) | In Progress (Task 1 Done) |
+| Phase 5 | Authentication (Registration, login, JWT, authorization) | In Progress (Tasks 1–2 Done) |
 | Phase 6 | Course Module (Course CRUD, browsing, searching) | Not Started |
 | Phase 7 | Enrollment Module (Student enrollment and course management) | Not Started |
 | Phase 8 | Recommendation Logic (Personalized weighted course scoring) | Not Started |
