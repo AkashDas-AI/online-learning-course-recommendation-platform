@@ -294,4 +294,99 @@ describe('ProgressPage Live Integration (Phase 9 Task 3)', () => {
     unmount();
     expect(signals[1].aborted).toBe(true);
   });
+
+  it('does not misclassify page-2+ Progress courses as 0% unstarted on page 1, clears stale cards on page change, and notes >50 enrollment cap', async () => {
+    const page2Course = {
+      id: 'prog-11',
+      courseId: 'c11',
+      course: { id: 'c11', title: 'Page 2 Course', totalLessons: 4 },
+      enrollment: { id: 'enr-11', status: 'active', progressPercentage: 75 },
+      completedLessonIds: ['l1', 'l2', 'l3'],
+      uniqueCompletedLessons: 3,
+      totalLessonsSnapshot: 4,
+      progressPercentage: 75,
+    };
+
+    vi.spyOn(progressService, 'getMyProgress')
+      .mockResolvedValueOnce({
+        progress: [SAMPLE_PROGRESS[0]],
+        pagination: {
+          page: 1,
+          limit: 10,
+          totalItems: 11,
+          totalPages: 2,
+          hasNextPage: true,
+          hasPrevPage: false,
+        },
+      })
+      .mockResolvedValueOnce({
+        progress: [page2Course],
+        pagination: {
+          page: 2,
+          limit: 10,
+          totalItems: 11,
+          totalPages: 2,
+          hasNextPage: false,
+          hasPrevPage: true,
+        },
+      });
+
+    vi.spyOn(enrollmentService, 'getMyEnrollments').mockResolvedValueOnce({
+      enrollments: [
+        // c1 is on page 1 of progress
+        {
+          id: 'enr-1',
+          courseId: 'c1',
+          status: 'active',
+          progressPercentage: 50,
+          course: { id: 'c1', title: 'MERN Engineering', totalLessons: 4 },
+        },
+        // c11 is on page 2 of progress -> must NOT appear as 0% unstarted on page 1
+        {
+          id: 'enr-11',
+          courseId: 'c11',
+          status: 'active',
+          progressPercentage: 75,
+          course: { id: 'c11', title: 'Page 2 Course', totalLessons: 4 },
+        },
+        // c12 has no progress yet -> should appear under 0% unstarted
+        {
+          id: 'enr-12',
+          courseId: 'c12',
+          status: 'active',
+          progressPercentage: 0,
+          course: { id: 'c12', title: 'Brand New Course', totalLessons: 3 },
+        },
+      ],
+      pagination: {
+        page: 1,
+        limit: 50,
+        totalItems: 55,
+        totalPages: 2,
+        hasNextPage: true,
+        hasPrevPage: false,
+      },
+    });
+
+    renderProgressPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('MERN Engineering')).toBeTruthy();
+    });
+    expect(screen.getByText('Tracked Courses (Total)')).toBeTruthy();
+    expect(screen.getByText('11')).toBeTruthy();
+    expect(screen.queryByText('Page 2 Course')).toBeNull();
+    expect(screen.getByText('Brand New Course')).toBeTruthy();
+    expect(
+      screen.getByText('Showing unstarted courses from your first 50 enrollments')
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Page 2 Course')).toBeTruthy();
+    });
+    expect(screen.queryByText('MERN Engineering')).toBeNull();
+    expect(screen.queryByText('Brand New Course')).toBeNull();
+  });
 });
