@@ -46,7 +46,7 @@
 ### Pages (`src/pages/`)
 | Page | Route | Data Source | Status |
 | :--- | :--- | :--- | :--- |
-| `HomePage` | `/` | Frontend mock data | Implemented (UI Preview) |
+| `HomePage` | `/` | Live `GET /api/courses` (`sort: popular`, `limit: 3`) & `GET /api/categories` via `courseService` | Implemented (Data Readiness Task 3) |
 | `CoursesPage` | `/courses` | Live `GET /api/courses` & `GET /api/categories` via `courseService` (debounced search, category/level/sort, pagination) | Implemented (Phase 6 Task 2 & Data Readiness Task 2) |
 | `CourseDetailsPage` | `/courses/:id` | Live `GET /api/courses/:id` + live student enrollment status & `POST /api/enrollments` | Implemented (Phase 6 Task 2 & Phase 7 Task 2) |
 | `LoginPage` | `/login` | Live `POST /api/auth/login` via `AuthContext` | Implemented (Phase 5) |

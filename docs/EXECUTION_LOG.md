@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 8 Data Readiness Remediation (Task 3): Live Homepage Integration
+- **Phase:** Phase 8 — Data Readiness Remediation (Task 3)
+- **Summary:** Replaced `MOCK_COURSES` and `MOCK_CATEGORIES` in `client/src/pages/HomePage.jsx` with live `courseService.getPublishedCourses({ sort: 'popular', limit: 3 })` and `courseService.getCategories` calls using `AbortController` + sequence guards while preserving the existing layout, hero, formula card, and highlights. Added loading, honest empty (`No published courses yet.` / `No active categories yet.`), and error + `Try Again` retry states with zero mock fallback. Added `client/src/tests/homePage.test.jsx`.
+- **Validation:** `npm --prefix client test -- src/tests/homePage.test.jsx` passed (`2/2` in `185ms`); `npm run test:client` passed (`7` files, `43/43` tests in `11.42s`); `npm run build:client` passed (`145` modules in `3.07s`).
+
 ### [2026-12-17] — Phase 8 Data Readiness Remediation (Task 2): Public Categories API & Frontend Integration
 - **Phase:** Phase 8 — Data Readiness Remediation (Task 2)
 - **Summary:** Implemented public `GET /api/categories` (`server/services/categoryService.js`, `server/controllers/categoryController.js`, `server/routes/categoryRoutes.js`, mounted in `server/routes/index.js`) using a single `Category.aggregate` + correlated `Course` `$lookup` (`isPublished: true`) sorted by `name: 1`. Extended `client/src/services/courseService.js` with `getCategories({ signal })` and `normalizeCategory`, replaced static `CATALOG_CATEGORIES` in `CoursesPage.jsx` with live category tabs/counts + loading/error/retry/empty states, and replaced manual Category `ObjectId` input in `ManageCourseFormPage.jsx` with a live `<select>` dropdown. Added `server/tests/categories.test.js` and updated `courses.test.jsx` + `courseManagement.test.jsx`. (Seed script not executed.)
