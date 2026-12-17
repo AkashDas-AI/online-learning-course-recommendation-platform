@@ -1,6 +1,6 @@
 # API Reference
 
-> **Status:** Phase 7 Task 1 Implemented (Health + Auth + Courses + Enrollments)  
+> **Status:** Phase 7 Tasks 1–2 Implemented (Health + Auth + Courses + Enrollments)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -143,12 +143,14 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 - **Body:** `{ "courseId": "<course ObjectId>" }`
 - **Behavior:** Requires an existing, published course (`404 COURSE_NOT_FOUND` otherwise) and prevents duplicate enrollments via pre-check + MongoDB `11000` unique index translation (`409 ALREADY_ENROLLED`).
 - **Success (`201 Created`):** `{ "success": true, "message": "Enrolled in course successfully.", "data": { "enrollment": { ... } } }`
+- **Frontend Consumer:** `enrollmentService.enrollInCourse` (`CourseDetailsPage`, with pending lock and `409` treated as enrolled state).
 
 #### `GET /api/enrollments`
 - **Access:** Protected (`protect` + `authorize('student')`). Scoped strictly to `student: req.user.id`.
 - **Query Params:** `status?` (`active|completed|dropped`), `page?` (default `1`), `limit?` (1–50, default `12`)
 - **Success (`200 OK`):** `{ "success": true, "message": "Enrollments retrieved.", "data": { "enrollments": [...], "pagination": { "page", "limit", "totalItems", "totalPages", "hasNextPage", "hasPrevPage" } } }`
 - **Populated Course Fields:** `title`, `slug`, `description`, `level`, `durationHours`, `totalLessons`, `averageRating`, `reviewCount`, `isPublished`, `category`, `instructor` (never `lessons`).
+- **Frontend Consumer:** `enrollmentService.getMyEnrollments` and `findEnrollmentForCourse` (`CourseDetailsPage` initial enrollment lookup).
 
 #### `GET /api/enrollments/:id`
 - **Access:** Protected (`protect` + `authorize('student')`). Queries `{ _id: req.params.id, student: req.user.id }` so other students' or nonexistent records return `404 ENROLLMENT_NOT_FOUND`.

@@ -80,7 +80,7 @@ Implemented in `server/middleware/authMiddleware.js`:
   - Calls `GET /api/auth/me` once on app mount (`initializedRef` + sequence guard `requestSeqRef` to prevent duplicate init calls or race conditions). Treats `401` as a normal unauthenticated guest session while surfacing network/server errors.
   - `logout()` calls `POST /api/auth/logout` and always clears `user` state reliably.
 - **Pages & Route Guards (`LoginPage`, `RegisterPage`, `ProtectedRoute`, `AppRouter`):**
-  - `LoginPage` (`POST /api/auth/login`) and `RegisterPage` (`POST /api/auth/register`) perform client validation, show loading/error states, prevent duplicate submits, and redirect upon success.
+  - `LoginPage` (`POST /api/auth/login`) and `RegisterPage` (`POST /api/auth/register`) perform client validation, show loading/error states, prevent duplicate submits, and redirect upon success. `LoginPage` validates `location.state?.from` (`getSafeRedirectPath`) to allow relative in-app paths only and prevent open redirects (used by `ProtectedRoute` and guest enrollment redirects from `CourseDetailsPage`).
   - `ProtectedRoute` waits for `isLoading` before redirecting unauthenticated users to `/login` (preserving `state.from`), enforces `allowedRoles={['instructor', 'admin']}` for `/manage/courses*` (`ManageCoursesPage`, `ManageCourseFormPage`), and enforces `allowedRoles={['admin']}` for `/admin`.
   - `Navbar` and `Sidebar` render role-appropriate links (`Manage Courses` for `instructor` and `admin`, `Admin Dashboard` for `admin` only) and working logout navigation to `/`. Backend RBAC and ownership checks remain authoritative.
 

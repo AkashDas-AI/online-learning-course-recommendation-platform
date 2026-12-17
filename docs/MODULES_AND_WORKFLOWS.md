@@ -1,6 +1,6 @@
 # Modules and Workflows
 
-> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module & Phase 7 Task 1 Enrollment API Implemented (Phase 7 Frontend & Phases 8–9 Pending)  
+> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module & Phase 7 Tasks 1–2 Implemented (My Courses UI & Phases 8–9 Pending)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -46,7 +46,7 @@
 | :--- | :--- | :--- | :--- |
 | `HomePage` | `/` | Frontend mock data | Implemented (UI Preview) |
 | `CoursesPage` | `/courses` | Live `GET /api/courses` via `courseService` (debounced search, category/level/sort, pagination) | Implemented (Phase 6 Task 2) |
-| `CourseDetailsPage` | `/courses/:id` | Live `GET /api/courses/:id` via `courseService` + Phase 7 enrollment modal placeholder | Implemented (Phase 6 Task 2) |
+| `CourseDetailsPage` | `/courses/:id` | Live `GET /api/courses/:id` + live student enrollment status & `POST /api/enrollments` | Implemented (Phase 6 Task 2 & Phase 7 Task 2) |
 | `LoginPage` | `/login` | Live `POST /api/auth/login` via `AuthContext` | Implemented (Phase 5) |
 | `RegisterPage` | `/register` | Live `POST /api/auth/register` via `AuthContext` | Implemented (Phase 5) |
 | `DashboardPage` | `/dashboard` | Frontend mock data | Implemented (UI Preview) |
@@ -65,7 +65,7 @@
 - **Dashboard (`dashboard/`):** `StatisticsCard`, `ProgressCard`, `RecommendationCard`, `RecentLearningActivity`
 
 ### Services, Context, Hooks & Utilities
-- `src/services/apiClient.js`, `src/services/authService.js` & `src/services/courseService.js`: Centralized Axios instance (`VITE_API_BASE_URL`, `withCredentials: true`, in-memory `X-CSRF-Token`), auth API calls (`register`, `login`, `logout`, `getCurrentUser`), public course catalog calls (`getPublishedCourses`, `getPublishedCourseById`), and instructor/admin management calls (`getManagedCourses`, `getManagedCourseById`, `createCourse`, `updateCourse`, `publishCourse`, `unpublishCourse`, `deleteCourse`).
+- `src/services/apiClient.js`, `src/services/authService.js`, `src/services/courseService.js` & `src/services/enrollmentService.js`: Centralized Axios instance (`VITE_API_BASE_URL`, `withCredentials: true`, in-memory `X-CSRF-Token`), auth calls, public & managed course calls, and student enrollment calls (`enrollInCourse`, `getMyEnrollments`, `findEnrollmentForCourse`).
 - `src/context/AuthContext.jsx` & `src/hooks/useAuth.js`: Full authentication state, session restoration via `GET /api/auth/me`, and `login`/`register`/`logout`/`refreshUser` actions (`isAuthImplemented: true`).
 - `src/utils/formatters.js`: `calculateProgressPercent`, `formatDurationHours`, `getInitials`.
 - `src/constants/routes.js` & `src/constants/mockData.js`: Route constants and clearly marked frontend-only mock data.

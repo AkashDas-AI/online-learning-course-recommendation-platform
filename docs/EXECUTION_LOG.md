@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 7 Task 2: Student Enrollment Integration
+- **Phase:** Phase 7 — Enrollment Module (Task 2)
+- **Summary:** Created `client/src/services/enrollmentService.js` (`normalizeEnrollment`, `enrollInCourse`, `getMyEnrollments`, `findEnrollmentForCourse`) and exported it from `client/src/services/index.js`. Replaced the Phase 7 modal placeholder in `client/src/pages/CourseDetailsPage.jsx` with live enrollment status detection and `POST /api/enrollments` submission across guest, student, already-enrolled, loading, pending, `409 ALREADY_ENROLLED`, `401`/`403`/`404`/`500`, and staff (`instructor`/`admin`) states. Added `getSafeRedirectPath` open-redirect validation in `client/src/pages/LoginPage.jsx`. Added Vitest suite `client/src/tests/enrollment.test.jsx` and updated `AuthContext` wrappers in `client/src/tests/courses.test.jsx`.
+- **Validation:** `npm run test:client` passed (`4` files, `28/28` tests in `8.25s`); `npm run build:client` passed (`142` modules in `2.53s`); `npm run test:server` (outside sandbox) passed (`9` suites, `88/88` tests in `4.775s`).
+
 ### [2026-12-17] — Phase 7 Task 1: Backend Enrollment API
 - **Phase:** Phase 7 — Enrollment Module (Task 1)
 - **Summary:** Implemented `server/validators/enrollmentValidator.js`, `server/services/enrollmentService.js`, `server/controllers/enrollmentController.js`, and `server/routes/enrollmentRoutes.js` (mounted at `/api/enrollments` in `server/routes/index.js`). Enforces `protect` + `authorize('student')`, `csrfProtection` on `POST`, published-course checks, unexpected-field rejection, application-level duplicate check + MongoDB `11000` concurrency error translation (`409 ALREADY_ENROLLED`), safe course field population (`SAFE_ENROLLMENT_COURSE_FIELDS`), and `{ _id, student }` ownership scoping. Added `server/tests/enrollments.test.js`.
