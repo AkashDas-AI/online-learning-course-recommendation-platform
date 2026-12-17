@@ -24,6 +24,11 @@
 
 ## 2. Resolved Issues & Debugging Log
 
+### [2026-12-18] — Sidebar Non-Student `Progress` Link Defect (Phase 11 Task 2)
+- **Symptom:** Instructors and admins saw a `Progress` navigation link in `client/src/components/layout/Sidebar.jsx`, even though `ROUTES.PROGRESS` is restricted to `allowedRoles={['student']}` in `AppRouter.jsx` and leads to `Access Denied` for non-students.
+- **Root Cause:** `Sidebar.jsx` filtered `STUDENT_LINKS` to exclude `ROUTES.MY_COURSES` and `ROUTES.RECOMMENDATIONS` for non-students, omitting `ROUTES.PROGRESS`.
+- **Resolution:** Updated `Sidebar.jsx` filter to `item.to === ROUTES.DASHBOARD || user?.role === 'student'` and verified with regression tests in `client/src/tests/apiAndNavigation.test.jsx`.
+
 ### [2026-12-17] — Live MongoDB Atlas Connection Diagnostics
 - **Symptom:** `npm run dev:server` failed with `querySrv ECONNREFUSED _mongodb._tcp.jobtrackercluster.uccwkny.mongodb.net`.
 - **Stage 1 Finding (DNS SRV):** Windows WiFi IPv4 DNS is `{1.1.1.1, 1.0.0.1}`, but Node.js `v22.23.2` `dns.getServers()` reported `['127.0.0.1']` (no local DNS daemon on port 53). In an isolated diagnostic process with `dns.setServers(['1.1.1.1', '1.0.0.1'])`, `resolveSrv` returned all 3 Atlas shard hosts and `resolveTxt` returned `authSource=admin&replicaSet=atlas-5bv2iy-shard-0`.

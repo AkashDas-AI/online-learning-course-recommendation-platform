@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-18] — Phase 11 Task 2: Frontend Functional and Regression Testing
+- **Phase:** Phase 11 — Task 2 (Frontend Functional and Regression Testing)
+- **Summary:** Conducted a gap-driven audit of all frontend pages, layouts, services, contexts, route guards, and `13` existing Vitest suites (`76` tests). Reproduced and fixed a genuine navigation defect in `client/src/components/layout/Sidebar.jsx` where `Progress` (`ROUTES.PROGRESS`, protected for `student` only in `AppRouter.jsx`) remained visible to `instructor` and `admin` users. Added `client/src/tests/apiAndNavigation.test.jsx` (`8` tests covering `apiClient` `withCredentials`/CSRF headers/error normalization, `authService` CSRF lifecycle & logout cleanup, role-based `Navbar`/`Sidebar` links & logout redirect, and `NotFoundPage` 404 fallback) and added `2` tests in `client/src/tests/courseManagement.test.jsx` (status filter + pagination and permitted update payload contract).
+- **Validation:** Focused run (`apiAndNavigation.test.jsx`, `courseManagement.test.jsx`) passed (`2/2` files, `18/18` tests in `5.65s`); `npm run test:client` passed (`14/14` files, `86/86` tests in `22.95s`); `npm run build:client` passed (`142` modules, `32.19 kB` CSS & `371.72 kB` JS in `6.47s`).
+
 ### [2026-12-18] — Phase 11 Task 1: Backend API and Integration Testing
 - **Phase:** Phase 11 — Task 1 (Backend API and Integration Testing)
 - **Summary:** Conducted a gap-driven audit of all `15` backend test suites covering authentication, CSRF/throttling/revocation hardening, RBAC, courses, categories, enrollments, recommendations, lesson progress, admin/instructor utilities, and infrastructure/database error handling. Confirmed zero backend production defects and closed 2 genuine test coverage gaps: `GET /api/categories` ignoring unexpected/spoofed query parameters such as `?isActive=false` (`server/tests/categories.test.js`), and `GET /api/courses/manage/:id` `404 COURSE_NOT_FOUND` plus malformed ID `400 VALIDATION_ERROR` checks across `GET /api/courses/manage/:id`, `PATCH /api/courses/:id`, and `DELETE /api/courses/:id` (`server/tests/courses.test.js`).

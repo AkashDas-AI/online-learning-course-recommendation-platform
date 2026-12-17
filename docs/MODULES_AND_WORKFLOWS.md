@@ -1,6 +1,6 @@
 # Modules and Workflows
 
-> **Status:** Phases 2–10 Complete (Phase 11 Testing Next)  
+> **Status:** Phases 2–10 Complete; Phase 11 Tasks 1–2 Verified  
 > **Last Updated:** 2026-12-18
 
 ---
@@ -63,7 +63,7 @@
 
 ### Reusable Components (`src/components/`)
 - **Common (`common/`):** `Icons`, `Button` (`aria-busy`), `Input` (`useId`, `role="alert"`), `PasswordInput`, `Card`, `Badge`, `Loader` (`aria-live="polite"`), `EmptyState`, `ErrorState`, `Modal` (`max-h-[90vh]` responsive scroll, `Tab`/`Shift+Tab` focus containment & focus restoration), `Pagination` (`ariaLabel`)
-- **Layout (`layout/`):** `Navbar` (mobile menu + `Escape` / `aria-controls` + `768px` truncation), `Footer`, `Sidebar` (`max-w-[85vw]` mobile drawer + `Escape` close)
+- **Layout (`layout/`):** `Navbar` (mobile menu + `Escape` / `aria-controls` + `768px` truncation), `Footer`, `Sidebar` (`max-w-[85vw]` mobile drawer + `Escape` close + student-only filtering for `Recommendations`, `My Courses`, and `Progress`)
 - **Courses (`courses/`):** `CourseCard`, `CourseGrid`, `CourseSearch`, `CourseFilters`, `CourseCategoryDisplay`, `LessonEditor`, `EnrollmentCard`, `RecommendationCard`
 - **Dashboard (`dashboard/`):** `StatisticsCard`, `ProgressCard`, `RecommendationCard`, `RecentLearningActivity`
 
