@@ -1,6 +1,6 @@
 # Recommendation Algorithm
 
-> **Status:** Phase 8 Tasks 1–2 Implemented (Engine & `GET /api/recommendations`; Frontend Integration Pending Task 3)  
+> **Status:** Phase 8 Tasks 1–3 Implemented (Engine, `GET /api/recommendations` & Frontend Integration Complete)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -41,3 +41,4 @@ R = 0.40 * I + 0.25 * S + 0.20 * C + 0.15 * T
 3. **Deterministic Ranking:** Sorts by `score` desc → `averageRating` desc → `reviewCount` desc → `course._id` asc.
 4. **Explainability:** Each result returns `{ course, score, breakdown: { interestScore, skillScore, categoryScore, tagScore }, reasons, isColdStart }`. Reasons are generated strictly from non-zero component scores (`skillScore >= 70` for skill suitability).
 5. **Query & Performance Notes:** Uses 3 targeted queries (`User.findById`, `Enrollment.find`, `Course.find` with `.select(...)` excluding `lessons`) with zero N+1 loops. For very large catalogs in future scale, pre-filtering or caching can be layered without changing the scoring contract.
+6. **Frontend Integration (Task 3):** `client/src/services/recommendationService.js` fetches `GET /api/recommendations` with `AbortController` support, preserving backend ranking order verbatim. `client/src/components/courses/RecommendationCard.jsx` renders `<score>/100 Match` (or `Catalog Pick` on cold-start), an accessible expandable `"Why this course is recommended"` panel (reasons + 0–100 progress bars), and `/courses/:id` navigation.

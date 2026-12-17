@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 8 Task 3: Frontend Recommendations Integration
+- **Phase:** Phase 8 — Recommendation Logic (Task 3)
+- **Summary:** Created `client/src/services/recommendationService.js` (`normalizeRecommendation`, `getRecommendations` with `AbortController` support) and exported it from `client/src/services/index.js`. Restricted `/recommendations` to students in `AppRouter.jsx`, `Sidebar.jsx`, and `Navbar.jsx`. Created `client/src/components/courses/RecommendationCard.jsx` (`<score>/100 Match`, expandable `"Why this course is recommended"` panel with reasons + 0–100 progress bars, cold-start badge/notice) and connected `client/src/pages/RecommendationsPage.jsx` to `GET /api/recommendations` with `limit` selector, stale-response guard, empty state, and `401`/`403`/`404`/retry handling. Added `client/src/tests/recommendations.test.jsx`.
+- **Validation:** `npm run test:client` passed (`6` files, `38/38` tests in `9.41s`); `npm run build:client` passed (`145` modules in `4.24s`).
+
 ### [2026-12-17] — Phase 8 Task 2: Recommendation API Endpoint, Validation & RBAC
 - **Phase:** Phase 8 — Recommendation Logic (Task 2)
 - **Summary:** Implemented `server/validators/recommendationValidator.js` (bounded `limit` `1..50` + unexpected query param rejection), `server/controllers/recommendationController.js`, and `server/routes/recommendationRoutes.js` (mounted at `/api/recommendations` in `server/routes/index.js`) with `protect` + `authorize('student')`. Added `server/tests/recommendationRoutes.test.js`.

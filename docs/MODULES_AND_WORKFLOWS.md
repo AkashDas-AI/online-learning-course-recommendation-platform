@@ -1,6 +1,6 @@
 # Modules and Workflows
 
-> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module, Phase 7 Enrollment Module & Phase 8 Tasks 1–2 Implemented (Phase 8 Frontend & Phase 9 Pending)  
+> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth, Phase 6 Course Module, Phase 7 Enrollment Module & Phase 8 Recommendation Logic Complete (Phase 9 Pending)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -51,7 +51,7 @@
 | `LoginPage` | `/login` | Live `POST /api/auth/login` via `AuthContext` | Implemented (Phase 5) |
 | `RegisterPage` | `/register` | Live `POST /api/auth/register` via `AuthContext` | Implemented (Phase 5) |
 | `DashboardPage` | `/dashboard` | Frontend mock data | Implemented (UI Preview) |
-| `RecommendationsPage` | `/recommendations` | Frontend mock data | Implemented (UI Preview) |
+| `RecommendationsPage` | `/recommendations` | Live `GET /api/recommendations` via `recommendationService` (match score, expandable breakdown/reasons, cold-start, limit selector) | Implemented (Phase 8 Task 3) |
 | `MyCoursesPage` | `/my-courses` | Live `GET /api/enrollments` via `enrollmentService` (status tabs, pagination, authoritative badges) | Implemented (Phase 7 Task 3) |
 | `ProgressPage` | `/progress` | Frontend mock data | Implemented (UI Preview) |
 | `ManageCoursesPage` | `/manage/courses` | Live `GET /api/courses/manage`, publish/unpublish, delete | Implemented (Phase 6 Task 3) |
@@ -62,11 +62,11 @@
 ### Reusable Components (`src/components/`)
 - **Common (`common/`):** `Icons`, `Button`, `Input`, `PasswordInput`, `Card`, `Badge`, `Loader`, `EmptyState`, `ErrorState`, `Modal`, `Pagination`
 - **Layout (`layout/`):** `Navbar`, `Footer`, `Sidebar`
-- **Courses (`courses/`):** `CourseCard`, `CourseGrid`, `CourseSearch`, `CourseFilters`, `CourseCategoryDisplay`, `LessonEditor`, `EnrollmentCard`
+- **Courses (`courses/`):** `CourseCard`, `CourseGrid`, `CourseSearch`, `CourseFilters`, `CourseCategoryDisplay`, `LessonEditor`, `EnrollmentCard`, `RecommendationCard`
 - **Dashboard (`dashboard/`):** `StatisticsCard`, `ProgressCard`, `RecommendationCard`, `RecentLearningActivity`
 
 ### Services, Context, Hooks & Utilities
-- `src/services/apiClient.js`, `src/services/authService.js`, `src/services/courseService.js` & `src/services/enrollmentService.js`: Centralized Axios instance (`VITE_API_BASE_URL`, `withCredentials: true`, in-memory `X-CSRF-Token`), auth calls, public & managed course calls, and student enrollment calls (`enrollInCourse`, `getMyEnrollments`, `findEnrollmentForCourse`).
+- `src/services/apiClient.js`, `src/services/authService.js`, `src/services/courseService.js`, `src/services/enrollmentService.js` & `src/services/recommendationService.js`: Centralized Axios instance (`VITE_API_BASE_URL`, `withCredentials: true`, in-memory `X-CSRF-Token`), auth calls, public & managed course calls, student enrollment calls, and student recommendation calls (`getRecommendations`).
 - `src/context/AuthContext.jsx` & `src/hooks/useAuth.js`: Full authentication state, session restoration via `GET /api/auth/me`, and `login`/`register`/`logout`/`refreshUser` actions (`isAuthImplemented: true`).
 - `src/utils/formatters.js`: `calculateProgressPercent`, `formatDurationHours`, `getInitials`.
 - `src/constants/routes.js` & `src/constants/mockData.js`: Route constants and clearly marked frontend-only mock data.

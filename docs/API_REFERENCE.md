@@ -163,6 +163,7 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 - **Query Params:** `limit?` (integer `1..50`, default `10`). Unexpected query parameters (such as `studentId` or `weights`) and invalid `limit` values return `400 VALIDATION_ERROR`. Uses bounded `limit` rather than pagination at current scale.
 - **Success (`200 OK`):** `{ "success": true, "message": "Personalized recommendations retrieved.", "data": { "recommendations": [...], "meta": { "limit", "count", "totalEligible" } } }`
 - **Errors:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN` (instructor/admin), `404 USER_NOT_FOUND`
+- **Frontend Consumer:** `recommendationService.getRecommendations` (`RecommendationsPage` with `limit` selector, `AbortController`, expandable explainability, and cold-start notice).
 
 ### Future Endpoint Groups (Not Implemented Yet)
 - **Progress Tracking:** Planned for Phase 9
