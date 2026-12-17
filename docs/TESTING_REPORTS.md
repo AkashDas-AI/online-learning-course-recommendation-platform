@@ -36,6 +36,7 @@
 | 2026-12-16 | Phase 4 | Env URI Validation Checks | `node -e "import('./server/config/env.js')..."` | Passed | Confirmed malformed `MONGODB_URI` rejected without credential leakage and `test` mode allows unset `MONGODB_URI` |
 
 | 2026-12-17 | Phase 4 | Env File Protection & Loader | `git check-ignore -v server/.env`, `git ls-files server/.env.example`, `npm run test:server` | Passed | `server/.env` ignored (`.gitignore:5:.env`), `server/.env.example` tracked, `2` suites / `15/15` tests passed |
+| 2026-12-17 | Phase 4 | Live Atlas DNS & TLS Diagnostics (Authorized) | Node `dns.resolveSrv`/`resolveTxt`, `node:tls`, `connectDatabase()` | Blocked at TLS | Isolated `dns.setServers(['1.1.1.1','1.0.0.1'])` resolved 3 SRV hosts + TXT; Atlas rejected TLS (`SSL alert number 80` / `MongooseServerSelectionError`), ping not reached |
 
 ### Checks Not Performed (Deferred to Later Phases)
 - Postman collection / screenshot verification (not used for Phase 3 functional testing)

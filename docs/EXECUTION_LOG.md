@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 4: Authorized Live MongoDB Atlas Connection Diagnostics
+- **Phase:** Phase 4 — MongoDB Connection (Live Debugging)
+- **Summary:** Performed authorized read-only DNS, TLS, and Mongoose connection diagnostics against `server/.env` without exposing credentials or modifying `.env`. Identified two distinct failure stages: (1) Node.js `v22.23.2` `dns.getServers()` defaulted to `['127.0.0.1']` causing `querySrv ECONNREFUSED`; (2) after resolving SRV records via `1.1.1.1` / `1.0.0.1` in an isolated diagnostic process, Atlas rejected the TLS handshake (`ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` / `SSL alert number 80`), indicating the current public IP is not whitelisted on Atlas.
+- **Code Changes:** None (no global DNS override added without Architect approval; no temporary files left behind).
+
 ### [2026-12-17] — Phase 4: Local Environment Setup for MongoDB Atlas
 - **Phase:** Phase 4 — MongoDB Connection (Environment Configuration)
 - **Summary:** Created untracked `server/.env` (with empty `MONGODB_URI=` for user-controlled Atlas credentials), updated `server/.env.example` with target database `online_learning_platform`, and updated `server/config/env.js` to resolve `server/.env` explicitly when `NODE_ENV !== 'test'`.
