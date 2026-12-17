@@ -39,7 +39,6 @@ export function AppRouter() {
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
             <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
-            <Route path={ROUTES.PROGRESS} element={<ProgressPage />} />
           </Route>
         </Route>
 
@@ -48,6 +47,7 @@ export function AppRouter() {
           <Route element={<DashboardLayout />}>
             <Route path={ROUTES.RECOMMENDATIONS} element={<RecommendationsPage />} />
             <Route path={ROUTES.MY_COURSES} element={<MyCoursesPage />} />
+            <Route path={ROUTES.PROGRESS} element={<ProgressPage />} />
           </Route>
         </Route>
 
