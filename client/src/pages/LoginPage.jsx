@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../constants/routes';
 import { useAuth } from '../hooks/useAuth';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
+import { PasswordInput } from '../components/common/PasswordInput';
 
 export function LoginPage() {
   const { login, isAuthenticated, isLoading, user } = useAuth();
@@ -15,6 +16,12 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [apiError, setApiError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      setPassword('');
+    };
+  }, []);
 
   const destination =
     location.state?.from?.pathname ||
@@ -53,6 +60,7 @@ export function LoginPage() {
         email: email.trim(),
         password,
       });
+      setPassword('');
       const redirectTo =
         location.state?.from?.pathname ||
         (loggedInUser?.role === 'admin'
@@ -86,10 +94,9 @@ export function LoginPage() {
           autoComplete="email"
           required
         />
-        <Input
+        <PasswordInput
           id="login-password"
           name="password"
-          type="password"
           label="Password"
           placeholder="Enter your password"
           value={password}
@@ -102,6 +109,7 @@ export function LoginPage() {
         {apiError && (
           <div
             role="alert"
+            aria-live="polite"
             className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700"
           >
             {apiError}

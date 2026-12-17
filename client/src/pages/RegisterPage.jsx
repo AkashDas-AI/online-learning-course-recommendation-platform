@@ -1,9 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../constants/routes';
 import { useAuth } from '../hooks/useAuth';
+import { evaluatePasswordStrength } from '../utils/passwordStrength';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
+import { PasswordInput } from '../components/common/PasswordInput';
+
+const STRENGTH_BAR_STYLES = {
+  Weak: 'w-1/3 bg-rose-500',
+  Medium: 'w-2/3 bg-amber-500',
+  Strong: 'w-full bg-sage-600',
+};
+
+const STRENGTH_TEXT_STYLES = {
+  Weak: 'text-rose-700',
+  Medium: 'text-amber-700',
+  Strong: 'text-sage-700',
+};
 
 export function RegisterPage() {
   const { register, isAuthenticated, isLoading } = useAuth();
@@ -12,10 +26,24 @@ export function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [skillLevel, setSkillLevel] = useState('Beginner');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [apiError, setApiError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const strength = useMemo(
+    () => evaluatePasswordStrength(password),
+    [password]
+  );
+
+  useEffect(() => {
+    return () => {
+      setPassword('');
+      setConfirmPassword('');
+    };
+  }, []);
 
   if (!isLoading && isAuthenticated) {
     return <Navigate to={ROUTES.DASHBOARD} replace />;
@@ -34,11 +62,20 @@ export function RegisterPage() {
     } else if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
       errors.email = 'Please enter a valid email address.';
     }
-    if (!password || password.length < 8) {
-      errors.password = 'Password must be at least 8 characters.';
-    } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/.test(password)) {
+    if (!strength.checks.notCommon) {
+      errors.password = 'This password is too common. Choose a stronger password.';
+    } else if (!strength.isValid) {
       errors.password =
-        'Password must include uppercase, lowercase, and a number.';
+        'Password must be at least 12 characters and include uppercase, lowercase, a number, and a special character.';
+    }
+    if (!confirmPassword) {
+      errors.confirmPassword = 'Please confirm your password.';
+    } else if (confirmPassword !== password) {
+      errors.confirmPassword = 'Passwords do not match.';
+    }
+    if (!acceptedTerms) {
+      errors.acceptedTerms =
+        'You must accept the Terms of Service and Privacy Policy.';
     }
     return errors;
   };
@@ -58,8 +95,12 @@ export function RegisterPage() {
         name: name.trim(),
         email: email.trim(),
         password,
+        confirmPassword,
         skillLevel,
+        acceptedTerms,
       });
+      setPassword('');
+      setConfirmPassword('');
       navigate(ROUTES.DASHBOARD, { replace: true });
     } catch (err) {
       const details = err?.data?.error?.details;
@@ -77,6 +118,15 @@ export function RegisterPage() {
       setIsSubmitting(false);
     }
   };
+
+  const requirements = [
+    { key: 'minLength', label: 'At least 12 characters', met: strength.checks.minLength },
+    { key: 'hasUpper', label: 'At least one uppercase letter (A-Z)', met: strength.checks.hasUpper },
+    { key: 'hasLower', label: 'At least one lowercase letter (a-z)', met: strength.checks.hasLower },
+    { key: 'hasNumber', label: 'At least one number (0-9)', met: strength.checks.hasNumber },
+    { key: 'hasSpecial', label: 'At least one special character (!@#$...)', met: strength.checks.hasSpecial },
+    { key: 'notCommon', label: 'Not a commonly used password', met: password.length > 0 && strength.checks.notCommon },
+  ];
 
   return (
     <div>
@@ -110,15 +160,61 @@ export function RegisterPage() {
           autoComplete="email"
           required
         />
-        <Input
-          id="register-password"
-          name="password"
-          type="password"
-          label="Password"
-          placeholder="Minimum 8 chars (Aa1...)"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={fieldErrors.password}
+
+        <div className="space-y-2">
+          <PasswordInput
+            id="register-password"
+            name="password"
+            label="Password"
+            placeholder="Minimum 12 characters"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={fieldErrors.password}
+            autoComplete="new-password"
+            required
+          />
+
+          {password && (
+            <div className="rounded-xl border border-stone-200/80 bg-surfaceMuted/50 p-3 text-xs">
+              <div className="flex items-center justify-between font-medium">
+                <span className="text-slate-600">Password strength:</span>
+                <span
+                  aria-live="polite"
+                  className={`font-semibold ${STRENGTH_TEXT_STYLES[strength.label]}`}
+                >
+                  {strength.label}
+                </span>
+              </div>
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-200">
+                <div
+                  className={`h-full rounded-full transition-all ${STRENGTH_BAR_STYLES[strength.label]}`}
+                />
+              </div>
+              <ul className="mt-2.5 space-y-1" aria-label="Password requirements">
+                {requirements.map((req) => (
+                  <li
+                    key={req.key}
+                    className={`flex items-center gap-1.5 ${
+                      req.met ? 'text-sage-700' : 'text-slate-500'
+                    }`}
+                  >
+                    <span aria-hidden="true">{req.met ? '✓' : '○'}</span>
+                    <span>{req.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <PasswordInput
+          id="register-confirm-password"
+          name="confirmPassword"
+          label="Confirm password"
+          placeholder="Re-enter your password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          error={fieldErrors.confirmPassword}
           autoComplete="new-password"
           required
         />
@@ -142,9 +238,36 @@ export function RegisterPage() {
           </select>
         </div>
 
+        <div>
+          <label className="flex items-start gap-2.5 text-xs text-slate-600">
+            <input
+              id="register-terms"
+              name="acceptedTerms"
+              type="checkbox"
+              checked={acceptedTerms}
+              onChange={(e) => setAcceptedTerms(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500"
+            />
+            <span>
+              I accept the <strong>Terms of Service</strong> and{' '}
+              <strong>Privacy Policy</strong> (policy version 2026-12-v1).
+            </span>
+          </label>
+          {fieldErrors.acceptedTerms && (
+            <p
+              role="alert"
+              aria-live="polite"
+              className="mt-1 text-xs text-rose-600"
+            >
+              {fieldErrors.acceptedTerms}
+            </p>
+          )}
+        </div>
+
         {apiError && (
           <div
             role="alert"
+            aria-live="polite"
             className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700"
           >
             {apiError}

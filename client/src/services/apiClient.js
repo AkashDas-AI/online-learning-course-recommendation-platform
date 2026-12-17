@@ -3,9 +3,20 @@ import axios from 'axios';
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
+const STATE_CHANGING_METHODS = new Set(['post', 'put', 'patch', 'delete']);
+
+// In-memory CSRF token store (never persisted in localStorage/sessionStorage)
+let inMemoryCsrfToken = null;
+
+export const setCsrfToken = (token) => {
+  inMemoryCsrfToken = typeof token === 'string' && token ? token : null;
+};
+
+export const getCsrfToken = () => inMemoryCsrfToken;
+
 /**
  * Centralized Axios instance for REST API communication.
- * Configured with credentials support for future HTTP-only cookie auth (Phase 5).
+ * Uses HTTP-only cookie credentials and attaches X-CSRF-Token on mutations.
  */
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -17,7 +28,14 @@ const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use(
-  (config) => config,
+  (config) => {
+    const method = (config.method || 'get').toLowerCase();
+    if (STATE_CHANGING_METHODS.has(method) && inMemoryCsrfToken) {
+      config.headers = config.headers || {};
+      config.headers['X-CSRF-Token'] = inMemoryCsrfToken;
+    }
+    return config;
+  },
   (error) => Promise.reject(error)
 );
 
