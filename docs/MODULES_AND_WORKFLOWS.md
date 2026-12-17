@@ -1,6 +1,6 @@
 # Modules and Workflows
 
-> **Status:** Phase 2 Frontend, Phase 3 Backend Foundation & Phase 4 Database/Models Implemented (Auth & Feature APIs Pending Phase 5+)  
+> **Status:** Phase 2 Frontend, Phase 3 Backend, Phase 4 DB/Models, Phase 5 Auth & Phase 6 Tasks 1–2 Implemented (Task 3 & Phases 7–9 Pending)  
 > **Last Updated:** 2026-12-17
 
 ---
@@ -44,8 +44,8 @@
 | Page | Route | Data Source | Status |
 | :--- | :--- | :--- | :--- |
 | `HomePage` | `/` | Frontend mock data | Implemented (UI Preview) |
-| `CoursesPage` | `/courses` | Frontend mock data (client-side search/filter/sort) | Implemented (UI Preview) |
-| `CourseDetailsPage` | `/courses/:id` | Frontend mock data + enrollment modal placeholder | Implemented (UI Preview) |
+| `CoursesPage` | `/courses` | Live `GET /api/courses` via `courseService` (debounced search, category/level/sort, pagination) | Implemented (Phase 6 Task 2) |
+| `CourseDetailsPage` | `/courses/:id` | Live `GET /api/courses/:id` via `courseService` + Phase 7 enrollment modal placeholder | Implemented (Phase 6 Task 2) |
 | `LoginPage` | `/login` | Live `POST /api/auth/login` via `AuthContext` | Implemented (Phase 5) |
 | `RegisterPage` | `/register` | Live `POST /api/auth/register` via `AuthContext` | Implemented (Phase 5) |
 | `DashboardPage` | `/dashboard` | Frontend mock data | Implemented (UI Preview) |
@@ -56,13 +56,13 @@
 | `NotFoundPage` | `*` | Static 404 view | Implemented |
 
 ### Reusable Components (`src/components/`)
-- **Common (`common/`):** `Icons`, `Button`, `Input`, `Card`, `Badge`, `Loader`, `EmptyState`, `ErrorState`, `Modal`
+- **Common (`common/`):** `Icons`, `Button`, `Input`, `PasswordInput`, `Card`, `Badge`, `Loader`, `EmptyState`, `ErrorState`, `Modal`, `Pagination`
 - **Layout (`layout/`):** `Navbar`, `Footer`, `Sidebar`
 - **Courses (`courses/`):** `CourseCard`, `CourseGrid`, `CourseSearch`, `CourseFilters`, `CourseCategoryDisplay`
 - **Dashboard (`dashboard/`):** `StatisticsCard`, `ProgressCard`, `RecommendationCard`, `RecentLearningActivity`
 
 ### Services, Context, Hooks & Utilities
-- `src/services/apiClient.js` & `src/services/authService.js`: Centralized Axios instance (`VITE_API_BASE_URL`, `withCredentials: true`) and auth API calls (`register`, `login`, `logout`, `getCurrentUser`).
+- `src/services/apiClient.js`, `src/services/authService.js` & `src/services/courseService.js`: Centralized Axios instance (`VITE_API_BASE_URL`, `withCredentials: true`), auth API calls (`register`, `login`, `logout`, `getCurrentUser`), and public course catalog calls (`getPublishedCourses`, `getPublishedCourseById`, `buildCourseQueryParams`, `normalizeCourse` with `AbortController` support).
 - `src/context/AuthContext.jsx` & `src/hooks/useAuth.js`: Full authentication state, session restoration via `GET /api/auth/me`, and `login`/`register`/`logout`/`refreshUser` actions (`isAuthImplemented: true`).
 - `src/utils/formatters.js`: `calculateProgressPercent`, `formatDurationHours`, `getInitials`.
 - `src/constants/routes.js` & `src/constants/mockData.js`: Route constants and clearly marked frontend-only mock data.

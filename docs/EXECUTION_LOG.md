@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 6 Task 2: Public Course Catalog & Detail Integration
+- **Phase:** Phase 6 — Course Module (Task 2)
+- **Summary:** Created `client/src/services/courseService.js` (`buildCourseQueryParams`, `normalizeCourse`, `getPublishedCourses`, `getPublishedCourseById` with `AbortController` support) and exported it from `client/src/services/index.js`. Created `client/src/components/common/Pagination.jsx`, aligned `CourseFilters.jsx` sort options (`newest`, `popular`, `rating`, `duration-asc`, `duration-desc`), and made `CourseCategoryDisplay.jsx` counts optional. Connected `CoursesPage.jsx` (250ms debounced search, filter-triggered page reset, race-condition guard, loading/empty/error/retry states) and `CourseDetailsPage.jsx` (live course + sorted lessons, stale-data reset on `id` change, 404/error handling, Phase 7 enrollment placeholder) to the backend Course API. Added Vitest + RTL tests in `client/src/tests/courses.test.jsx`.
+- **Validation:** `npm run test:client` passed (`2` files, `13/13` tests: `auth.test.jsx` `8/8`, `courses.test.jsx` `5/5`); `npm run build:client` passed (`138` modules in `2.28s`).
+
 ### [2026-12-17] — Phase 6 Task 1: Remaining Ownership & Dependency Verification
 - **Phase:** Phase 6 — Course Module (Task 1 Final Automated Verification)
 - **Summary:** Audited `authService.js`/`authValidator.js` regarding the earlier manual PowerShell `INVALID_CREDENTIALS` failure and confirmed no application defect (unresolved manual-environment credential/email mismatch for the second test account). Expanded `server/tests/courses.test.js` with full ownership tests (`GET /manage/:id`, `publish`, `unpublish`, `DELETE` for Instructor A, Instructor B `403`, and Admin `200`) plus `Progress`-only `409 COURSE_HAS_DEPENDENCIES` deletion blocking.

@@ -105,10 +105,12 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 - **Access:** Public (`isPublished: true` courses only)
 - **Query Params:** `search?`, `category?` (`ObjectId` or slug), `level?` (`Beginner|Intermediate|Advanced`), `sort?` (`newest|popular|rating|duration-asc|duration-desc`), `page?` (default `1`), `limit?` (1–50, default `12`)
 - **Success (`200 OK`):** `{ "success": true, "message": "Published courses retrieved.", "data": { "courses": [...], "pagination": { "page", "limit", "totalItems", "totalPages", "hasNextPage", "hasPrevPage" } } }`
+- **Frontend Consumer:** `courseService.getPublishedCourses` (`client/src/services/courseService.js`) serializes non-default query parameters, attaches `AbortController` `signal`, and normalizes course objects for `CoursesPage`.
 
 #### `GET /api/courses/:id`
 - **Access:** Public (`isPublished: true` only; unpublished/missing returns `404 COURSE_NOT_FOUND`)
 - **Errors:** `400 VALIDATION_ERROR` (invalid `ObjectId`), `404 COURSE_NOT_FOUND`
+- **Frontend Consumer:** `courseService.getPublishedCourseById` loads published course details and sorted lessons for `CourseDetailsPage`.
 
 #### `GET /api/courses/manage` & `GET /api/courses/manage/:id`
 - **Access:** Protected (`protect` + `authorize('instructor', 'admin')`). Instructors see/access only courses they own; admins access all.
