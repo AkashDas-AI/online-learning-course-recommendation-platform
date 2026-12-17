@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   cleanup,
@@ -13,6 +14,7 @@ import apiClient from '../services/apiClient';
 import { courseService } from '../services/courseService';
 import { ProtectedRoute } from '../routes/ProtectedRoute';
 import { Sidebar } from '../components/layout/Sidebar';
+import { LessonEditor } from '../components/courses/LessonEditor';
 import { ManageCoursesPage } from '../pages/ManageCoursesPage';
 import { ManageCourseFormPage } from '../pages/ManageCourseFormPage';
 
@@ -447,6 +449,57 @@ describe('Instructor & Admin Course Management UI', () => {
       expect(screen.getByText('Admin Managed Workspace')).toBeTruthy();
       expect(screen.getAllByText('Manage Courses').length).toBeGreaterThan(0);
       expect(screen.getAllByText('Admin Dashboard').length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('LessonEditor reordering', () => {
+    it('moves lessons Up and Down, re-indexes orders sequentially from 1, and enforces boundary disabled states', () => {
+      const onChangeSpy = vi.fn();
+
+      function ControlledLessonEditor() {
+        const [lessons, setLessons] = useState([
+          { _id: 'l1', title: 'Lesson A', durationMinutes: 10, order: 1, contentSummary: '' },
+          { _id: 'l2', title: 'Lesson B', durationMinutes: 20, order: 2, contentSummary: '' },
+          { _id: 'l3', title: 'Lesson C', durationMinutes: 30, order: 3, contentSummary: '' },
+        ]);
+
+        const handleChange = (next) => {
+          onChangeSpy(next);
+          setLessons(next);
+        };
+
+        return <LessonEditor lessons={lessons} onChange={handleChange} />;
+      }
+
+      render(<ControlledLessonEditor />);
+
+      // Boundary checks: first cannot move Up, last cannot move Down
+      expect(screen.getByRole('button', { name: 'Move lesson 1 up' }).disabled).toBe(true);
+      expect(screen.getByRole('button', { name: 'Move lesson 1 down' }).disabled).toBe(false);
+      expect(screen.getByRole('button', { name: 'Move lesson 2 up' }).disabled).toBe(false);
+      expect(screen.getByRole('button', { name: 'Move lesson 2 down' }).disabled).toBe(false);
+      expect(screen.getByRole('button', { name: 'Move lesson 3 up' }).disabled).toBe(false);
+      expect(screen.getByRole('button', { name: 'Move lesson 3 down' }).disabled).toBe(true);
+
+      // Move lesson 2 ("Lesson B") Up -> becomes Lesson 1
+      fireEvent.click(screen.getByRole('button', { name: 'Move lesson 2 up' }));
+      expect(onChangeSpy).toHaveBeenNthCalledWith(1, [
+        expect.objectContaining({ _id: 'l2', title: 'Lesson B', order: 1 }),
+        expect.objectContaining({ _id: 'l1', title: 'Lesson A', order: 2 }),
+        expect.objectContaining({ _id: 'l3', title: 'Lesson C', order: 3 }),
+      ]);
+      expect(screen.getByLabelText('Lesson 1 Title').value).toBe('Lesson B');
+      expect(screen.getByLabelText('Lesson 2 Title').value).toBe('Lesson A');
+
+      // Move lesson 2 ("Lesson A") Down -> becomes Lesson 3
+      fireEvent.click(screen.getByRole('button', { name: 'Move lesson 2 down' }));
+      expect(onChangeSpy).toHaveBeenNthCalledWith(2, [
+        expect.objectContaining({ _id: 'l2', title: 'Lesson B', order: 1 }),
+        expect.objectContaining({ _id: 'l3', title: 'Lesson C', order: 2 }),
+        expect.objectContaining({ _id: 'l1', title: 'Lesson A', order: 3 }),
+      ]);
+      expect(screen.getByLabelText('Lesson 2 Title').value).toBe('Lesson C');
+      expect(screen.getByLabelText('Lesson 3 Title').value).toBe('Lesson A');
     });
   });
 });
