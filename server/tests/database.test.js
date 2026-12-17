@@ -1,12 +1,13 @@
 import { jest } from '@jest/globals';
 import mongoose from 'mongoose';
 import {
+  applyDnsServers,
   connectDatabase,
   disconnectDatabase,
   getDatabaseState,
 } from '../config/database.js';
 import { createShutdownHandler, startServer } from '../server.js';
-import env from '../config/env.js';
+import env, { parseDnsServers } from '../config/env.js';
 
 describe('Database Configuration & Connection Foundation', () => {
   afterEach(() => {
@@ -14,11 +15,36 @@ describe('Database Configuration & Connection Foundation', () => {
   });
 
   describe('Environment Configuration (env.js)', () => {
-    it('allows unset MONGODB_URI in test mode while providing timeout defaults', () => {
+    it('allows unset MONGODB_URI and empty DNS_SERVERS by default in test mode', () => {
       expect(env.isTest).toBe(true);
       expect(env.mongodbUri).toBeNull();
+      expect(env.dnsServers).toEqual([]);
       expect(env.mongoServerSelectionTimeoutMs).toBe(5000);
       expect(env.mongoSocketTimeoutMs).toBe(45000);
+    });
+
+    it('parses DNS_SERVERS when unset, empty, valid IPv4/IPv6, or padded with whitespace', () => {
+      expect(parseDnsServers(undefined)).toEqual([]);
+      expect(parseDnsServers('')).toEqual([]);
+      expect(parseDnsServers('   ')).toEqual([]);
+      expect(parseDnsServers('1.1.1.1')).toEqual(['1.1.1.1']);
+      expect(parseDnsServers('1.1.1.1,1.0.0.1')).toEqual(['1.1.1.1', '1.0.0.1']);
+      expect(parseDnsServers('2606:4700:4700::1111')).toEqual([
+        '2606:4700:4700::1111',
+      ]);
+      expect(parseDnsServers(' 1.1.1.1 , 8.8.8.8 , ')).toEqual([
+        '1.1.1.1',
+        '8.8.8.8',
+      ]);
+    });
+
+    it('rejects invalid IP entries in DNS_SERVERS', () => {
+      expect(() => parseDnsServers('dns.google')).toThrow(
+        'Invalid DNS_SERVERS entry "dns.google". Expected valid IPv4 or IPv6 addresses.'
+      );
+      expect(() => parseDnsServers('1.1.1.1,999.999.999.999')).toThrow(
+        'Invalid DNS_SERVERS entry "999.999.999.999". Expected valid IPv4 or IPv6 addresses.'
+      );
     });
   });
 
@@ -34,6 +60,17 @@ describe('Database Configuration & Connection Foundation', () => {
         'Cannot connect to MongoDB: missing or invalid MONGODB_URI.'
       );
       expect(connectSpy).not.toHaveBeenCalled();
+    });
+
+    it('does not call dns.setServers when DNS_SERVERS is empty and calls it when configured', () => {
+      const mockDns = { setServers: jest.fn() };
+
+      applyDnsServers([], mockDns);
+      expect(mockDns.setServers).not.toHaveBeenCalled();
+
+      applyDnsServers(['1.1.1.1', '1.0.0.1'], mockDns);
+      expect(mockDns.setServers).toHaveBeenCalledTimes(1);
+      expect(mockDns.setServers).toHaveBeenCalledWith(['1.1.1.1', '1.0.0.1']);
     });
 
     it('connects with configured timeouts and deduplicates concurrent calls', async () => {
