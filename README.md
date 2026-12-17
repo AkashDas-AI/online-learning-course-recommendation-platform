@@ -5,12 +5,19 @@ A full-stack MERN web application for online learning, structured course catalog
 ![React 18](https://img.shields.io/badge/React-18.3-20232A?style=flat&logo=react&logoColor=61DAFB)
 ![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?style=flat&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
+![React Router](https://img.shields.io/badge/React_Router-6.28-CA4245?style=flat&logo=reactrouter&logoColor=white)
+![Axios](https://img.shields.io/badge/Axios-1.7-5A29E4?style=flat&logo=axios&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ESM-F7DF1E?style=flat&logo=javascript&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-22.x-339933?style=flat&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.21-000000?style=flat&logo=express&logoColor=white)
-![MongoDB Atlas](https://img.shields.io/badge/MongoDB_Atlas-Mongoose_8-47A248?style=flat&logo=mongodb&logoColor=white)
+![MongoDB Atlas](https://img.shields.io/badge/MongoDB_Atlas-Database-47A248?style=flat&logo=mongodb&logoColor=white)
+![Mongoose](https://img.shields.io/badge/Mongoose-8.9-880000?style=flat&logo=mongoose&logoColor=white)
+![REST API](https://img.shields.io/badge/API-REST_JSON-0EA5E9?style=flat)
 ![JWT Auth](https://img.shields.io/badge/Auth-HTTP--Only_JWT_%2B_CSRF-4B5563?style=flat)
-![Testing](https://img.shields.io/badge/Tests-Jest_%2B_Vitest_(Phase_11%3A_241_Passing)-2563EB?style=flat)
+![Security](https://img.shields.io/badge/Security-bcrypt_%2B_Helmet_%2B_CORS-1F2937?style=flat)
+![Validation](https://img.shields.io/badge/Validation-Express_Validator-0F766E?style=flat)
+![Backend Tests](https://img.shields.io/badge/Backend_Tests-Jest_%2B_Supertest_(Phase_11%3A_152)-C21325?style=flat&logo=jest&logoColor=white)
+![Frontend Tests](https://img.shields.io/badge/Frontend_Tests-Vitest_%2B_RTL_(Phase_11%3A_89)-6E9F18?style=flat&logo=vitest&logoColor=white)
 
 ## Table of Contents
 
