@@ -56,7 +56,10 @@ export function Sidebar({ isOpen, onClose }) {
             Student
           </p>
           <nav className="mt-2 space-y-1" aria-label="Student workspace">
-            {STUDENT_LINKS.map((item) => {
+            {STUDENT_LINKS.filter(
+              (item) =>
+                item.to !== ROUTES.MY_COURSES || user?.role === 'student'
+            ).map((item) => {
               const Icon = item.icon;
               return (
                 <NavLink

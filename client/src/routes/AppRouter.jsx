@@ -35,13 +35,19 @@ export function AppRouter() {
           <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
         </Route>
 
-        {/* Protected Student Pages */}
+        {/* Protected Authenticated Pages */}
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
             <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
             <Route path={ROUTES.RECOMMENDATIONS} element={<RecommendationsPage />} />
-            <Route path={ROUTES.MY_COURSES} element={<MyCoursesPage />} />
             <Route path={ROUTES.PROGRESS} element={<ProgressPage />} />
+          </Route>
+        </Route>
+
+        {/* Protected Student-Only Pages */}
+        <Route element={<ProtectedRoute allowedRoles={['student']} />}>
+          <Route element={<DashboardLayout />}>
+            <Route path={ROUTES.MY_COURSES} element={<MyCoursesPage />} />
           </Route>
         </Route>
 
