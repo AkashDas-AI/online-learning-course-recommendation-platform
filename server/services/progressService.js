@@ -264,21 +264,36 @@ export const completeLessonService = async (studentId, courseId, lessonId) => {
     totalLessons: courseLessons.length,
   });
 
-  const metrics = computeProgressMetrics(
+  let metrics = computeProgressMetrics(
     upserted?.completedLessonIds || [lessonId],
     courseLessons
   );
+
+  // Prune removed/foreign lesson IDs atomically without overwriting concurrently added valid IDs.
+  const rawCompletedCount = Array.isArray(upserted?.completedLessonIds)
+    ? upserted.completedLessonIds.length
+    : 0;
+  if (rawCompletedCount > metrics.validCompletedIds.length) {
+    const validLessonObjectIds = courseLessons.map((lesson) => lesson._id);
+    await Progress.findOneAndUpdate(
+      { _id: upserted._id },
+      { $pull: { completedLessonIds: { $nin: validLessonObjectIds } } },
+      { new: true }
+    );
+  }
 
   const now = new Date();
   const nextLastCompletedAt = alreadyCompleted
     ? (existingBefore?.lastCompletedAt ?? upserted?.lastCompletedAt ?? now)
     : now;
 
-  const syncedProgress = await Progress.findOneAndUpdate(
-    { _id: upserted._id },
+  let syncedProgress = await Progress.findOneAndUpdate(
+    {
+      _id: upserted._id,
+      completedLessonIds: { $size: metrics.uniqueCompletedLessons },
+    },
     {
       $set: {
-        completedLessonIds: metrics.validCompletedIds,
         uniqueCompletedLessons: metrics.uniqueCompletedLessons,
         totalLessonsSnapshot: metrics.totalLessonsSnapshot,
         progressPercentage: metrics.progressPercentage,
@@ -287,6 +302,19 @@ export const completeLessonService = async (studentId, courseId, lessonId) => {
     },
     { new: true }
   );
+
+  // If another concurrent completion added a lesson between upsert and sync,
+  // re-read the authoritative document so Enrollment never regresses to a stale percentage.
+  if (!syncedProgress && typeof Progress.findById === 'function') {
+    const latestProgress = await Progress.findById(upserted._id);
+    if (latestProgress) {
+      metrics = computeProgressMetrics(
+        latestProgress.completedLessonIds || [],
+        courseLessons
+      );
+      syncedProgress = latestProgress;
+    }
+  }
 
   const nextStatus =
     metrics.progressPercentage === 100 && enrollment.status === 'active'
