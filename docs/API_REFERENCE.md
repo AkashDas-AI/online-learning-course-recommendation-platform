@@ -1,7 +1,7 @@
 # API Reference
 
-> **Status:** Phase 3 Task 2 API Foundation Implemented (Health Endpoint Only)  
-> **Last Updated:** 2026-12-16
+> **Status:** Phase 5 Task 1 Authentication Endpoints Implemented (Health + Auth)  
+> **Last Updated:** 2026-12-17
 
 ---
 
@@ -69,8 +69,26 @@ Any unmatched path returns HTTP `404` via `notFoundHandler`:
 - **Disallowed CORS Origin (`403 Forbidden`):** `error.code = "CORS_ORIGIN_DENIED"`
 - **Rate Limit Exceeded (`429 Too Many Requests`):** `error.code = "RATE_LIMIT_EXCEEDED"`
 
+### Authentication (`/api/auth`)
+
+#### `POST /api/auth/register`
+- **Access:** Public
+- **Request Body:** `{ "name": "Akash Das", "email": "akash@example.com", "password": "Password123", "skillLevel?": "Beginner|Intermediate|Advanced", "interests?": ["MERN"] }`
+- **Success (`201 Created`):** Sets `HttpOnly` JWT cookie (`auth_token`) and returns `{ "success": true, "message": "Registration successful.", "data": { "user": { "id", "name", "email", "role": "student", "skillLevel", "interests", "isActive", "createdAt" } } }`.
+- **Errors:** `400 VALIDATION_ERROR` (with `error.details`), `409 EMAIL_ALREADY_EXISTS`.
+
+#### `POST /api/auth/login`
+- **Access:** Public
+- **Request Body:** `{ "email": "akash@example.com", "password": "Password123" }`
+- **Success (`200 OK`):** Sets `HttpOnly` JWT cookie (`auth_token`) and returns `{ "success": true, "message": "Login successful.", "data": { "user": { ... } } }`.
+- **Errors:** `400 VALIDATION_ERROR`, `401 INVALID_CREDENTIALS`.
+
+#### `POST /api/auth/logout`
+- **Access:** Public
+- **Success (`200 OK`):** Clears `auth_token` cookie and returns `{ "success": true, "message": "Logout successful.", "data": null }`.
+
 ### Future Endpoint Groups (Not Implemented Yet)
-- **Authentication:** Planned for Phase 5
+- **Current User / RBAC (`GET /api/auth/me`):** Planned for Phase 5 Task 2
 - **Users & Profiles:** Planned for Phase 5
 - **Courses & Content:** Planned for Phase 6
 - **Enrollments:** Planned for Phase 7

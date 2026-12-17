@@ -1,24 +1,37 @@
 # Authentication and Authorization
 
-> **Status:** Security Controls Foundation Implemented (Auth & RBAC Pending Phase 5)  
-> **Last Updated:** 2026-12-16
+> **Status:** Phase 5 Task 1 Authentication Backend Foundation Implemented (Authorization Middleware & Frontend Integration Pending Task 2–3)  
+> **Last Updated:** 2026-12-17
 
 ---
 
 ## 1. Authentication Mechanism
-- **Strategy:** *TBD (e.g., JWT, Session Cookies, OAuth)*
-- **Password Hashing:** *TBD*
-- **Token Lifecycle (Access / Refresh):** *TBD*
+- **Strategy:** Signed JWT (`HS256`) stored in an `HttpOnly` cookie (`auth_token` by default).
+- **Password Hashing:** `bcrypt` (`server/utils/password.js`) with configurable `BCRYPT_SALT_ROUNDS` (`10` default in dev/prod, `4` in `test`).
+- **Token Lifecycle (`server/utils/token.js`):**
+  - Claims: `{ sub: String(user._id), role: user.role }`
+  - Expiration: `JWT_EXPIRES_IN` (default `'7d'`)
+  - Secret: `JWT_SECRET` (required `>= 32` chars in `production`; safe dev/test fallbacks when unset)
+- **Cookie Attributes (`server/utils/cookie.js`):** `httpOnly: true`, `secure: COOKIE_SECURE` (`true` by default in production), `sameSite: COOKIE_SAME_SITE` (`'lax'` default), `path: '/'`, `maxAge: COOKIE_MAX_AGE_MS` (`604800000` ms).
 
 ---
 
-## 2. Authentication Flows
-*Step-by-step documentation for registration, login, logout, token refresh, and session validation will be added here as implemented.*
+## 2. Authentication Flows (Implemented in Task 1)
+1. **Registration (`POST /api/auth/register`):**
+   - Validates `name`, `email`, strong `password` (min 8 chars, upper + lower + digit), and optional `skillLevel` / `interests` via `express-validator` (`server/validators/authValidator.js`).
+   - Normalizes email to lowercase, rejects duplicates with `409 EMAIL_ALREADY_EXISTS`, hashes password with `bcrypt`, and hardcodes `role: 'student'` (prevents mass-assignment privilege escalation).
+   - Signs JWT, sets HTTP-only cookie, and returns `201` with safe user fields (`passwordHash` never returned).
+2. **Login (`POST /api/auth/login`):**
+   - Queries `User.findOne({ email }).select('+passwordHash')` and compares via `bcrypt.compare`.
+   - Returns identical generic `401 INVALID_CREDENTIALS` (`"Invalid email or password."`) for unknown accounts, inactive accounts, or wrong passwords.
+   - Signs JWT, sets HTTP-only cookie, and returns `200` with safe user fields.
+3. **Logout (`POST /api/auth/logout`):**
+   - Clears the auth cookie using matching `httpOnly`, `secure`, `sameSite`, and `path` attributes and returns `200`.
 
 ---
 
 ## 3. Authorization & Role-Based Access Control (RBAC)
-*User roles (e.g., Student, Instructor, Admin), permission matrix, and route-protection middleware will be documented here.*
+*Authentication verification middleware (`protect` / `/api/auth/me`), RBAC role guards (`authorize`), and frontend `AuthContext` integration are NOT implemented yet — scheduled for Phase 5 Task 2 and Task 3.*
 
 | Role | Permissions | Status |
 | :--- | :--- | :--- |

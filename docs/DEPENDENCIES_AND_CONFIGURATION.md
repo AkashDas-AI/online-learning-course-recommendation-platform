@@ -82,6 +82,7 @@
 ### Backend Environment Configuration (`server/config/env.js` & `server/.env.example`)
 - `server/config/env.js` loads `server/.env` explicitly via `dotenv` when `NODE_ENV !== 'test'` (keeping automated tests isolated from local Atlas credentials), validates `NODE_ENV` (`development` | `production` | `test`, default `development`), validates `PORT` (integer `1–65535`, default `5000`), parses comma-separated `CLIENT_URL` origins (default `http://localhost:5173` in development/test; required and non-wildcard in production), validates `RATE_LIMIT_WINDOW_MS` (default `900000`) and `RATE_LIMIT_MAX_REQUESTS` (default `100` in production, `200` in development/test), validates `MONGODB_URI` (required in development/production, optional `null` in test, must use `mongodb://` or `mongodb+srv://`), validates `MONGODB_SERVER_SELECTION_TIMEOUT_MS` (`5000`) and `MONGODB_SOCKET_TIMEOUT_MS` (`45000`), and parses optional `DNS_SERVERS` (comma-separated IPv4/IPv6 addresses validated via `node:net` `isIP()`, empty/disabled by default).
 - Local `server/.env` (untracked, ignored by `.gitignore:5:.env`) is configured with `MONGODB_URI` targeting `/online_learning_platform` and `DNS_SERVERS=1.1.1.1,1.0.0.1` for local Windows development; `server/.env.example` remains tracked with safe placeholders (`DNS_SERVERS=` empty/disabled by default). Live Atlas connectivity to `online_learning_platform` has been verified.
+- `server/config/env.js` also validates `JWT_SECRET` (required `>= 32` chars in `production`; safe dev/test fallback when unset), `JWT_EXPIRES_IN` (`7d`), `BCRYPT_SALT_ROUNDS` (`10` default, `4` in `test`), `COOKIE_NAME` (`auth_token`), `COOKIE_SECURE` (`true` in prod, `false` in dev/test), `COOKIE_SAME_SITE` (`lax` default; `none` requires `COOKIE_SECURE=true`), and `COOKIE_MAX_AGE_MS` (`604800000`).
 - `server/jest.config.js` & `server/tests/setupEnv.js`: Configures Jest for Node ESM tests and sets `NODE_ENV=test` prior to importing `server/app.js`.
 - `server/config/cors.js` configures `cors` using `env.clientOrigins` with `credentials: true` to support future HTTP-only cookie auth.
 
@@ -93,8 +94,9 @@
 | `MONGODB_SERVER_SELECTION_TIMEOUT_MS` | Server | Mongoose server selection timeout in ms | `5000` |
 | `MONGODB_SOCKET_TIMEOUT_MS` | Server | Mongoose socket timeout in ms | `45000` |
 | `DNS_SERVERS` | Server | Optional comma-separated DNS resolver IPs (empty = Node default) | `` (unset/empty) |
-| `JWT_SECRET` | Server | Secret key for signing JWTs | `replace_with_a_strong_random_secret` |
+| `JWT_SECRET` | Server | Secret key for signing JWTs (`>= 32` chars in prod) | `replace_with_a_strong_random_secret_at_least_32_chars` |
 | `JWT_EXPIRES_IN` | Server | JWT expiration duration | `7d` |
+| `BCRYPT_SALT_ROUNDS` | Server | bcrypt work factor | `10` (`4` in test) |
 | `CLIENT_URL` | Server | Allowed frontend origin for CORS | `http://localhost:5173` |
 | `COOKIE_NAME` | Server | Auth cookie name | `auth_token` |
 | `COOKIE_SECURE` | Server | HTTPS-only cookie flag | `false` |

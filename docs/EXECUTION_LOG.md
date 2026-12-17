@@ -7,6 +7,11 @@
 
 ## Log Entries
 
+### [2026-12-17] — Phase 5 Task 1: Authentication Backend Foundation
+- **Phase:** Phase 5 — Authentication (Task 1)
+- **Summary:** Added JWT, bcrypt, and HTTP-only cookie configuration in `server/config/env.js` and `server/.env.example`; created `password.js`, `token.js`, and `cookie.js` helpers; added `validateRequest.js` + `ApiError` details support; implemented `authValidator.js`, `authService.js`, `authController.js`, and `authRoutes.js` (`POST /api/auth/register`, `/login`, `/logout`), mounted at `/api/auth` in `server/routes/index.js`; added `server/tests/auth.test.js`.
+- **Validation:** `node --check` passed on all 12 auth-related modules; `npm run test:server` passed (`4` suites, `33/33` tests).
+
 ### [2026-12-17] — Phase 4: Autonomous Stabilization, Mongoose Models & Closure
 - **Phase:** Phase 4 — MongoDB Connection & Models (Complete, Pending Architect Approval)
 - **Summary:** Updated local `server/.env` URI pathname to `/online_learning_platform` and `DNS_SERVERS=1.1.1.1,1.0.0.1` without exposing credentials; verified live Atlas connection (`readyState: 1`), database name (`online_learning_platform`), `ping: {"ok": 1}`, and clean disconnection (`readyState: 0`). Implemented all 6 Mongoose models (`User`, `Category`, `Course`, `Enrollment`, `Progress`, `Review`) and `server/models/index.js`, removed `server/models/.gitkeep`, and added `server/tests/models.test.js`.
