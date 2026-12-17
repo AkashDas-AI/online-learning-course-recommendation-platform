@@ -18,7 +18,9 @@ export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
     ...(isAuthenticated
       ? [
           { label: 'Dashboard', to: ROUTES.DASHBOARD },
-          { label: 'Recommendations', to: ROUTES.RECOMMENDATIONS },
+          ...(user?.role === 'student'
+            ? [{ label: 'Recommendations', to: ROUTES.RECOMMENDATIONS }]
+            : []),
           ...(user?.role === 'instructor' || user?.role === 'admin'
             ? [{ label: 'Manage Courses', to: ROUTES.MANAGE_COURSES }]
             : []),
