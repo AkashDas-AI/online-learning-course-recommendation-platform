@@ -5,6 +5,7 @@ export const signAuthToken = (user) => {
   const payload = {
     sub: String(user._id || user.id),
     role: user.role,
+    tv: typeof user.tokenVersion === 'number' ? user.tokenVersion : 0,
   };
 
   return jwt.sign(payload, env.jwtSecret, {

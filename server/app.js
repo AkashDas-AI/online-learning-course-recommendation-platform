@@ -1,5 +1,6 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
+import env from './config/env.js';
 import corsMiddleware from './config/cors.js';
 import helmetMiddleware from './middleware/security.js';
 import apiRateLimiter from './middleware/rateLimiter.js';
@@ -8,6 +9,10 @@ import notFoundHandler from './middleware/notFound.js';
 import errorHandler from './middleware/errorHandler.js';
 
 const app = express();
+
+if (env.trustProxy) {
+  app.set('trust proxy', 1);
+}
 
 // 1. Security headers
 app.use(helmetMiddleware);

@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import env from '../config/env.js';
 import { getAuthenticatedUserById } from '../services/authService.js';
 import ApiError from '../utils/ApiError.js';
+import { logSecurityEvent } from '../utils/securityLogger.js';
 import { verifyAuthToken } from '../utils/token.js';
 
 export const ALLOWED_ROLES = Object.freeze(['student', 'instructor', 'admin']);
@@ -24,7 +25,13 @@ const extractTokenFromRequest = (req) => {
   return null;
 };
 
-export const protect = async (req, _res, next) => {
+export const protect = async (req, res, next) => {
+  res.set({
+    'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+    Pragma: 'no-cache',
+    Expires: '0',
+  });
+
   try {
     const token = extractTokenFromRequest(req);
     if (!token) {
@@ -61,10 +68,28 @@ export const protect = async (req, _res, next) => {
       );
     }
 
-    const trustedUser = await getAuthenticatedUserById(decoded.sub);
-    req.user = trustedUser;
+    const tokenVersion = typeof decoded.tv === 'number' ? decoded.tv : 0;
 
-    return next();
+    try {
+      const trustedUser = await getAuthenticatedUserById(
+        decoded.sub,
+        tokenVersion
+      );
+      req.user = trustedUser;
+      return next();
+    } catch (authError) {
+      if (authError?.message === 'Session has been revoked.') {
+        logSecurityEvent({
+          event: 'AUTH_SESSION_REVOKED_REJECTED',
+          outcome: 'blocked',
+          userId: decoded.sub,
+          ip: req.ip,
+          userAgent: req.get('user-agent'),
+          reason: 'Token version mismatch',
+        });
+      }
+      return next(authError);
+    }
   } catch (error) {
     return next(error);
   }

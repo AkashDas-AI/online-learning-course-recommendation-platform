@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import env from '../config/env.js';
 import User from '../models/User.js';
 import ApiError from '../utils/ApiError.js';
 import { comparePassword, hashPassword } from '../utils/password.js';
@@ -12,6 +13,8 @@ export const formatSafeUser = (userDoc) => ({
   skillLevel: userDoc.skillLevel,
   interests: Array.isArray(userDoc.interests) ? userDoc.interests : [],
   isActive: userDoc.isActive,
+  termsAcceptedAt: userDoc.termsAcceptedAt || null,
+  policyVersion: userDoc.policyVersion || null,
   createdAt: userDoc.createdAt,
 });
 
@@ -21,6 +24,7 @@ export const registerUser = async ({
   password,
   skillLevel,
   interests,
+  acceptedTerms,
 }) => {
   const normalizedEmail = String(email).trim().toLowerCase();
 
@@ -35,12 +39,15 @@ export const registerUser = async ({
 
   const passwordHash = await hashPassword(password);
 
-  // Public registration always assigns 'student'; never accept privileged roles
+  // Public registration always assigns 'student'; never accept privileged roles or confirmPassword
   const user = await User.create({
     name: String(name).trim(),
     email: normalizedEmail,
     passwordHash,
     role: 'student',
+    tokenVersion: 0,
+    termsAcceptedAt: acceptedTerms ? new Date() : null,
+    policyVersion: acceptedTerms ? env.policyVersion : null,
     ...(skillLevel !== undefined ? { skillLevel } : {}),
     ...(Array.isArray(interests) ? { interests } : {}),
   });
@@ -85,7 +92,17 @@ export const loginUser = async ({ email, password }) => {
   };
 };
 
-export const getAuthenticatedUserById = async (userId) => {
+export const revokeUserSessions = async (userId) => {
+  if (!mongoose.Types.ObjectId.isValid(userId)) {
+    return;
+  }
+  await User.findByIdAndUpdate(userId, { $inc: { tokenVersion: 1 } });
+};
+
+export const getAuthenticatedUserById = async (
+  userId,
+  expectedTokenVersion
+) => {
   if (!mongoose.Types.ObjectId.isValid(userId)) {
     throw new ApiError(401, 'Authentication required.', 'UNAUTHORIZED');
   }
@@ -93,6 +110,13 @@ export const getAuthenticatedUserById = async (userId) => {
   const user = await User.findById(userId);
   if (!user || !user.isActive) {
     throw new ApiError(401, 'Authentication required.', 'UNAUTHORIZED');
+  }
+
+  if (
+    typeof expectedTokenVersion === 'number' &&
+    (user.tokenVersion ?? 0) !== expectedTokenVersion
+  ) {
+    throw new ApiError(401, 'Session has been revoked.', 'UNAUTHORIZED');
   }
 
   return formatSafeUser(user);
